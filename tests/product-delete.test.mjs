@@ -74,3 +74,10 @@ test("invalid product identifiers and database failures are rejected", async () 
   assert.match(result.message, /active sales/);
   assert.equal(blocked.calls.some((call) => call.revalidate), false);
 });
+
+test("soft delete does not call a price-history update RPC", async () => {
+  const { deleteProduct, calls } = actionHarness();
+  const result = await deleteProduct("P-001");
+  assert.equal(result.status, "success");
+  assert.equal(calls.some((call) => /price/i.test(call.name ?? "") && /delete|edit|update/i.test(call.name ?? "")), false);
+});
