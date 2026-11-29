@@ -74,3 +74,11 @@ test("invalid product identifiers and RPC failures do not refresh the list", asy
   assert.equal(result.status, "error");
   assert.equal(failed.calls.some((call) => call.revalidate), false);
 });
+
+test("restore does not call or modify any price-history RPC", async () => {
+  const { restoreProduct, calls } = actionHarness({ role: "admin" });
+  const result = await restoreProduct("P-001");
+  assert.equal(result.status, "success");
+  assert.equal(calls.some((call) => /price/i.test(call.name ?? "")), false);
+  assert.equal(calls.find((call) => call.name)?.name, "restore_product");
+});
