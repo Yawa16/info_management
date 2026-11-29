@@ -12,6 +12,42 @@ export type ProductDeleteResult = { status: "success" } | { status: "error"; mes
 export type ProductRestoreResult = ProductDeleteResult;
 export type ProductPriceResult = { status: "success" } | { status: "error"; message: string };
 
+export async function deleteProductPrice(
+  productCode: string,
+  effectiveDate: string,
+): Promise<ProductPriceResult> {
+  const { user } = await requireApprovedUser();
+  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+    return { status: "error", message: "Invalid product code." };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+    return { status: "error", message: "Invalid effective date." };
+  }
+  if (!(await hasRight(user.id, "products", "price_delete"))) {
+    return { status: "error", message: "You do not have permission to delete prices." };
+  }
+
+  const parsed = new Date(`${effectiveDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== effectiveDate) {
+    return { status: "error", message: "Invalid effective date." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("delete_product_price", {
+    p_actor_id: user.id,
+    p_prod_code: productCode.toUpperCase(),
+    p_eff_date: effectiveDate,
+  });
+  if (error) {
+    console.error("Unable to delete product price.", { code: error.code, message: error.message });
+    if (error.message.includes("not found")) {
+      return { status: "error", message: "This product price could not be found." };
+    }
+    return { status: "error", message: "Could not delete this price. Please try again." };
+  }
+  revalidatePath("/products");
+  return { status: "success" };
+}
+
 export async function editProductPrice(
   productCode: string,
   originalEffectiveDate: string,

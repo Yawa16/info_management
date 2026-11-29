@@ -127,3 +127,45 @@ test("authorized edit passes original date, new date and price to edit_product_p
   assert.equal(calls[0].args.p_unit_price, 130.25);
   assert.deepEqual(calls.at(-1), { revalidate: "/products" });
 });
+
+test("server refuses delete price without PRODUCT_PRICE_DELETE", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => false },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({ rpc: async () => ({ error: null }) }) },
+  });
+
+  const result = await exports.deleteProductPrice("P-001", "2026-11-29");
+  assert.equal(result.status, "error");
+  assert.match(result.message, /permission/);
+  assert.equal(calls.length, 0);
+});
+
+test("authorized delete passes the product and effective date to delete_product_price", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.deleteProductPrice("P-001", "2026-11-29");
+  assert.equal(result.status, "success");
+  assert.equal(calls[0].name, "delete_product_price");
+  assert.equal(calls[0].args.p_actor_id, "actor-id");
+  assert.equal(calls[0].args.p_prod_code, "P-001");
+  assert.equal(calls[0].args.p_eff_date, "2026-11-29");
+  assert.deepEqual(calls.at(-1), { revalidate: "/products" });
+});
