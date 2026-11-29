@@ -169,3 +169,54 @@ test("authorized delete passes the product and effective date to delete_product_
   assert.equal(calls[0].args.p_eff_date, "2026-11-29");
   assert.deepEqual(calls.at(-1), { revalidate: "/products" });
 });
+
+test("Add, Edit, and Delete Price map to their exact Product right codes", () => {
+  const source = fs.readFileSync(new URL("../lib/auth/rights-check.ts", import.meta.url), "utf8");
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  vm.runInNewContext(js, {
+    exports,
+    require: (name) => {
+      if (name === "./modules") {
+        return {
+          getModule: (key) => key === "products"
+            ? { key: "products", rightPrefix: "PRODUCT", rightsModule: "PRODUCT" }
+            : undefined,
+        };
+      }
+      throw new Error(`Unexpected dependency: ${name}`);
+    },
+  });
+  const { canAccessModule } = exports;
+  const user = {
+    role: "user",
+    rightCodes: [
+      "PRODUCT_PRICE_ADD",
+      "PRODUCT_PRICE_EDIT",
+      "PRODUCT_PRICE_DELETE",
+    ],
+    moduleCodes: ["PRODUCT"],
+  };
+
+  assert.equal(canAccessModule(user, "products", "price_add"), true);
+  assert.equal(canAccessModule(user, "products", "price_edit"), true);
+  assert.equal(canAccessModule(user, "products", "price_delete"), true);
+
+  assert.equal(
+    canAccessModule({ ...user, rightCodes: [] }, "products", "price_add"),
+    false,
+  );
+  assert.equal(
+    canAccessModule({ ...user, rightCodes: ["PRODUCT_PRICE_ADD"] }, "products", "price_edit"),
+    false,
+  );
+  assert.equal(
+    canAccessModule({ ...user, rightCodes: ["PRODUCT_PRICE_ADD", "PRODUCT_PRICE_EDIT"] }, "products", "price_delete"),
+    false,
+  );
+  assert.equal(canAccessModule(
+    { role: "admin", rightCodes: [], moduleCodes: [] },
+    "products",
+    "price_delete",
+  ), true);
+});
