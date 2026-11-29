@@ -1,7 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
-import { loadProducts, productListOptions } from "../lib/products/list.ts";
+import { getCurrentProductPrices, loadProducts, productListOptions } from "../lib/products/list.ts";
+
+test("current price uses the latest active effective date without future or deleted rows", () => {
+  const prices = getCurrentProductPrices(
+    [
+      { prod_code: "P-001", eff_date: "2026-01-01", unit_price: 10 },
+      { prod_code: "P-001", eff_date: "2026-03-01", unit_price: 15 },
+      { prod_code: "P-001", eff_date: "2027-01-01", unit_price: 99 },
+      { prod_code: "P-001", eff_date: "2026-02-01", unit_price: 12, status: "Inactive" },
+      { prod_code: "P-002", eff_date: "2026-05-01", unit_price: 20 },
+    ],
+    ["P-001", "P-002"],
+    "2026-11-29",
+  );
+
+  assert.deepEqual(prices, {
+    "P-001": { effectiveDate: "2026-03-01", unitPrice: 15 },
+    "P-002": { effectiveDate: "2026-05-01", unitPrice: 20 },
+  });
+});
 
 function mockClient(requests) {
   return createClient("https://example.supabase.co", "test-key", {
@@ -25,9 +44,10 @@ test("regular users only query active products and never select status or stamp"
   const options = productListOptions(false, { status: "All" });
   const result = await loadProducts(mockClient(requests), false, { ...options, status: "All" });
 
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
-  assert.equal(requests[0].request.searchParams.get("select"), "prod_code,description,unit");
+  assert.equal(requests.length, 2);
+  const productRequest = requests.find(({ request }) => request.pathname.includes("/rest/v1/product"));
+  assert.equal(productRequest.request.searchParams.get("status"), "eq.Active");
+  assert.equal(productRequest.request.searchParams.get("select"), "prod_code,description,unit");
   assert.equal(result.counts, null);
 });
 
@@ -37,13 +57,11 @@ test("managers get status tabs with counts, metadata, and the Inactive filter", 
   const result = await loadProducts(mockClient(requests), true, options);
 
   assert.deepEqual(result.counts, { Active: 4, Inactive: 1, All: 5 });
-  const rows = requests.find(({ method }) => method === "GET").request;
+  const rows = requests.find(({ request }) => request.pathname.includes("/rest/v1/product") && request.searchParams.has("select")).request;
   assert.equal(rows.searchParams.get("status"), "eq.Inactive");
   assert.match(rows.searchParams.get("select"), /status,stamp/);
   assert.equal(rows.searchParams.get("offset"), "50");
-  for (const { request } of requests) {
-    assert.equal(request.searchParams.get("or"), '(prod_code.ilike."%glove%",description.ilike."%glove%",unit.ilike."%glove%")');
-  }
+  assert.equal(rows.searchParams.get("or"), '(prod_code.ilike."%glove%",description.ilike."%glove%",unit.ilike."%glove%")');
 });
 
 test("non-managers cannot choose a status and search syntax is escaped", async () => {
