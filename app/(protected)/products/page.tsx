@@ -8,7 +8,6 @@ import ProductForm from "@/components/ProductForm";
 import ProductDeleteButton from "@/components/ProductDeleteButton";
 import ProductRestoreButton from "@/components/ProductRestoreButton";
 import ProductPriceForm from "@/components/ProductPriceForm";
-import ProductPriceEditForm from "@/components/ProductPriceEditForm";
 import "../customers/customers.css";
 
 type SearchParams = { q?: string | string[]; status?: string | string[]; page?: string | string[] };
@@ -29,7 +28,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const canEdit = canAccessModule(snapshot, "products", "edit");
   const canDelete = canAccessModule(snapshot, "products", "delete");
   const canAddPrice = canAccessModule(snapshot, "products", "price_add");
-  const canEditPrice = canAccessModule(snapshot, "products", "price_edit");
   const options = productListOptions(isManager, await searchParams);
   let result;
   try {
@@ -85,12 +83,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               {result.products.map((product) => (
                 <tr key={product.prod_code} className={product.status === "Inactive" ? "customer-inactive" : undefined}>
                   <td>{product.prod_code}</td><td>{product.description ?? "—"}</td>
-                  <td>{product.unit ?? "—"}</td>
-                  <td>
-                    {result.prices[product.prod_code]
-                      ? new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(result.prices[product.prod_code].unitPrice)
-                      : "—"}
-                  </td>
+                  <td>{product.unit ?? "—"}</td><td>—</td>
                   {isManager && (
                     <>
                       <td><span className={`user-status-badge ${product.status === "Active" ? "status-active" : "customer-status-inactive"}`}>{product.status}</span></td>
@@ -100,13 +93,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <td className="customer-actions">
                     {product.status !== "Inactive" && canAddPrice && (
                       <ProductPriceForm productCode={product.prod_code} description={product.description} />
-                    )}
-                    {product.status !== "Inactive" && canEditPrice && result.prices[product.prod_code] && (
-                      <ProductPriceEditForm
-                        productCode={product.prod_code}
-                        description={product.description}
-                        price={result.prices[product.prod_code]}
-                      />
                     )}
                     {product.status !== "Inactive" && canEdit && <ProductForm product={product} />}
                     {product.status !== "Inactive" && canDelete && (

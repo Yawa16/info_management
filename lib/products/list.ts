@@ -10,11 +10,6 @@ export type Product = {
   stamp?: string;
 };
 
-export type ProductPrice = {
-  effectiveDate: string;
-  unitPrice: number;
-};
-
 const PAGE_SIZE = 50;
 const SEARCH_COLUMNS = ["prod_code", "description", "unit"];
 
@@ -69,16 +64,12 @@ export async function loadProducts(
     return query;
   };
 
-  const [rows, active, inactive, priceRows] = await Promise.all([
+  const [rows, active, inactive] = await Promise.all([
     rowsQuery.overrideTypes<Product[], { merge: false }>(),
     isManager ? countStatus("Active") : Promise.resolve(null),
     isManager ? countStatus("Inactive") : Promise.resolve(null),
-    client
-      .from("pricehist")
-      .select("*")
-      .overrideTypes<Record<string, unknown>[], { merge: false }>(),
   ]);
-  const error = rows.error ?? active?.error ?? inactive?.error ?? priceRows.error;
+  const error = rows.error ?? active?.error ?? inactive?.error;
   if (error || rows.count === null || (isManager && (active?.count == null || inactive?.count == null))) {
     console.error("Unable to load Product Management.", {
       code: error?.code,
@@ -87,24 +78,8 @@ export async function loadProducts(
     throw new Error("Unable to load products.");
   }
 
-  const today = new Date().toISOString().slice(0, 10);
-  const prices: Record<string, ProductPrice> = {};
-  for (const row of priceRows.data ?? []) {
-    const productCode = String(row.prod_code ?? row.prodcode ?? "");
-    if (!rows.data.some((product) => product.prod_code === productCode)) continue;
-    if (row.is_deleted === true || row.status === "Inactive") continue;
-    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
-    const unitPrice = Number(row.unit_price ?? row.unitprice);
-    if (!effectiveDate || effectiveDate > today || !Number.isFinite(unitPrice)) continue;
-    const current = prices[productCode];
-    if (!current || effectiveDate > current.effectiveDate) {
-      prices[productCode] = { effectiveDate, unitPrice };
-    }
-  }
-
   return {
     products: rows.data,
-    prices,
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager
