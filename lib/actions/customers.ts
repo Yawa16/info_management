@@ -5,6 +5,7 @@ import { requireApprovedUser } from "@/lib/auth/access";
 import { hasRight } from "@/lib/auth/permissions";
 import { isManagerRole } from "@/lib/auth/rights-check";
 import { validateCustomerForm } from "@/lib/customers/form";
+import { isValidCustomerPriceDate, validateCustomerProductPriceForm } from "@/lib/customers/price-form";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type CustomerSaveResult = { status: "success" } | { status: "error"; message: string };
@@ -25,33 +26,15 @@ export async function addCustomerProductPrice(
     return { status: "error", message: "You do not have permission to add customer prices." };
   }
 
-  const productCode = String(formData.get("productCode") ?? "").trim().toUpperCase();
-  const effectiveDate = String(formData.get("effectiveDate") ?? "").trim();
-  const unitPriceText = String(formData.get("unitPrice") ?? "").trim();
-  if (!/^(?:P-[0-9]{1,8}|[A-Z]{2}[0-9]{4})$/.test(productCode)) {
-    return { status: "error", message: "Invalid product code." };
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
-    return { status: "error", message: "A valid effective date is required." };
-  }
-  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(unitPriceText)) {
-    return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
-  }
-  const effective = new Date(`${effectiveDate}T00:00:00Z`);
-  if (Number.isNaN(effective.getTime()) || effective.toISOString().slice(0, 10) !== effectiveDate) {
-    return { status: "error", message: "A valid effective date is required." };
-  }
-  const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
-  }
+  const validation = validateCustomerProductPriceForm(formData);
+  if (validation.error !== undefined) return { status: "error", message: validation.error };
 
   const { error } = await createSupabaseAdminClient().rpc("add_customer_product_price", {
     p_actor_id: user.id,
     p_cust_no: customerNumber,
-    p_prod_code: productCode,
-    p_eff_date: effectiveDate,
-    p_unit_price: unitPrice,
+    p_prod_code: validation.values.productCode,
+    p_eff_date: validation.values.effectiveDate,
+    p_unit_price: validation.values.unitPrice,
   });
   if (error) {
     console.error("Unable to add customer product price.", { code: error.code, message: error.message });
@@ -65,6 +48,62 @@ export async function addCustomerProductPrice(
       return { status: "error", message: "The customer or product is no longer active. Please refresh and try again." };
     }
     return { status: "error", message: "Could not add this price. Please try again." };
+  }
+  revalidatePath("/customers");
+  return { status: "success" };
+}
+
+export async function editCustomerProductPrice(
+  customerNumber: string,
+  productCode: string,
+  originalEffectiveDate: string,
+  formData: FormData,
+): Promise<CustomerSaveResult> {
+  const { user } = await requireApprovedUser();
+  if (
+    typeof customerNumber !== "string"
+    || customerNumber.length > 10
+    || !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(customerNumber)
+  ) {
+    return { status: "error", message: "Invalid customer number." };
+  }
+  const normalizedProductCode = typeof productCode === "string" ? productCode.toUpperCase() : "";
+  if (!/^(?:P-[0-9]{1,8}|[A-Z]{2}[0-9]{4})$/.test(normalizedProductCode)) {
+    return { status: "error", message: "Invalid product code." };
+  }
+  if (!(await hasRight(user.id, "customers", "price_edit"))) {
+    return { status: "error", message: "You do not have permission to edit customer prices." };
+  }
+  if (!isValidCustomerPriceDate(originalEffectiveDate)) {
+    return { status: "error", message: "A valid original effective date is required." };
+  }
+
+  const validation = validateCustomerProductPriceForm(formData);
+  if (validation.error !== undefined) return { status: "error", message: validation.error };
+  if (validation.values.productCode !== normalizedProductCode) {
+    return { status: "error", message: "The Product cannot be changed while editing a price." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("edit_customer_product_price", {
+    p_actor_id: user.id,
+    p_cust_no: customerNumber,
+    p_prod_code: normalizedProductCode,
+    p_original_eff_date: originalEffectiveDate,
+    p_eff_date: validation.values.effectiveDate,
+    p_unit_price: validation.values.unitPrice,
+  });
+  if (error) {
+    console.error("Unable to edit customer product price.", { code: error.code, message: error.message });
+    if (error.message.includes("duplicate") || error.message.includes("already exists")) {
+      return { status: "error", message: "A price already exists for this customer, product, and effective date." };
+    }
+    if (error.message.includes("future")) {
+      return { status: "error", message: "The effective date cannot be in the future." };
+    }
+    if (error.message.includes("not found") || error.message.includes("inactive")) {
+      return { status: "error", message: "This customer price is no longer active. Please refresh and try again." };
+    }
+    return { status: "error", message: "Could not edit this price. Please try again." };
   }
   revalidatePath("/customers");
   return { status: "success" };

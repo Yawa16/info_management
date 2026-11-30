@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CustomerForm from "@/components/CustomerForm";
+import CustomerProductPriceEditForm from "@/components/CustomerProductPriceEditForm";
 import CustomerProductPriceForm from "@/components/CustomerProductPriceForm";
 import ListSearch from "@/components/ListSearch";
 import CustomerStatusButton from "@/components/CustomerStatusButton";
@@ -27,6 +28,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const canEdit = canAccessModule(snapshot, "customers", "edit");
   const canDelete = canAccessModule(snapshot, "customers", "delete");
   const canAddPrice = canAccessModule(snapshot, "customers", "price_add");
+  const canEditPrice = canAccessModule(snapshot, "customers", "price_edit");
   const options = customerListOptions(isManager, await searchParams);
   let result;
   let priceProducts: { prod_code: string; description: string | null }[] = [];
@@ -90,7 +92,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <thead>
               <tr>
                 <th scope="col">Cust No</th><th scope="col">Customer Name</th>
-                <th scope="col">Address</th><th scope="col">Pay Terms</th>
+                <th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Current Prices</th>
                 {isManager && <><th scope="col">Status</th><th scope="col">Stamp</th></>}
                 {(canEdit || canDelete || canAddPrice || isManager) && <th scope="col">Actions</th>}
               </tr>
@@ -100,6 +102,27 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <tr key={customer.cust_no} className={customer.status === "Inactive" ? "customer-inactive" : undefined}>
                   <td>{customer.cust_no}</td><td>{customer.cust_name ?? "—"}</td>
                   <td>{customer.address ?? "—"}</td><td>{customer.pay_terms ?? "—"}</td>
+                  <td>
+                    {customer.currentPrices?.length
+                      ? (
+                        <ul>
+                          {customer.currentPrices.map((price) => (
+                            <li key={`${price.prod_code}:${price.effectiveDate}`}>
+                              {price.prod_code}: {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(price.unitPrice)}
+                              {" "}({price.effectiveDate})
+                              {customer.status !== "Inactive" && canEditPrice && (
+                                <CustomerProductPriceEditForm
+                                  customerNumber={customer.cust_no}
+                                  customerName={customer.cust_name}
+                                  price={price}
+                                />
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                      : "—"}
+                  </td>
                   {isManager && (
                     <>
                       <td><span className={`user-status-badge ${customer.status === "Active" ? "status-active" : "customer-status-inactive"}`}>{customer.status}</span></td>
