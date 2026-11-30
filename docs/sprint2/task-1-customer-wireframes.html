@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity grayscale customer wireframes for Hope ERP Sprint 2 Task 1.">
+  <title>S2-UIX-01 | Customer wireframes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 14px/1.45 Arial, Helvetica, sans-serif;
+      color: #222;
+      background: #f2f2f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1200px, 100%); margin: 0 auto; padding: 28px 20px 56px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    h3 { margin: 18px 0 8px; font-size: 15px; }
+    p { margin: 6px 0 12px; }
+    .subtle { color: #555; }
+    .notice { padding: 12px 14px; border: 1px solid #999; background: #fff; }
+    .screen { margin: 26px 0; padding: 18px; border: 1px solid #aaa; background: #fff; }
+    .frame { border: 1px solid #777; background: #fff; }
+    .app { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 250px; }
+    .sidebar { padding: 16px 12px; border-right: 1px solid #888; background: #eee; }
+    .sidebar strong { display: block; margin-bottom: 16px; }
+    .nav { display: grid; gap: 5px; }
+    .nav span { padding: 6px 8px; }
+    .nav .selected { border: 1px solid #555; background: #ddd; font-weight: bold; }
+    .content { min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #999; }
+    .work { padding: 16px; }
+    .heading { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .heading h3 { margin: 0; font-size: 20px; }
+    .role, .control, .tab, .button, .badge, .tag {
+      display: inline-block;
+      border: 1px solid #777;
+      background: #f5f5f5;
+      padding: 5px 8px;
+      color: #222;
+      white-space: nowrap;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+    .tab.selected, .button.primary { border-color: #333; background: #ddd; font-weight: bold; }
+    .search { min-width: 210px; flex: 1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #999; text-align: left; vertical-align: top; }
+    th { background: #e8e8e8; }
+    .stamp { min-width: 205px; font-size: 12px; }
+    .actions { min-width: 125px; }
+    .mobile-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .annotation { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid #444; border-radius: 50%; text-align: center; font-size: 11px; font-weight: bold; vertical-align: super; }
+    .legend { margin: 10px 0 0; padding-left: 24px; }
+    .legend li { margin: 4px 0; }
+    .variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .variant { min-width: 0; padding: 12px; border: 1px solid #999; }
+    .modal { width: min(470px, 100%); margin: 12px auto; border: 1px solid #555; background: #fff; }
+    .modal-head, .modal-foot { padding: 12px 16px; border-bottom: 1px solid #aaa; }
+    .modal-head { display: flex; justify-content: space-between; }
+    .modal-foot { display: flex; justify-content: end; gap: 8px; border-top: 1px solid #aaa; border-bottom: 0; }
+    .modal-body { display: grid; gap: 12px; padding: 16px; }
+    .field label { display: block; margin-bottom: 4px; font-weight: bold; }
+    .input { min-height: 36px; padding: 7px 8px; border: 1px solid #888; background: #fff; }
+    .hint { margin-top: 3px; color: #555; font-size: 12px; }
+    .inactive-row td { background: #eee; }
+    .device-pair { display: grid; grid-template-columns: minmax(0, 900fr) minmax(0, 560fr); gap: 14px; align-items: start; }
+    .device { min-width: 0; border: 1px solid #777; background: #fff; }
+    .device-label { padding: 8px 10px; border-bottom: 1px solid #999; background: #e8e8e8; font-weight: bold; }
+    .device-body { padding: 10px; }
+    .device .topbar { padding: 8px 10px; }
+    .device .toolbar { margin: 8px 0; }
+    .device table { min-width: 850px; }
+    .cards { display: grid; gap: 8px; }
+    .card { padding: 10px; border: 1px solid #888; }
+    .card-head { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #bbb; padding-bottom: 6px; margin-bottom: 6px; }
+    .card dl { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 4px 8px; margin: 0; }
+    .card dt { font-weight: bold; }
+    .card dd { margin: 0; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .flow-box { padding: 8px 10px; border: 1px solid #777; background: #f5f5f5; }
+    .arrow { font-weight: bold; }
+    .flow-break { flex-basis: 100%; }
+    .matrix td:first-child { font-weight: bold; }
+    .questions li { margin: 7px 0; }
+    @media (max-width: 760px) {
+      main { padding: 18px 10px 36px; }
+      .screen { padding: 12px; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .variants, .device-pair { grid-template-columns: 1fr; }
+      .device-pair .device { max-width: 560px; }
+    }
+    @media print {
+      :root { background: #fff; }
+      main { width: 100%; padding: 0; }
+      .screen { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>UI-UX-Task1 | S2-UIX-01</h1>
+  <p class="subtle">Customer screen wireframes · low-fidelity · grayscale · documentation only</p>
+  <p class="notice"><strong>Reference note:</strong> <code>docs/reference/professor-index.html</code> was not present in the checked-out Task1 branch or repository when this was prepared. This draft follows the ticket facts and adjacent Hope ERP UI/UX documentation. Confirm the open questions below against the professor reference before implementation.</p>
+
+  <section class="screen" id="screen-1">
+    <h2>Screen 1 — Admin / Superadmin customer list</h2>
+    <div class="frame app">
+      <aside class="sidebar">
+        <strong>HOPE <span class="annotation">1</span></strong>
+        <nav class="nav" aria-label="Primary">
+          <span>Dashboard</span><span class="selected">Customers</span><span>Products</span><span>Users</span><span>Settings</span>
+        </nav>
+      </aside>
+      <div class="content">
+        <header class="topbar"><strong>Customers</strong><span class="role">Admin / Superadmin <span class="annotation">2</span></span></header>
+        <div class="work">
+          <div class="heading"><div><h3>Customers</h3><span class="subtle">Manage customer records and payment terms.</span></div></div>
+          <div class="toolbar">
+            <span class="tab selected">Active 4 <span class="annotation">3</span></span>
+            <span class="tab">Inactive 1</span><span class="tab">All 5</span>
+            <span class="control search">Search customers... <span class="annotation">4</span></span>
+            <span class="button primary">+ Add Customer <span class="annotation">5</span></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer No. <span class="annotation">6</span></th><th>Customer Name</th><th>Address</th><th>Payment Terms</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td><span class="badge">Active <span class="annotation">7</span></span></td><td class="stamp">CREATED · user1 · 2026-10-13 1:01 PM</td><td class="actions"><span class="button">Edit</span> <span class="button">Delete <span class="annotation">8</span></span></td></tr>
+                <tr><td>C-002</td><td>Globex Industries</td><td>—</td><td>Net 45</td><td><span class="badge">Active</span></td><td class="stamp">EDITED · user1 · 2026-10-13 1:01 PM</td><td><span class="button">Edit</span> <span class="button">Delete</span></td></tr>
+                <tr><td>C-003</td><td>Initech LLC</td><td>—</td><td>COD</td><td><span class="badge">Active</span></td><td class="stamp">CREATED · user2 · 2026-10-12 9:20 AM</td><td><span class="button">Edit</span> <span class="button">Delete</span></td></tr>
+                <tr><td>C-005</td><td>Stark Enterprises</td><td>—</td><td>Net 15</td><td><span class="badge">Active</span></td><td class="stamp">CREATED · user1 · 2026-10-11 3:40 PM</td><td><span class="button">Edit</span> <span class="button">Delete</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ol class="legend">
+      <li>Fixed left sidebar; Customers is selected.</li><li>Page title and role badge.</li>
+      <li>Admin/Superadmin tabs show full status totals.</li><li>Search covers Customer No., Name, Address, and Payment Terms.</li>
+      <li>Add appears only with <code>customers.add</code>.</li><li>Seven columns: Customer No., Name, Address, Payment Terms, Status, Stamp, Actions.</li>
+      <li>Status/stamp are read-only; status is also written as text.</li><li>Edit and Delete are independently permission-gated.</li>
+    </ol>
+  </section>
+
+  <section class="screen" id="screen-2">
+    <h2>Screen 2 — Regular user list, permission variants</h2>
+    <div class="variants">
+      <div class="variant">
+        <h3>User with Edit + Delete rights</h3>
+        <p>Customers <span class="role">User <span class="annotation">1</span></span></p><div class="toolbar"><span class="control search">Search customers... <span class="annotation">2</span></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer No. <span class="annotation">3</span></th><th>Customer Name</th><th>Address</th><th>Payment Terms</th><th>Actions</th></tr></thead><tbody><tr><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td>Edit · Delete <span class="annotation">4</span></td></tr><tr><td>C-002</td><td>Globex Industries</td><td>—</td><td>Net 45</td><td>Edit · Delete</td></tr></tbody></table></div>
+        <p class="hint">Assumes <code>customers.edit</code> and <code>customers.delete</code>. Add is shown only if <code>customers.add</code> is separately granted.</p>
+      </div>
+      <div class="variant">
+        <h3>User without Edit / Delete rights</h3>
+        <p>Customers <span class="role">User <span class="annotation">1</span></span></p><div class="toolbar"><span class="control search">Search customers... <span class="annotation">2</span></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer No. <span class="annotation">3</span></th><th>Customer Name</th><th>Address</th><th>Payment Terms</th><th>Actions</th></tr></thead><tbody><tr><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td>— <span class="annotation">5</span></td></tr><tr><td>C-002</td><td>Globex Industries</td><td>—</td><td>Net 45</td><td>—</td></tr></tbody></table></div>
+      </div>
+    </div>
+    <ol class="legend"><li>User sees Active records only; tabs, Status, and Stamp are omitted.</li><li>Search applies only to permitted Active records.</li><li>Four customer fields plus Actions when relevant.</li><li>Edit/Delete are independently gated by the matching right.</li><li>Show an em dash if no row action is available; do not render disabled buttons.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-3">
+    <h2>Screen 3 — Add Customer modal</h2>
+    <div class="frame modal">
+      <div class="modal-head"><strong>Add Customer <span class="annotation">1</span></strong><span class="button">Close</span></div>
+      <div class="modal-body">
+        <div class="field"><label>Customer Name * <span class="annotation">2</span></label><div class="input">Enter customer name</div></div>
+        <div class="field"><label>Address <span class="annotation">3</span></label><div class="input">Street address, unit, city, etc.</div></div>
+        <div class="field"><label>Payment Terms * <span class="annotation">4</span></label><div class="input">Select payment terms &nbsp; v</div><div class="hint">Net 15 · Net 30 · Net 45 · COD · Prepaid</div></div>
+        <p class="hint">Customer No. is assigned after saving. Status and Stamp are not form fields. <span class="annotation">5</span></p>
+      </div>
+      <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save <span class="annotation">6</span></span></div>
+    </div>
+    <ol class="legend"><li>Title and Close control; unsaved changes are guarded.</li><li>Required name; focus here on open.</li><li>Address is optional.</li><li>Required single-select for payment terms.</li><li>Customer No. is generated; Status/Stamp are excluded.</li><li>Cancel and Save remain at the modal footer.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-4">
+    <h2>Screen 4 — Edit Customer modal</h2>
+    <div class="frame modal">
+      <div class="modal-head"><strong>Edit Customer <span class="annotation">1</span></strong><span class="button">Close <span class="annotation">5</span></span></div>
+      <div class="modal-body">
+        <div class="field"><label>Customer No.</label><div class="input">C-001 <span class="annotation">2</span></div></div>
+        <div class="field"><label>Customer Name *</label><div class="input">Acme Corporation <span class="annotation">3</span></div></div>
+        <div class="field"><label>Address</label><div class="input">Current address, if any</div></div>
+        <div class="field"><label>Payment Terms *</label><div class="input">Net 30 &nbsp; v</div></div>
+      </div>
+      <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save <span class="annotation">4</span></span></div>
+    </div>
+    <ol class="legend"><li>Edit title distinguishes this from Add.</li><li>Customer No. is prefilled and read-only.</li><li>Existing editable values are prefilled; Address is optional.</li><li>Save updates the record; Status and Stamp remain list-only.</li><li>On close, return focus to the Edit action that opened the modal.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-5">
+    <h2>Screen 5 — Inactive tab view</h2>
+    <div class="frame">
+      <div class="topbar"><strong>Customers</strong><span class="role">Admin / Superadmin</span></div>
+      <div class="work">
+        <div class="toolbar"><span class="tab">Active 4</span><span class="tab selected">Inactive 1 <span class="annotation">1</span></span><span class="tab">All 5</span><span class="control search">Search customers...</span><span class="button">+ Add Customer</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Customer No.</th><th>Customer Name</th><th>Address</th><th>Payment Terms</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+          <tbody><tr class="inactive-row"><td>C-004</td><td>Umbrella Corp</td><td>—</td><td>Prepaid</td><td>Inactive <span class="annotation">2</span></td><td class="stamp">DELETED · user1 · 2026-10-13 1:01 PM <span class="annotation">3</span></td><td><span class="button">Restore <span class="annotation">4</span></span></td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+    <ol class="legend"><li>Inactive is selected; status counts are totals.</li><li>Inactive text remains visible; neutral shading is supplementary.</li><li>Stamp identifies the latest soft-delete event.</li><li>Restore is the only action for inactive records and is permission-gated.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-6">
+    <h2>Screen 6 — Tablet and mobile customer list</h2>
+    <p class="subtle">Targets requested in the ticket: about 900px tablet and 560px mobile. Exact professor CSS breakpoints could not be verified.</p>
+    <div class="device-pair">
+      <div class="device">
+        <div class="device-label">Tablet · about 900px · Admin</div>
+        <div class="device-body">
+          <div class="topbar"><span>[Menu] <strong>Customers</strong></span><span class="role">Admin</span></div>
+          <div class="toolbar"><span class="tab selected">Active 4</span><span class="tab">Inactive 1</span><span class="tab">All 5</span></div>
+          <div class="toolbar"><span class="control search">Search customers...</span><span class="button">+ Add</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Cust No.</th><th>Customer Name</th><th>Address</th><th>Terms</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody><tr><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td>Active</td><td>CREATED · user1 ...</td><td>Edit / Delete</td></tr></tbody></table></div>
+          <p class="hint"><span class="annotation">1</span> Table scrolls horizontally; columns are not removed.</p>
+        </div>
+      </div>
+      <div class="device">
+        <div class="device-label">Mobile · about 560px · Admin</div>
+        <div class="device-body">
+          <div class="topbar"><span>[Menu] <strong>Customers</strong></span><span class="role">Admin</span></div>
+          <div class="toolbar"><span class="tab selected">Active 4</span><span class="tab">Inactive 1</span><span class="tab">All 5</span></div>
+          <div class="toolbar"><span class="control search">Search customers...</span></div>
+          <p><span class="button">+ Add Customer</span> <span class="annotation">5</span></p>
+          <div class="cards">
+            <article class="card">
+              <div class="card-head"><strong>C-001 · Acme Corporation</strong><span class="badge">Active</span></div>
+              <dl><dt>Address</dt><dd>—</dd><dt>Payment Terms</dt><dd>Net 30</dd><dt>Stamp</dt><dd>CREATED · user1 · 2026-10-13 ...</dd></dl>
+              <div class="mobile-actions"><span class="button">Edit</span><span class="button">Delete</span></div>
+            </article>
+          </div>
+          <p class="hint"><span class="annotation">2</span> Labeled card keeps all fields and actions readable. <span class="annotation">3</span> Tabs/search wrap without clipping. <span class="annotation">4</span> Menu opens responsive navigation.</p>
+        </div>
+      </div>
+    </div>
+    <ol class="legend"><li>At 900px keep the seven-column semantic table and allow horizontal scrolling.</li><li>At 560px use labeled cards; preserve Status, Stamp, and visible actions for Admin.</li><li>Wrap tabs/search while preserving the same filters and permissions.</li><li>Menu opens the responsive sidebar navigation.</li><li>Add remains visible only with <code>customers.add</code>.</li></ol>
+  </section>
+
+  <section class="screen">
+    <h2>User flow</h2>
+    <div class="flow">
+      <span class="flow-box">Open Customers</span><span class="arrow">→</span><span class="flow-box">Search / filter</span><span class="arrow">→</span><span class="flow-box">Select customer</span><span class="arrow">→</span><span class="flow-box">Edit → Save</span>
+      <span class="flow-break"></span>
+      <span class="flow-box">No match</span><span class="arrow">→</span><span class="flow-box">Add Customer</span><span class="arrow">→</span><span class="flow-box">Save → Active list</span>
+      <span class="flow-break"></span>
+      <span class="flow-box">Active row</span><span class="arrow">→</span><span class="flow-box">Delete / confirm</span><span class="arrow">→</span><span class="flow-box">Inactive tab</span><span class="arrow">→</span><span class="flow-box">Restore → Active list</span>
+    </div>
+    <p class="hint">Delete marks the record Inactive; it does not erase it.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Field notes</h2>
+    <div class="table-wrap"><table><thead><tr><th>Field</th><th>Requirement / placeholder</th><th>Max length suggestion</th><th>Validation and error copy</th></tr></thead><tbody>
+      <tr><td>Customer No.</td><td>Generated on Add; read-only on Edit (`C-001`).</td><td>N/A</td><td>Not user-editable.</td></tr>
+      <tr><td>Customer Name</td><td>Required; `Enter customer name`.</td><td>100 characters</td><td>Trim whitespace. `Enter a customer name.` / `Customer name must be 100 characters or fewer.`</td></tr>
+      <tr><td>Address</td><td>Optional; `Street address, unit, city, etc.`</td><td>255 characters</td><td>`Address must be 255 characters or fewer.`</td></tr>
+      <tr><td>Payment Terms</td><td>Required; `Select payment terms`.</td><td>N/A</td><td>Net 15, Net 30, Net 45, COD, Prepaid. `Select payment terms.`</td></tr>
+      <tr><td>Status / Stamp</td><td>Admin/Superadmin list-only.</td><td>N/A</td><td>Never editable in Add/Edit.</td></tr>
+    </tbody></table></div>
+    <p class="hint">Length values are suggestions pending schema/API confirmation. Keep values on errors and associate inline errors with their fields.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Role visibility matrix</h2>
+    <div class="table-wrap"><table class="matrix"><thead><tr><th>Element / action</th><th>Superadmin</th><th>Admin</th><th>User</th></tr></thead><tbody>
+      <tr><td>Customer list / permitted Active records</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Active / Inactive / All tabs</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Status and Stamp</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Inactive records / Restore</td><td>Authorized only</td><td>Authorized only</td><td>No</td></tr>
+      <tr><td>Add Customer</td><td><code>customers.add</code></td><td><code>customers.add</code></td><td><code>customers.add</code></td></tr>
+      <tr><td>Edit customer</td><td><code>customers.edit</code></td><td><code>customers.edit</code></td><td><code>customers.edit</code></td></tr>
+      <tr><td>Delete customer</td><td><code>customers.delete</code></td><td><code>customers.delete</code></td><td><code>customers.delete</code></td></tr>
+    </tbody></table></div>
+    <p>Role does not automatically grant a permission. Hide unauthorized controls; server-side authorization is still required.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Table behavior and accessibility</h2>
+    <ul>
+      <li>Provisional default sort: Customer No. ascending; confirm against the professor reference.</li>
+      <li>Search is case-insensitive across Customer No., Customer Name, Address, and Payment Terms, not Status or Stamp.</li>
+      <li>At about 900px, keep the table and allow horizontal scroll. At about 560px, switch to labeled cards.</li>
+      <li>Tab through visible controls, then row actions in row order; omit hidden permission-gated controls.</li>
+      <li>On modal open, focus Customer Name and keep focus within the modal. Escape closes unless an unsaved-change guard or save is active.</li>
+      <li>On close, return focus to the opener. Use semantic table headers, visible status text, and field-associated inline errors.</li>
+    </ul>
+  </section>
+
+  <section class="screen">
+    <h2>Open questions for developer / professor</h2>
+    <ol class="questions">
+      <li>Can `docs/reference/professor-index.html` be restored/provided to verify `renderCustomers`, `customerModal`, sidebar, CSS tokens, and exact breakpoints?</li>
+      <li>Do the schema/API limits support the suggested 100-character name and 255-character address?</li>
+      <li>What is the approved default sort, and are rows paginated?</li>
+      <li>At 560px, should the list use cards or a horizontally scrollable table?</li>
+      <li>Does Restore require `customers.delete`, or is there a separate restore permission? What audit stamp follows Restore?</li>
+      <li>Are payment-term choices exactly Net 15, Net 30, Net 45, COD, and Prepaid?</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
