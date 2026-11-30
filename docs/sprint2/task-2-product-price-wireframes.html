@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity grayscale product and price history wireframes for Hope ERP Sprint 2 Task 2.">
+  <title>S2-UIX-02 | Product and price wireframes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 14px/1.45 Arial, Helvetica, sans-serif;
+      color: #222;
+      background: #f2f2f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1280px, 100%); margin: 0 auto; padding: 28px 20px 56px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    h3 { margin: 18px 0 8px; font-size: 15px; }
+    p { margin: 6px 0 12px; }
+    .subtle { color: #555; }
+    .notice { padding: 12px 14px; border: 1px solid #999; background: #fff; }
+    .screen { margin: 26px 0; padding: 18px; border: 1px solid #aaa; background: #fff; }
+    .frame { border: 1px solid #777; background: #fff; }
+    .app { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 260px; }
+    .sidebar { padding: 16px 12px; border-right: 1px solid #888; background: #eee; }
+    .sidebar strong { display: block; margin-bottom: 16px; }
+    .nav { display: grid; gap: 5px; }
+    .nav span { padding: 6px 8px; }
+    .nav .selected { border: 1px solid #555; background: #ddd; font-weight: bold; }
+    .content { min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #999; }
+    .work { padding: 16px; }
+    .role, .control, .tab, .button, .badge, .tag {
+      display: inline-block;
+      border: 1px solid #777;
+      background: #f5f5f5;
+      padding: 5px 8px;
+      color: #222;
+      white-space: nowrap;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+    .tab.selected, .button.primary { border-color: #333; background: #ddd; font-weight: bold; }
+    .search { min-width: 210px; flex: 1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #999; text-align: left; vertical-align: top; }
+    th { background: #e8e8e8; }
+    .numeric { min-width: 95px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stamp { min-width: 175px; font-size: 12px; }
+    .actions { min-width: 150px; }
+    .annotation { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid #444; border-radius: 50%; text-align: center; font-size: 11px; font-weight: bold; vertical-align: super; }
+    .legend { margin: 10px 0 0; padding-left: 24px; }
+    .legend li { margin: 4px 0; }
+    .variants, .modal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .variant { min-width: 0; padding: 12px; border: 1px solid #999; }
+    .modal { width: min(470px, 100%); margin: 12px auto; border: 1px solid #555; background: #fff; }
+    .modal.wide { width: 100%; max-width: 1050px; }
+    .modal-head, .modal-foot { padding: 12px 16px; border-bottom: 1px solid #aaa; }
+    .modal-head { display: flex; justify-content: space-between; gap: 10px; }
+    .modal-foot { display: flex; justify-content: end; gap: 8px; border-top: 1px solid #aaa; border-bottom: 0; }
+    .modal-body { display: grid; gap: 12px; padding: 16px; }
+    .field label { display: block; margin-bottom: 4px; font-weight: bold; }
+    .input { min-height: 36px; padding: 7px 8px; border: 1px solid #888; background: #fff; }
+    .hint { margin-top: 3px; color: #555; font-size: 12px; }
+    .delta { display: block; font-size: 12px; }
+    .inactive-row td { background: #eee; }
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+    .underlay { padding: 12px; border: 1px solid #999; background: #eee; }
+    .underlay .modal { opacity: .8; }
+    .device-pair { display: grid; grid-template-columns: minmax(0, 900fr) minmax(0, 560fr); gap: 14px; align-items: start; }
+    .device { min-width: 0; border: 1px solid #777; background: #fff; }
+    .device-label { padding: 8px 10px; border-bottom: 1px solid #999; background: #e8e8e8; font-weight: bold; }
+    .device-body { padding: 10px; }
+    .device .topbar { padding: 8px 10px; }
+    .device .toolbar { margin: 8px 0; }
+    .device table { min-width: 820px; }
+    .cards { display: grid; gap: 8px; }
+    .card { padding: 10px; border: 1px solid #888; }
+    .card-head { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #bbb; padding-bottom: 6px; margin-bottom: 6px; }
+    .card dl { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 8px; margin: 0; }
+    .card dt { font-weight: bold; }
+    .card dd { margin: 0; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .flow-box { padding: 8px 10px; border: 1px solid #777; background: #f5f5f5; }
+    .arrow { font-weight: bold; }
+    .flow-break { flex-basis: 100%; }
+    .questions li { margin: 7px 0; }
+    @media (max-width: 760px) {
+      main { padding: 18px 10px 36px; }
+      .screen { padding: 12px; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .variants, .modal-pair, .stack, .device-pair { grid-template-columns: 1fr; }
+      .device-pair .device { max-width: 560px; }
+    }
+    @media print {
+      :root { background: #fff; }
+      main { width: 100%; padding: 0; }
+      .screen { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>UI-UX-Task2 | S2-UIX-02</h1>
+  <p class="subtle">Product and price history wireframes · low-fidelity · grayscale · documentation only</p>
+  <p class="notice"><strong>Reference note:</strong> <code>docs/reference/professor-index.html</code> was not present in the Task2 branch or repository when prepared. This draft follows the ticket facts and the existing Task1 wireframe style. Verify exact reference behavior and CSS breakpoints before implementation.</p>
+
+  <section class="screen" id="screen-1">
+    <h2>Screen 1 — Admin / Superadmin Product list</h2>
+    <div class="frame app">
+      <aside class="sidebar">
+        <strong>HOPE <span class="annotation">1</span></strong>
+        <nav class="nav" aria-label="Primary"><span>Dashboard</span><span>Customers</span><span class="selected">Products</span><span>Users</span><span>Settings</span></nav>
+      </aside>
+      <div class="content">
+        <header class="topbar"><strong>Products <span class="annotation">2</span></strong><span class="role">Admin / Superadmin</span></header>
+        <div class="work">
+          <p>Manage products and their prices.</p>
+          <div class="toolbar">
+            <span class="tab selected">Active 4 <span class="annotation">3</span></span><span class="tab">Inactive 1</span><span class="tab">All 5</span>
+            <span class="control search">Search products... <span class="annotation">4</span></span><span class="button primary">+ Add Product <span class="annotation">5</span></span>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price <span class="annotation">6</span></th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td>Active</td><td class="stamp">CREATED · user1 · 2026-10-13 1:01 PM</td><td class="actions">Prices · Edit · Delete <span class="annotation">8</span></td></tr>
+              <tr><td>P-002</td><td>Steel Bracket Heavy</td><td>pcs</td><td class="numeric">$48.50</td><td>Active</td><td class="stamp">EDITED · user1 · 2026-10-13 1:01 PM</td><td>Prices · Edit · Delete</td></tr>
+              <tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00<span class="delta">Next price from 12/15/2026 <span class="annotation">7</span></span></td><td>Active</td><td class="stamp">CREATED · user2 · 2026-10-12 9:20 AM</td><td>Prices · Edit · Delete</td></tr>
+              <tr><td>P-005</td><td>Copper Wire 2.5mm</td><td>meter</td><td class="numeric">$2.35</td><td>Active</td><td class="stamp">EDITED · user1 · 2026-10-11 3:40 PM</td><td>Prices · Edit · Delete</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+    <ol class="legend">
+      <li>Reuse Task1's fixed sidebar and selected-navigation pattern.</li><li>Products title and role context.</li>
+      <li>Admin/Superadmin-only status tabs with full status counts.</li><li>Search products; its fields are listed below.</li>
+      <li>Add Product requires the matching right.</li><li>Current Price is calculated, read-only, and right-aligned.</li>
+      <li>Optional scheduled-price hint; it never replaces today's price.</li><li>Prices/Edit/Delete are separately permission-gated; Status/Stamp are admin-only.</li>
+    </ol>
+  </section>
+
+  <section class="screen" id="screen-2">
+    <h2>Screen 2 — Regular User Product list, permission variants</h2>
+    <div class="variants">
+      <div class="variant">
+        <h3>User with Edit rights</h3>
+        <p>Products <span class="role">User <span class="annotation">1</span></span></p>
+        <div class="toolbar"><span class="control search">Search products... <span class="annotation">2</span></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Prod Code <span class="annotation">3</span></th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Actions</th></tr></thead><tbody>
+          <tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td>Prices · Edit <span class="annotation">4</span></td></tr>
+          <tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td>Prices · Edit</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="variant">
+        <h3>User without Edit rights</h3>
+        <p>Products <span class="role">User <span class="annotation">1</span></span></p>
+        <div class="toolbar"><span class="control search">Search products... <span class="annotation">2</span></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Prod Code <span class="annotation">3</span></th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Actions</th></tr></thead><tbody>
+          <tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td>Prices · — <span class="annotation">5</span></td></tr>
+          <tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td>Prices · —</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+    <p class="hint">Both views include only Active products and omit tabs, Status, and Stamp. Prices remains if the user may view that product; Add Product is independently controlled by its own right.</p>
+    <ol class="legend"><li>User role; role alone does not grant Edit.</li><li>Search only visible Active products.</li><li>User columns omit Status and Stamp.</li><li>Edit appears only with Edit Product; Prices requires product-view access.</li><li>Hide unauthorized actions; use an em dash where the Edit action would otherwise appear.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-3">
+    <h2>Screen 3 — Add Product and Edit Product modals</h2>
+    <div class="modal-pair">
+      <div class="modal">
+        <div class="modal-head"><strong>Add Product <span class="annotation">1</span></strong><span class="button">Close</span></div>
+        <div class="modal-body">
+          <div class="field"><label>Prod Code</label><div class="input">Assigned after save <span class="annotation">2</span></div></div>
+          <div class="field"><label>Description * <span class="annotation">3</span></label><div class="input">Enter product description</div></div>
+          <div class="field"><label>Unit *</label><div class="input">Select a unit &nbsp; v</div><div class="hint">pcs · can · pair · meter · box · kg · liter</div></div>
+        </div>
+        <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save <span class="annotation">5</span></span></div>
+      </div>
+      <div class="modal">
+        <div class="modal-head"><strong>Edit Product <span class="annotation">1</span></strong><span class="button">Close</span></div>
+        <div class="modal-body">
+          <div class="field"><label>Prod Code</label><div class="input">P-003 (read-only) <span class="annotation">2</span></div></div>
+          <div class="field"><label>Description * <span class="annotation">3</span></label><div class="input">Lubricant Oil 5L</div></div>
+          <div class="field"><label>Unit *</label><div class="input">can &nbsp; v</div></div>
+          <div class="field"><label>Current Price <span class="annotation">4</span></label><div class="input">$28.00 (calculated; read-only)</div><div class="hint">Set prices under Prices.</div></div>
+        </div>
+        <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save <span class="annotation">5</span></span></div>
+      </div>
+    </div>
+    <ol class="legend"><li>Add/Edit title and close; unsaved changes are guarded.</li><li>Product Code is generated on Add and read-only on Edit.</li><li>Description and Unit are required; Status/Stamp are not form fields.</li><li>Current Price is calculated read-only context on Edit, never a price input.</li><li>Save/Cancel remain reachable; announce success or inline failure.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-4">
+    <h2>Screen 4 — Price History modal (large)</h2>
+    <div class="frame modal wide">
+      <div class="modal-head"><strong>Price History — Lubricant Oil 5L (P-003) <span class="annotation">1</span></strong><span class="button">Close</span></div>
+      <div class="work">
+        <div class="toolbar"><span class="tab">Active 3</span><span class="tab">Inactive 1</span><span class="tab selected">All 4 <span class="annotation">2</span></span><span class="button primary">+ Add Price <span class="annotation">3</span></span></div>
+        <p>Current price today: <strong class="numeric">$28.00</strong></p>
+        <div class="table-wrap"><table><thead><tr><th>Effective Date</th><th class="numeric">Unit Price <span class="annotation">4</span></th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody>
+          <tr><td>12/15/2026</td><td class="numeric">$29.00</td><td>Active</td><td class="stamp">CREATED · user1 · 2026-11-20 1:01 PM</td><td>Edit · Delete</td></tr>
+          <tr><td colspan="5">SCHEDULED — starts 12/15/2026 <span class="annotation">5</span></td></tr>
+          <tr><td>10/01/2026</td><td class="numeric">$28.00</td><td>Active</td><td class="stamp">EDITED · user1 · 2026-10-13 1:01 PM</td><td>Edit · Delete</td></tr>
+          <tr><td colspan="5">CURRENT PRICE TODAY · UP +$1.00 from 08/01/2026 <span class="annotation">6</span></td></tr>
+          <tr><td>08/01/2026</td><td class="numeric">$27.00</td><td>Active</td><td class="stamp">CREATED · user2 · 2026-08-01 9:20 AM</td><td>Edit · Delete</td></tr>
+          <tr class="inactive-row"><td>07/01/2026</td><td class="numeric">$26.00</td><td>Inactive</td><td class="stamp">DELETED · user1 · 2026-07-12 3:40 PM</td><td>Restore <span class="annotation">7</span></td></tr>
+        </tbody></table></div>
+        <p class="hint">Example dates and non-current prices are illustrative. History is sorted newest first.</p>
+      </div>
+    </div>
+    <div class="variant">
+      <h3>User — Active prices only</h3>
+      <p>Price History — Lubricant Oil 5L (P-003)</p>
+      <p>Current price today: <strong class="numeric">$28.00</strong></p>
+      <div class="table-wrap"><table><thead><tr><th>Effective Date</th><th class="numeric">Unit Price</th><th>Price state</th></tr></thead><tbody>
+        <tr><td>12/15/2026</td><td class="numeric">$29.00</td><td>Scheduled — starts 12/15/2026</td></tr>
+        <tr><td>10/01/2026</td><td class="numeric">$28.00</td><td>Current price today</td></tr>
+        <tr><td>08/01/2026</td><td class="numeric">$27.00</td><td>Active</td></tr>
+      </tbody></table></div>
+      <p class="hint">No status tabs, Status, Stamp, or Inactive rows. Row mutations remain permission-gated.</p>
+    </div>
+    <ol class="legend"><li>Large modal title identifies Description and Product Code.</li><li>Admin tabs filter statuses; User sees Active only.</li><li>Add Price requires its own permission.</li><li>Prices align right and use tabular figures / two decimals.</li><li>Future price is labeled Scheduled, never Current.</li><li>Optional Current badge and signed price-change helper; pair arrow with text.</li><li>Inactive price is labeled/shaded; Restore is rights-gated.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-5">
+    <h2>Screen 5 — Add Price and Edit Price modals</h2>
+    <div class="stack">
+      <div class="underlay">
+        <div class="modal">
+          <div class="modal-head"><strong>Price History — P-003</strong><span class="button">Close</span></div>
+          <div class="modal-body"><p>Current price today: $28.00</p><p>12/15/2026 · $29.00 · Scheduled</p><p>[+ Add Price] / [Edit row]</p></div>
+        </div>
+        <p class="hint">Parent stays open, dimmed and inert while the price form is on top.</p>
+      </div>
+      <div>
+        <div class="modal">
+          <div class="modal-head"><strong>Add Price <span class="annotation">1</span></strong><span class="button">Close</span></div>
+          <div class="modal-body">
+            <p>Product: Lubricant Oil 5L (P-003) <span class="annotation">2</span></p>
+            <div class="field"><label>Effective Date * <span class="annotation">3</span></label><div class="input">mm/dd/yyyy &nbsp; [date picker]</div></div>
+            <div class="field"><label>Unit Price * <span class="annotation">4</span></label><div class="input">$ 0.00</div><div class="hint">Enter dollars with exactly two decimals; no negatives.</div></div>
+            <p class="hint">Duplicate: A price already exists for this effective date. <span class="annotation">5</span></p>
+          </div>
+          <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save Price</span></div>
+        </div>
+        <div class="modal">
+          <div class="modal-head"><strong>Edit Price</strong><span class="button">Close</span></div>
+          <div class="modal-body"><p>Product: Lubricant Oil 5L (P-003)</p><div class="field"><label>Effective Date *</label><div class="input">10/01/2026 &nbsp; [date picker]</div></div><div class="field"><label>Unit Price *</label><div class="input">$ 28.00</div></div></div>
+          <div class="modal-foot"><span class="button">Cancel</span><span class="button primary">Save Price</span></div>
+        </div>
+      </div>
+    </div>
+    <ol class="legend">
+      <li>Child Add/Edit Price modal opens above, not instead of, Price History.</li><li>Product identity stays visible; Product Code is read-only.</li>
+      <li>Date is a date-only value with keyboard date picker and mm/dd/yyyy hint.</li><li>Currency has a $ prefix, two decimals, and no negative amounts.</li>
+      <li>Duplicate/future-date errors stay inline and retain entered values.</li>
+    </ol>
+    <h3>Modal stack and focus</h3>
+    <ul>
+      <li>Trap focus in the top form and make the history dialog inert.</li>
+      <li>Cancel/Close/Escape closes only the child; confirm before discarding dirty input. Return focus to the exact Add Price or Edit action that opened it.</li>
+      <li>Save closes the child, keeps history open, refreshes rows/current summary, announces success, and focuses the new/updated row (or history heading if it moved filters).</li>
+      <li>Close the history only after its child is closed; return focus to the product's Prices action. Prevent duplicate submission or closing during save.</li>
+    </ul>
+  </section>
+
+  <section class="screen" id="screen-6">
+    <h2>Screen 6 — Product with no price yet</h2>
+    <div class="variants">
+      <div class="variant">
+        <h3>Active illustrative product</h3>
+        <div class="table-wrap"><table><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Actions</th></tr></thead><tbody><tr><td>P-006</td><td>Shipping Carton</td><td>box</td><td class="numeric">— <span class="annotation">1</span><span class="delta">No price yet</span></td><td>Prices · Set price <span class="annotation">2</span></td></tr></tbody></table></div>
+      </div>
+      <div class="variant">
+        <h3>Price History — Shipping Carton (P-006) <span class="annotation">3</span></h3>
+        <div class="modal-body"><strong>No price yet <span class="annotation">4</span></strong><p>Add a price to show a current price for this product.</p><span class="button primary">+ Add Price <span class="annotation">5</span></span></div>
+      </div>
+    </div>
+    <p class="hint">P-006 is an illustrative active product for this state, not part of the supplied sample list. Show Set price only with Add Price; if a sample product is inactive, do not imply that it is active or editable.</p>
+    <ol class="legend"><li>Use an em dash for alignment plus accessible text No price yet, never $0.00.</li><li>Set price is a shortcut gated by Add Price; Prices requires product view access.</li><li>Retain product identity in the history title.</li><li>State the empty condition and next step.</li><li>Hide Add Price without permission; load errors are not empty states.</li></ol>
+  </section>
+
+  <section class="screen" id="screen-7">
+    <h2>Screen 7 — Tablet/mobile product list and Price History</h2>
+    <p class="subtle">Targets match the Task1 wireframe set: about 900px tablet and 560px mobile. Confirm against the unavailable professor CSS.</p>
+    <div class="device-pair">
+      <div class="device">
+        <div class="device-label">Tablet · about 900px · Admin</div>
+        <div class="device-body">
+          <div class="topbar">[Menu] Products <span class="role">Admin</span></div>
+          <div class="toolbar"><span class="tab selected">Active 4</span><span class="tab">Inactive 1</span><span class="tab">All 5</span></div>
+          <div class="toolbar"><span class="control search">Search products...</span><span class="button">+ Add</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th>Current Price</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody><tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00 <span class="annotation">1</span></td><td>Active</td><td>EDITED · user1 ...</td><td>Prices / Edit</td></tr></tbody></table></div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="device-label">Mobile · about 560px · User</div>
+        <div class="device-body">
+          <div class="topbar">[Menu <span class="annotation">3</span>] Products <span class="role">User</span></div>
+          <div class="toolbar"><span class="control search">Search products...</span></div>
+          <article class="card">
+            <div class="card-head"><strong>P-003 · Lubricant Oil 5L</strong></div>
+            <dl><dt>Unit</dt><dd>can</dd><dt>Current Price</dt><dd>$28.00 <span class="annotation">2</span></dd><dt>Next price</dt><dd>12/15/2026</dd></dl>
+            <div class="toolbar"><span class="button">Prices</span><span class="button">Edit</span></div>
+          </article>
+          <div class="variant">
+            <strong>Price History sheet <span class="annotation">4</span></strong>
+            <p>Price History — P-003 · Current price today: $28.00</p>
+            <p>12/15/2026 · $29.00 — Scheduled</p><p>10/01/2026 · $28.00 — Current</p>
+            <span class="button">[Add Price] <span class="annotation">5</span></span><span class="button">[Close]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ol class="legend"><li>At tablet width retain semantic table and horizontal scrolling; do not clip price/actions.</li><li>Mobile cards keep field labels, prices, and row actions readable.</li><li>Menu opens the responsive sidebar; role/permission visibility is unchanged.</li><li>Price History uses a full-screen sheet with visible Close and stacked labeled entries.</li><li>Add/Edit Price opened from the sheet follows Screen 5 child-modal focus behavior.</li></ol>
+  </section>
+
+  <section class="screen">
+    <h2>User flow</h2>
+    <div class="flow">
+      <span class="flow-box">Products</span><span class="arrow">→</span><span class="flow-box">Add Product</span><span class="arrow">→</span><span class="flow-box">Save product</span><span class="arrow">→</span><span class="flow-box">Open Prices</span>
+      <span class="flow-break"></span>
+      <span class="flow-box">Add first price</span><span class="arrow">→</span><span class="flow-box">Save</span><span class="arrow">→</span><span class="flow-box">Later: add/edit price</span><span class="arrow">→</span><span class="flow-box">View history</span>
+    </div>
+    <p>Editing Description/Unit does not change Current Price; price changes are dated history entries.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Current Price rule and optional history helpers</h2>
+    <p><strong>ASSUMPTION:</strong> Today's Current Price is the price with the greatest Effective Date that is Active and on or before today. Exclude Inactive rows and future dates. P-003 is shown as $28.00 today; its $29.00 price effective 12/15/2026 is scheduled, not current.</p>
+    <ul>
+      <li>Optional: mark the current row with a `Current` badge and visible text.</li>
+      <li>Optional: show price change using an arrow plus signed value and words, e.g. `UP +$1.00 from 08/01/2026`.</li>
+      <li>Do not rely on color or icon alone. Dates/prices besides the supplied $28.00 value are illustrative.</li>
+    </ul>
+  </section>
+
+  <section class="screen">
+    <h2>Field notes and validation</h2>
+    <div class="table-wrap"><table><thead><tr><th>Field</th><th>Guidance</th><th>Validation / copy</th></tr></thead><tbody>
+      <tr><td>Prod Code</td><td>Generated on Add; read-only on Edit.</td><td>Not editable.</td></tr>
+      <tr><td>Description</td><td>Required; `Enter product description`.</td><td>`Enter a product description.`</td></tr>
+      <tr><td>Unit</td><td>Required select: pcs, can, pair, meter, box, kg, liter.</td><td>`Select a unit.`</td></tr>
+      <tr><td>Effective Date</td><td>Date-only; `mm/dd/yyyy`; keyboard date picker.</td><td>`Enter an effective date.` / `Enter a valid date in mm/dd/yyyy format.`</td></tr>
+      <tr><td>Duplicate date</td><td>One price per product/date is assumed; exclude the edited row from its own check.</td><td>`A price already exists for this effective date.`</td></tr>
+      <tr><td>Future date</td><td>Allowed unless business policy forbids it.</td><td>If forbidden: `Effective date cannot be in the future.`</td></tr>
+      <tr><td>Unit Price</td><td>Required; `$` prefix; two decimals; no negatives; align right, tabular figures.</td><td>`Enter a unit price.` / `Enter a price of $0.00 or more.` / `Enter a valid amount, such as 28.00.` / `Enter no more than 2 decimal places.`</td></tr>
+      <tr><td>Past date</td><td>Optional non-blocking warning.</td><td>`This date is in the past. Saving it may change today's current price.`</td></tr>
+    </tbody></table></div>
+    <p class="hint">Retain values after validation/server errors. Duplicate checks are server-enforced.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Role visibility matrix</h2>
+    <div class="table-wrap"><table><thead><tr><th>Element / action</th><th>Superadmin</th><th>Admin</th><th>User</th></tr></thead><tbody>
+      <tr><td>Active products and Current Price</td><td>Visible</td><td>Visible</td><td>Visible products only</td></tr>
+      <tr><td>Inactive products / tabs / Status / Stamp</td><td>Visible</td><td>Visible</td><td>Hidden</td></tr>
+      <tr><td>Add Product / Edit Product</td><td>Matching right</td><td>Matching right</td><td>Matching right</td></tr>
+      <tr><td>Delete / Restore Product</td><td>Delete right; restore mapping TBD</td><td>Same</td><td>Delete only if allowed; no Inactive rows</td></tr>
+      <tr><td>Open Prices / history</td><td>Product-view access (assumed)</td><td>Same</td><td>Same</td></tr>
+      <tr><td>Inactive price rows / tabs / Status / Stamp</td><td>Visible</td><td>Visible</td><td>Hidden</td></tr>
+      <tr><td>Add / Edit / Delete Price</td><td>Matching price right</td><td>Matching price right</td><td>Matching price right</td></tr>
+      <tr><td>Restore Price</td><td>Delete Price (assumed)</td><td>Same</td><td>Hidden</td></tr>
+    </tbody></table></div>
+    <p>Hide unauthorized controls and enforce permissions on the server. Confirm exact backend permission keys.</p>
+  </section>
+
+  <section class="screen">
+    <h2>Table behavior and accessibility</h2>
+    <ul>
+      <li>Provisional product sort: Prod Code ascending. Price History sort: Effective Date descending.</li>
+      <li>Product search covers Prod Code, Description, Unit, and Current Price; not Stamp or Actions.</li>
+      <li>Use right-aligned tabular prices with consistent two decimals in lists and history.</li>
+      <li>At about 900px retain tables with horizontal scrolling; at about 560px use labeled cards and a stacked history sheet.</li>
+      <li>Focus product dialogs on Description and price forms on Effective Date. Keep focus inside the topmost modal.</li>
+      <li>Escape closes only the top dialog, subject to unsaved-change/save guards. Closing the child returns focus to its opener; closing history returns focus to Prices.</li>
+      <li>Use text for Current, Scheduled, Inactive, and No price yet. Associate field errors and announce successful price changes.</li>
+    </ul>
+  </section>
+
+  <section class="screen">
+    <h2>Open questions for developer / professor</h2>
+    <ol class="questions">
+      <li>Can `docs/reference/professor-index.html` be provided to verify Products, price modals, role visibility, and CSS breakpoints?</li>
+      <li>Confirm the Current Price rule: latest Active Effective Date on/before today, excluding future/Inactive rows; which timezone defines today?</li>
+      <li>Are Product Codes system-generated? What are exact product fields, units, and max lengths?</li>
+      <li>Are future Effective Dates allowed, and should the UI warn or block them?</li>
+      <li>Do Inactive price rows block a duplicate effective date or conflict with Restore?</li>
+      <li>Is $0.00 valid? Is currency always USD?</li>
+      <li>What are exact product/price permission keys, and does viewing Prices require a separate right?</li>
+      <li>Does Restore use the matching Delete right or a separate permission?</li>
+      <li>Are Current badge, price-change helper, and Next price hint desired?</li>
+      <li>Confirm the child-form modal stack and provisional 900px/560px responsive targets.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
