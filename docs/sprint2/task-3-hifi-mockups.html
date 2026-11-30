@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Static high-fidelity Hope ERP customer, product, and price-history mockups for Sprint 2.">
+  <title>Hope ERP — Sprint 2 Task 3 Hi-Fi Mockups</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #0ea5e9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --page: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --sidebar: #0f172a;
+      --radius: 12px;
+      --focus: #1e3a8a;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --shadow: 0 18px 48px rgb(15 23 42 / 14%), 0 2px 8px rgb(15 23 42 / 6%);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--page);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--page); color: var(--text); font-size: 14px; line-height: 1.45; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--primary-dark); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: 32px; line-height: 1.15; letter-spacing: -.7px; }
+    h2 { margin-bottom: 8px; font-size: 21px; line-height: 1.3; }
+    h3 { margin-bottom: 8px; font-size: 16px; }
+    .page { width: min(1320px, calc(100% - 48px)); margin: 0 auto; padding: 40px 0 72px; }
+    .eyebrow { margin-bottom: 8px; color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .intro { max-width: 840px; margin-bottom: 28px; color: var(--muted); font-size: 15px; }
+    .notice { margin: 20px 0 36px; padding: 16px 18px; border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: var(--radius); background: var(--surface); }
+    .notice strong { display: block; margin-bottom: 4px; }
+    .notice p { margin: 0; color: var(--muted); }
+    .section { margin-top: 40px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+    .section-heading p { max-width: 700px; margin: 0; color: var(--muted); }
+    .section-kicker { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .artboard { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 4px 16px rgb(15 23 42 / 5%); }
+    .artboard-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--page); color: var(--muted); font-size: 12px; font-weight: 700; }
+    .artboard-body { padding: 24px; }
+    .annotation { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; }
+    .annotation li { max-width: 100%; }
+    .anno { display: inline-grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; vertical-align: middle; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* One shared desktop shell reference. Other desktop boards show shell content only. */
+    .shell-demo { display: grid; min-height: 490px; grid-template-columns: 248px minmax(0, 1fr); background: var(--page); }
+    .sidebar { display: flex; flex-direction: column; gap: 28px; padding: 24px 16px; background: var(--sidebar); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgb(255 255 255 / 45%); border-radius: 9px; color: #fff; font-size: 12px; }
+    .brand small { display: block; color: #cbd5e1; font-size: 10px; font-weight: 500; letter-spacing: .12em; }
+    .side-label { margin: 0 10px 6px; color: #cbd5e1; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .side-nav { display: grid; gap: 5px; }
+    .side-link { display: flex; min-height: 42px; align-items: center; gap: 11px; padding: 0 12px; border-radius: var(--radius); color: #e2e8f0; font-size: 13px; text-decoration: none; }
+    .side-link.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .side-icon { display: inline-grid; width: 22px; height: 22px; place-items: center; border: 1px solid currentColor; border-radius: 6px; font-size: 10px; }
+    .side-footer { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgb(255 255 255 / 18%); color: #cbd5e1; font-size: 12px; }
+    .shell-main { min-width: 0; }
+    .topbar { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 28px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .role-badge { display: inline-flex; min-height: 30px; align-items: center; padding: 0 10px; border: 1px solid var(--primary-light); border-radius: 999px; background: #fff; color: var(--primary-dark); font-size: 12px; font-weight: 700; }
+    .avatar { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--page); color: var(--text); font-size: 12px; font-weight: 700; }
+    .shell-content { padding: 30px 32px; }
+    .shell-title { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+    .shell-title p { margin: 0; color: var(--muted); }
+    .shell-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+    .shell-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .shell-card strong { display: block; margin: 8px 0 4px; font-size: 24px; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 18px 0; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .filter-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--page); }
+    .tab { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .tab[aria-selected="true"] { background: var(--surface); color: var(--primary-dark); box-shadow: 0 1px 3px rgb(15 23 42 / 12%); }
+    .search { display: flex; min-width: 250px; min-height: 42px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface); }
+    .search span { color: var(--muted); font-size: 16px; }
+    .search input { width: 100%; min-width: 0; min-height: 40px; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 13px; }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { border-color: var(--muted); background: var(--surface); color: var(--text); }
+    .btn-ghost { background: transparent; color: var(--primary-dark); }
+    .btn-danger { border-color: var(--danger); background: var(--danger); color: var(--text); }
+    .btn-small { min-height: 34px; padding: 0 10px; font-size: 12px; }
+    .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; border-color: var(--border); background: var(--page); color: var(--muted); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary:hover { background: var(--page); }
+    .btn-ghost:hover { background: rgb(30 64 175 / 8%); }
+    .btn-danger:hover { box-shadow: inset 0 0 0 2px var(--text); }
+    .btn:active { transform: translateY(1px); }
+    .tab:not([aria-selected="true"]):hover { background: rgb(30 64 175 / 8%); color: var(--text); }
+    .tab:active { box-shadow: inset 0 0 0 1px var(--primary-light); }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { color: var(--text); font-size: 12px; font-weight: 600; }
+    .required { color: var(--primary-dark); }
+    .control { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+    .control::placeholder { color: var(--muted); opacity: 1; }
+    .control:hover, .search:hover { border-color: var(--text); }
+    .search:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .helper { margin: 0; color: var(--muted); font-size: 12px; }
+    .error-copy { margin: 0; color: var(--text); font-size: 12px; }
+    .error-control { border: 2px solid var(--danger); }
+    .status { display: inline-flex; min-height: 26px; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--success); content: ""; }
+    .status.inactive::before { background: var(--danger); }
+    .status.current::before { background: var(--primary-light); }
+    .status.scheduled::before { background: var(--accent); }
+    .status.warning::before { background: var(--warning); }
+    .stamp { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); }
+    .data-table { min-width: 850px; }
+    .data-table th { position: sticky; top: 0; z-index: 1; padding: 13px 14px; border-bottom: 1px solid var(--border); background: var(--page); color: var(--muted); font-size: 11px; font-weight: 700; text-align: left; white-space: nowrap; }
+    .data-table td { padding: 14px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px; vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: 0; }
+    .data-table tbody tr:nth-child(even) { background: rgb(248 250 252 / 55%); }
+    .data-table tbody tr:hover { background: rgb(30 64 175 / 5%); }
+    .data-table .numeric { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .data-table .address { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .inline-link { color: var(--primary-dark); font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .panel { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .panel-title { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-title h3 { margin: 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .modal-preview { position: relative; display: grid; min-height: 360px; place-items: center; overflow: hidden; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: #f1f5f9; }
+    .backdrop { position: absolute; inset: 0; background: rgb(15 23 42 / 20%); }
+    .modal { position: relative; z-index: 1; width: min(100%, 520px); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .modal.large { width: min(100%, 940px); }
+    .modal-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { margin: 0; font-size: 19px; }
+    .modal-body { display: grid; gap: 14px; padding: 18px 22px; }
+    .modal-footer { display: flex; justify-content: end; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--border); background: var(--surface); }
+    .close-button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 18px; }
+    .readonly { display: flex; min-height: 42px; align-items: center; padding: 9px 11px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--page); color: var(--text); }
+    .current-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); }
+    .current-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .alert { padding: 12px 14px; border: 1px solid var(--warning); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+    .empty { padding: 22px; border: 1px dashed var(--muted); border-radius: 10px; text-align: center; }
+    .empty strong { display: block; margin-bottom: 4px; }
+    .mobile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 560px)); align-items: start; gap: 18px; }
+    .mobile-frame { width: 100%; max-width: 560px; overflow: hidden; border: 1px solid var(--muted); border-radius: 18px; background: var(--page); box-shadow: 0 5px 16px rgb(15 23 42 / 8%); }
+    .mobile-top { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .mobile-top strong { font-size: 14px; }
+    .mobile-body { display: grid; gap: 12px; padding: 16px; }
+    .mobile-controls { display: grid; gap: 9px; }
+    .mobile-card { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .mobile-card-head { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .mobile-card-head strong { display: block; }
+    .mobile-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 0; }
+    .mobile-card dt { color: var(--muted); font-size: 11px; }
+    .mobile-card dd { margin: 2px 0 0; overflow-wrap: anywhere; font-size: 13px; }
+    .mobile-card .actions { margin-top: 12px; }
+    .mobile-price { text-align: right; font-variant-numeric: tabular-nums; }
+    .mobile-modal { align-self: stretch; margin: 0; border-radius: 16px 16px 0 0; }
+    .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .flow-step { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 12px; font-weight: 600; }
+    .flow-arrow { color: var(--primary); font-weight: 700; }
+    .matrix, .state-table { width: 100%; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .matrix th, .matrix td, .state-table th, .state-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .matrix th, .state-table th { background: var(--page); color: var(--muted); font-size: 12px; }
+    .matrix td, .state-table td { font-size: 12px; }
+    .matrix tr:last-child td, .state-table tr:last-child td { border-bottom: 0; }
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; padding-left: 20px; }
+    .checklist li { padding-left: 2px; }
+    .token-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .token { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; }
+    .swatch { width: 16px; height: 16px; border: 1px solid var(--border); border-radius: 4px; background: var(--swatch); }
+    .design-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding-left: 20px; }
+    .design-list li { padding-left: 2px; }
+    .gap-top { margin-top: 18px; }
+    .center { text-align: center; }
+
+    @media (max-width: 900px) {
+      .page { width: min(100% - 32px, 760px); padding-top: 28px; }
+      .shell-demo { grid-template-columns: 72px minmax(0, 1fr); }
+      .sidebar { align-items: center; padding-inline: 8px; }
+      .brand { padding: 0; }
+      .brand > span:last-child, .side-label, .side-link > span:last-child, .side-footer { display: none; }
+      .side-link { width: 48px; justify-content: center; padding: 0; }
+      .topbar { padding-inline: 18px; }
+      .shell-content { padding: 24px 18px; }
+      .shell-cards { grid-template-columns: 1fr; }
+      .mobile-grid { grid-template-columns: minmax(0, 560px); }
+    }
+    @media (max-width: 600px) {
+      .page { width: calc(100% - 24px); padding: 24px 0 48px; }
+      h1 { font-size: 26px; }
+      .intro { font-size: 14px; }
+      .section { margin-top: 30px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 6px; }
+      .artboard-body { padding: 16px; }
+      .shell-demo { display: block; }
+      .shell-demo > .sidebar { display: none; }
+      .topbar { min-height: 56px; padding-inline: 14px; }
+      .shell-content { padding: 18px 14px; }
+      .shell-title { display: block; }
+      .split, .form-grid, .checklist, .design-list { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+      .toolbar, .toolbar-left, .toolbar-right { align-items: stretch; }
+      .toolbar { display: grid; }
+      .toolbar-left, .toolbar-right { display: grid; }
+      .filter-tabs { overflow-x: auto; }
+      .search { min-width: 0; width: 100%; }
+      .modal-preview { min-height: 300px; padding: 10px; }
+      .modal-header, .modal-body, .modal-footer { padding-inline: 16px; }
+      .modal-footer { flex-wrap: wrap; }
+      .matrix, .state-table { display: block; overflow-x: auto; white-space: nowrap; }
+      .mobile-grid { grid-template-columns: minmax(0, 1fr); }
+      .mobile-card dl { grid-template-columns: 1fr 1fr; }
+      .btn-small { min-height: 40px; }
+      .flow { align-items: stretch; flex-direction: column; }
+      .flow-arrow { padding-left: 12px; transform: rotate(90deg); transform-origin: left center; }
+      .status { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">Hope, Inc. ERP · Sprint 2 · S2-UIX-03</p>
+      <h1>Customer, Product &amp; Price History</h1>
+      <p class="intro">High-fidelity static mockups for list, permission, and modal states. This file is self-contained and uses the blue palette supplied in the task brief. Buttons and inputs are visual examples, not a working application.</p>
+    </header>
+
+    <aside class="notice" role="note">
+      <strong>Reference and token discrepancy</strong>
+      <p><code>docs/reference/professor-index.html</code> was not present in the Task3 checkout. The brief-supplied blue tokens are used here; the tracked Hope ERP design system and style guide use evergreen/cream tokens instead. Confirm the authoritative palette and CSS breakpoints before implementation.</p>
+    </aside>
+
+    <section class="section" id="shared-shell">
+      <div class="section-heading">
+        <div><p class="section-kicker">Shared shell · shown once</p><h2>Desktop application frame</h2></div>
+        <p>All desktop content boards below fit inside this shell. On narrow screens the navigation condenses to a menu control.</p>
+      </div>
+      <div class="artboard">
+        <div class="artboard-label"><span>1440px reference viewport</span><span>Fixed sidebar · top bar · role badge</span></div>
+        <div class="shell-demo">
+          <aside class="sidebar" aria-label="Primary navigation">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span>HOPE<small>ERP WORKSPACE</small></span></div>
+            <div>
+              <p class="side-label">Workspace</p>
+              <nav class="side-nav">
+                <a class="side-link" href="#shared-shell"><span class="side-icon" aria-hidden="true">D</span><span>Dashboard</span></a>
+                <a class="side-link active" href="#customers-admin" aria-current="page"><span class="side-icon" aria-hidden="true">C</span><span>Customers</span></a>
+                <a class="side-link" href="#products-admin"><span class="side-icon" aria-hidden="true">P</span><span>Products</span></a>
+                <a class="side-link" href="#price-history"><span class="side-icon" aria-hidden="true">$</span><span>Price History</span></a>
+              </nav>
+            </div>
+            <div class="side-footer">Hope, Inc. · Operations</div>
+          </aside>
+          <div class="shell-main">
+            <div class="topbar">
+              <span class="crumb">Workspace / Customers</span>
+              <div class="top-actions"><span class="role-badge">Admin</span><span class="avatar" aria-label="Signed in as Alex Morgan">AM</span></div>
+            </div>
+            <div class="shell-content">
+              <div class="shell-title">
+                <div><p class="eyebrow">Customer module</p><h2>Customers</h2><p>Manage customer records and payment terms.</p></div>
+                <button class="btn btn-primary" type="button">＋ Add Customer</button>
+              </div>
+              <div class="shell-cards">
+                <div class="shell-card"><span class="muted tiny">Active customers</span><strong class="num">4</strong><span class="muted tiny">Visible in this sample</span></div>
+                <div class="shell-card"><span class="muted tiny">Current role</span><strong>Admin</strong><span class="muted tiny">Actions still require their matching permission</span></div>
+                <div class="shell-card"><span class="muted tiny">Design reference</span><strong>Desktop</strong><span class="muted tiny">Content max width: 1200px</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Fixed 256px dark sidebar; selected item is explicit.</li>
+        <li><i class="anno">2</i> Top bar carries breadcrumb, role, and account identity.</li>
+        <li><i class="anno">3</i> Page title, explanatory subtitle, and primary action share one row.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="customers-admin">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 1 · Customer list</p><h2>Admin / Superadmin</h2></div>
+        <p>Active tab selected; seven columns, role-only metadata, full filter counts, and permission-gated row actions.</p>
+      </div>
+      <div class="artboard">
+        <div class="artboard-label"><span>Shared shell content · desktop</span><span>Customer rows · sample data</span></div>
+        <div class="artboard-body">
+          <div class="panel-title"><div><h3>Customers</h3><p class="helper">Browse customer records and payment terms.</p></div><span class="role-badge">Admin</span></div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="filter-tabs" role="tablist" aria-label="Customer status filter">
+                <button class="tab" role="tab" aria-selected="true">Active <span class="num">(4)</span></button>
+                <button class="tab" role="tab" aria-selected="false">Inactive <span class="num">(1)</span></button>
+                <button class="tab" role="tab" aria-selected="false">All <span class="num">(5)</span></button>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search customers" placeholder="Search customers"></label>
+              <button class="btn btn-primary" type="button">＋ Add Customer</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Cust No.</th><th>Customer Name</th><th>Address</th><th>Pay Terms</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td class="num">C-001</td><td><strong>Acme Corporation</strong></td><td class="address" title="Address not supplied">—</td><td>Net 30</td><td><span class="status">Active</span></td><td class="stamp">EDITED · user1<br>2026-10-13 1:01 PM</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                <tr><td class="num">C-002</td><td><strong>Globex Industries</strong></td><td class="address" title="Address not supplied">—</td><td>Net 45</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user1<br>2026-10-12 9:40 AM</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                <tr><td class="num">C-003</td><td><strong>Initech LLC</strong></td><td class="address" title="Address not supplied">—</td><td>COD</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user2<br>2026-10-11 4:18 PM</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                <tr><td class="num">C-005</td><td><strong>Stark Enterprises</strong></td><td class="address" title="Address not supplied">—</td><td>Net 15</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user1<br>2026-10-10 11:25 AM</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="helper gap-top">Showing 4 active customers · Search matches Customer No., Customer Name, Address, and Pay Terms.</p>
+          <div class="panel gap-top">
+            <strong>Inactive filter preview</strong>
+            <div class="table-wrap gap-top">
+              <table class="data-table">
+                <thead><tr><th>Cust No.</th><th>Customer Name</th><th>Address</th><th>Pay Terms</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+                <tbody><tr><td class="num">C-004</td><td><strong>Umbrella Corp</strong></td><td>—</td><td>Prepaid</td><td><span class="status inactive">Inactive</span></td><td class="stamp">DELETED · user1<br>2026-10-13 1:01 PM</td><td><button class="btn btn-secondary btn-small" type="button">Restore</button></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Admin tabs show Active / Inactive / All totals.</li>
+        <li><i class="anno">2</i> Search covers the four customer fields, not audit data.</li>
+        <li><i class="anno">3</i> Status and Stamp appear only for Admin/Superadmin.</li>
+        <li><i class="anno">4</i> Edit and Mark inactive are independently permission-gated.</li>
+        <li><i class="anno">5</i> Inactive records are soft-deleted; Restore returns them to Active.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="customers-user">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 2 · Customer list</p><h2>Regular user permission variants</h2></div>
+        <p>Both variants omit filter tabs, Status, Stamp, and inactive data. Actions are hidden unless the matching permission exists.</p>
+      </div>
+      <div class="split">
+        <article class="artboard">
+          <div class="artboard-label"><span>User · edit/delete allowed</span><span>Active records only</span></div>
+          <div class="artboard-body">
+            <div class="panel-title"><div><h3>Customers</h3><p class="helper">Search active customer records.</p></div><span class="role-badge">User</span></div>
+            <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search active customers" placeholder="Search customers"></label></div>
+            <div class="table-wrap"><table class="data-table" style="min-width:650px">
+              <thead><tr><th>Cust No.</th><th>Customer Name</th><th>Address</th><th>Pay Terms</th><th>Actions</th></tr></thead>
+              <tbody><tr><td>C-001</td><td><strong>Acme Corporation</strong></td><td>—</td><td>Net 30</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Delete</button></div></td></tr>
+              <tr><td>C-002</td><td><strong>Globex Industries</strong></td><td>—</td><td>Net 45</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Delete</button></div></td></tr></tbody>
+            </table></div>
+            <p class="helper gap-top">Add Customer appears only with <code>customers.add</code>.</p>
+          </div>
+        </article>
+        <article class="artboard">
+          <div class="artboard-label"><span>User · no edit/delete rights</span><span>Actions hidden</span></div>
+          <div class="artboard-body">
+            <div class="panel-title"><div><h3>Customers</h3><p class="helper">Search active customer records.</p></div><span class="role-badge">User</span></div>
+            <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search active customers without actions" placeholder="Search customers"></label></div>
+            <div class="table-wrap"><table class="data-table" style="min-width:650px">
+              <thead><tr><th>Cust No.</th><th>Customer Name</th><th>Address</th><th>Pay Terms</th><th>Actions</th></tr></thead>
+              <tbody><tr><td>C-001</td><td><strong>Acme Corporation</strong></td><td>—</td><td>Net 30</td><td class="muted">—</td></tr>
+              <tr><td>C-002</td><td><strong>Globex Industries</strong></td><td>—</td><td>Net 45</td><td class="muted">—</td></tr></tbody>
+            </table></div>
+            <p class="helper gap-top">No mutation buttons are rendered. Add is independently permission-gated.</p>
+          </div>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> User sees active customer rows only.</li>
+        <li><i class="anno">2</i> Five columns; Status and Stamp are omitted.</li>
+        <li><i class="anno">3</i> Without row permissions, Actions contains “—”, not disabled controls.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="customer-modal">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 3 · Customer form</p><h2>Add and edit customer</h2></div>
+        <p>Same form fields; identifier and title differ by mode. The examples are static and show the expected focus and footer placement.</p>
+      </div>
+      <div class="split">
+        <article class="artboard">
+          <div class="artboard-label"><span>Add Customer</span><span>Medium modal · 520px</span></div>
+          <div class="modal-preview">
+            <div class="backdrop"></div>
+            <section class="modal" role="dialog" aria-modal="true" aria-labelledby="add-customer-title">
+              <header class="modal-header"><div><h3 id="add-customer-title">Add Customer</h3><p class="helper">Enter the customer's details.</p></div><button class="close-button" aria-label="Close dialog" type="button">×</button></header>
+              <div class="modal-body">
+                <div class="field"><label for="customer-name">Customer Name <span class="required">*</span></label><input id="customer-name" class="control" placeholder="Enter customer name" autofocus><p class="helper">Required · maximum 120 characters</p></div>
+                <div class="field"><label for="customer-address">Address</label><input id="customer-address" class="control" placeholder="Street address, unit, city, etc."><p class="helper">Optional · maximum 240 characters</p></div>
+                <div class="field"><label for="customer-terms">Payment Terms <span class="required">*</span></label><select id="customer-terms" class="control"><option>Select payment terms</option><option>Net 30</option><option>Net 45</option><option>COD</option><option>Prepaid</option></select></div>
+                <p class="helper">Customer No. is assigned after saving.</p>
+              </div>
+              <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Customer</button></footer>
+            </section>
+          </div>
+        </article>
+        <article class="artboard">
+          <div class="artboard-label"><span>Edit Customer</span><span>Prefilled · ID read-only</span></div>
+          <div class="modal-preview">
+            <div class="backdrop"></div>
+            <section class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-customer-title">
+              <header class="modal-header"><div><h3 id="edit-customer-title">Edit Customer</h3><p class="helper">Update customer details.</p></div><button class="close-button" aria-label="Close dialog" type="button">×</button></header>
+              <div class="modal-body">
+                <div class="field"><label>Customer No.</label><div class="readonly">C-001</div></div>
+                <div class="field"><label for="edit-customer-name">Customer Name <span class="required">*</span></label><input id="edit-customer-name" class="control" value="Acme Corporation"></div>
+                <div class="field"><label for="edit-customer-address">Address</label><input id="edit-customer-address" class="control" placeholder="Address not supplied"></div>
+                <div class="field"><label for="edit-customer-terms">Payment Terms <span class="required">*</span></label><select id="edit-customer-terms" class="control"><option>Net 30</option></select></div>
+              </div>
+              <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Changes</button></footer>
+            </section>
+          </div>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Required fields use persistent labels and a visible required marker.</li>
+        <li><i class="anno">2</i> Add generates Customer No.; Edit displays it read-only.</li>
+        <li><i class="anno">3</i> Cancel and Save remain in the footer; close returns focus to the opener.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="products-admin">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 4 · Product list</p><h2>Admin / Superadmin</h2></div>
+        <p>Current Price is right-aligned, tabular, and calculated. Product and price mutations remain separate actions.</p>
+      </div>
+      <div class="artboard">
+        <div class="artboard-label"><span>Shared shell content · desktop</span><span>Current Price as of today</span></div>
+        <div class="artboard-body">
+          <div class="panel-title"><div><h3>Products</h3><p class="helper">Manage products and their price history.</p></div><span class="role-badge">Admin</span></div>
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Product status filter">
+              <button class="tab" role="tab" aria-selected="true">Active <span class="num">(4)</span></button><button class="tab" role="tab" aria-selected="false">Inactive <span class="num">(1)</span></button><button class="tab" role="tab" aria-selected="false">All <span class="num">(5)</span></button>
+            </div>
+            <div class="toolbar-right"><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search products" placeholder="Search products"></label><button class="btn btn-primary" type="button">＋ Add Product</button></div>
+          </div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>P-001</td><td><strong>Industrial Widget A</strong></td><td>pcs</td><td class="numeric">$13.75</td><td><span class="status">Active</span></td><td class="stamp">EDITED · user1<br>2026-10-13 1:01 PM</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+              <tr><td>P-002</td><td><strong>Steel Bracket Heavy</strong></td><td>pcs</td><td class="numeric">$48.50</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user2<br>2026-10-12 10:03 AM</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+              <tr><td>P-003</td><td><strong>Lubricant Oil 5L</strong></td><td>can</td><td class="numeric">$28.00</td><td><span class="status">Active</span></td><td class="stamp">EDITED · user1<br>2026-10-10 3:21 PM</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+              <tr><td>P-005</td><td><strong>Copper Wire 2.5mm</strong></td><td>meter</td><td class="numeric">$2.35</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user2<br>2026-10-09 2:15 PM</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+            </tbody>
+          </table></div>
+          <p class="helper gap-top">Search covers Prod Code, Description, Unit, and Current Price. Prices opens history; product edits never change price entries.</p>
+          <div class="current-summary gap-top"><span><strong>No-price state example</strong><br><span class="tiny muted">P-006 · Shipping Carton · box</span></span><span class="mobile-price"><strong>—</strong><br><span class="tiny muted">No price yet</span></span><button class="btn btn-secondary btn-small" type="button">Set price</button></div>
+          <div class="panel gap-top"><strong>Inactive filter preview</strong><div class="table-wrap gap-top"><table class="data-table"><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody><tr><td>P-004</td><td><strong>Safety Gloves XL</strong></td><td>pair</td><td class="numeric">—</td><td><span class="status inactive">Inactive</span></td><td class="stamp">DELETED · user1<br>2026-10-13 1:01 PM</td><td><button class="btn btn-secondary btn-small" type="button">Restore</button></td></tr></tbody></table></div></div>
+        </div>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Admin sees Status and Stamp; inactive products are in Inactive or All.</li>
+        <li><i class="anno">2</i> Prices opens history; Edit and Mark inactive are separately permission-gated.</li>
+        <li><i class="anno">3</i> No-price is “— / No price yet,” never $0.00; Set price requires Add Price.</li>
+        <li><i class="anno">4</i> Current Price rule is an explicit assumption, recorded in the handoff.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="products-user">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 5 · Product list</p><h2>Regular user permission variants</h2></div>
+        <p>Users see active products and Current Price only. Prices access and product edit rights are independent.</p>
+      </div>
+      <div class="split">
+        <article class="artboard">
+          <div class="artboard-label"><span>User · product edit allowed</span><span>Prices viewing allowed</span></div>
+          <div class="artboard-body">
+            <div class="panel-title"><div><h3>Products</h3><p class="helper">Active products and current prices.</p></div><span class="role-badge">User</span></div>
+            <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search active products" placeholder="Search products"></label></div>
+            <div class="table-wrap"><table class="data-table" style="min-width:660px"><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Actions</th></tr></thead>
+              <tbody><tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button></div></td></tr><tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Edit</button></div></td></tr></tbody>
+            </table></div>
+          </div>
+        </article>
+        <article class="artboard">
+          <div class="artboard-label"><span>User · no edit right</span><span>Prices viewing allowed</span></div>
+          <div class="artboard-body">
+            <div class="panel-title"><div><h3>Products</h3><p class="helper">Active products and current prices.</p></div><span class="role-badge">User</span></div>
+            <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search active products without edit right" placeholder="Search products"></label></div>
+            <div class="table-wrap"><table class="data-table" style="min-width:660px"><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th class="numeric">Current Price</th><th>Actions</th></tr></thead>
+              <tbody><tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><span class="muted">—</span></div></td><tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><span class="muted">—</span></div></td></tr></tbody>
+            </table></div>
+          </div>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> User tables omit tabs, Status, Stamp, and inactive records.</li>
+        <li><i class="anno">2</i> Prices stays visible only when history viewing is allowed.</li>
+        <li><i class="anno">3</i> Without Edit Product, show “—” in that action slot.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="product-modal">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 6 · Product form</p><h2>Add and edit product</h2></div>
+        <p>Product code is generated on Add and read-only on Edit. Price remains a separate workflow.</p>
+      </div>
+      <div class="split">
+        <article class="artboard">
+          <div class="artboard-label"><span>Add Product</span><span>Medium modal · 520px</span></div>
+          <div class="modal-preview"><div class="backdrop"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="add-product-title">
+            <header class="modal-header"><div><h3 id="add-product-title">Add Product</h3><p class="helper">Create a product record.</p></div><button class="close-button" aria-label="Close dialog" type="button">×</button></header>
+            <div class="modal-body"><div class="field"><label>Product Code</label><div class="readonly">Assigned after save</div></div><div class="field"><label for="product-description">Description <span class="required">*</span></label><input id="product-description" class="control" placeholder="Enter product description"></div><div class="field"><label for="product-unit">Unit <span class="required">*</span></label><select id="product-unit" class="control"><option>Select a unit</option><option>pcs</option><option>can</option><option>pair</option><option>meter</option></select></div></div>
+            <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Product</button></footer>
+          </section></div>
+        </article>
+        <article class="artboard">
+          <div class="artboard-label"><span>Edit Product</span><span>Prefilled · price read-only</span></div>
+          <div class="modal-preview"><div class="backdrop"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-product-title">
+            <header class="modal-header"><div><h3 id="edit-product-title">Edit Product</h3><p class="helper">Update product details.</p></div><button class="close-button" aria-label="Close dialog" type="button">×</button></header>
+            <div class="modal-body"><div class="field"><label>Product Code</label><div class="readonly">P-003</div></div><div class="field"><label for="edit-product-description">Description <span class="required">*</span></label><input id="edit-product-description" class="control" value="Lubricant Oil 5L"></div><div class="field"><label for="edit-product-unit">Unit <span class="required">*</span></label><select id="edit-product-unit" class="control"><option>can</option></select></div><div class="current-summary"><span>Current Price <span class="helper">read-only</span></span><strong>$28.00</strong></div><p class="helper">Set prices under Prices.</p></div>
+            <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Changes</button></footer>
+          </section></div>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Description and Unit are required; status/audit are not form fields.</li>
+        <li><i class="anno">2</i> Product Code cannot be edited.</li>
+        <li><i class="anno">3</i> Current Price is read-only; Add/Edit Price is done from history.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="price-history">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 7 · Price History</p><h2>Large modal · Admin and User</h2></div>
+        <p>History sorts newest first. The current row and future schedule are identified with text in addition to visual styling.</p>
+      </div>
+      <div class="artboard">
+        <div class="artboard-label"><span>Price History — Lubricant Oil 5L (P-003)</span><span>Large modal · 940px</span></div>
+        <div class="artboard-body">
+          <div class="modal-preview">
+            <div class="backdrop"></div>
+            <section class="modal large" role="dialog" aria-modal="true" aria-labelledby="price-history-title">
+              <header class="modal-header"><div><p class="eyebrow">Product · P-003 · can</p><h3 id="price-history-title">Price History — Lubricant Oil 5L</h3><p class="helper">View effective prices and update the schedule.</p></div><button class="close-button" aria-label="Close Price History" type="button">×</button></header>
+              <div class="modal-body">
+                <div class="current-summary"><span><strong>Current price today</strong><br><span class="tiny muted">Latest eligible Active price on or before today</span></span><strong>$28.00</strong></div>
+                <div class="toolbar"><div class="filter-tabs" role="tablist" aria-label="Price status filter"><button class="tab" role="tab" aria-selected="true">Active (3)</button><button class="tab" role="tab" aria-selected="false">Inactive (1)</button><button class="tab" role="tab" aria-selected="false">All (4)</button></div><button class="btn btn-primary" type="button">＋ Add Price</button></div>
+                <div class="table-wrap"><table class="data-table" style="min-width:680px"><thead><tr><th>Effective Date</th><th class="numeric">Unit Price</th><th>Price state</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">12/15/2026</td><td class="numeric">$29.00</td><td><span class="status scheduled">SCHEDULED · starts 12/15/2026</span></td><td><span class="status">Active</span></td><td class="stamp">CREATED · user1</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                    <tr><td class="num">10/01/2026</td><td class="numeric">$28.00</td><td><span class="status current">CURRENT PRICE TODAY</span><br><span class="helper">↑ +$1.00 from 08/01/2026</span></td><td><span class="status">Active</span></td><td class="stamp">EDITED · user1</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                    <tr><td class="num">08/01/2026</td><td class="numeric">$27.00</td><td>Prior price</td><td><span class="status">Active</span></td><td class="stamp">CREATED · user2</td><td><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></td></tr>
+                    <tr><td class="num">07/01/2026</td><td class="numeric">$26.00</td><td>—</td><td><span class="status inactive">Inactive</span></td><td class="stamp">DELETED · user1</td><td><button class="btn btn-secondary btn-small" type="button">Restore</button></td></tr>
+                  </tbody>
+                </table></div>
+                <div class="helper">User view: Active prices only; omit tabs, Status, Stamp, and Inactive rows. Keep Edit/Add actions only when their rights are granted.</div>
+              </div>
+              <footer class="modal-footer"><button class="btn btn-secondary" type="button">Close</button></footer>
+            </section>
+          </div>
+        </div>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Product identity remains in the dialog title.</li>
+        <li><i class="anno">2</i> Active/Inactive/All filters, Status, Stamp, and Restore are admin-only.</li>
+        <li><i class="anno">3</i> Current Price is today’s eligible row; scheduled prices do not replace it early.</li>
+        <li><i class="anno">4</i> Prices are right-aligned and consistently use two decimals.</li>
+        <li><i class="anno">5</i> Price changes and states include words, not color alone. Example history values are illustrative.</li>
+      </ul>
+      <div class="split gap-top">
+        <article class="panel"><h3>User history variant</h3><p class="helper">Title and current summary remain. Show Active entries only, with Effective Date, Unit Price, and permitted actions. No inactive data, Status, Stamp, or tabs.</p></article>
+        <article class="panel"><h3>Stack and focus behavior</h3><p class="helper">Add/Edit Price opens above this history dialog. Only the child accepts input. Escape/Close dismisses the child first and returns focus to its opener; successful save refreshes the parent table and returns focus to the updated row.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="price-form">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 8 · Add/Edit Price</p><h2>Child modal states</h2></div>
+        <p>Product Code is read-only in both modes. Keep the parent history modal open behind the child.</p>
+      </div>
+      <div class="split">
+        <article class="artboard">
+          <div class="artboard-label"><span>Add Price</span><span>Child modal · 520px</span></div>
+          <div class="modal-preview"><div class="backdrop"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="add-price-title">
+            <header class="modal-header"><div><h3 id="add-price-title">Add Price</h3><p class="helper">Add a dated price for this product.</p></div><button class="close-button" aria-label="Close Add Price" type="button">×</button></header>
+            <div class="modal-body"><div class="readonly">Lubricant Oil 5L · P-003</div><div class="field"><label for="price-date">Effective Date <span class="required">*</span></label><input id="price-date" class="control" type="date"><p class="helper">Use a date picker or enter a date as mm/dd/yyyy.</p></div><div class="field"><label for="price-value">Unit Price <span class="required">*</span></label><div class="readonly">$ <input id="price-value" class="control" style="min-height:40px;padding:0;border:0;text-align:right" value="0.00" aria-label="Unit price in dollars"></div><p class="helper">Two decimal places · no negative amounts.</p></div><div class="alert">A price already exists for this effective date.</div></div>
+            <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Price</button></footer>
+          </section></div>
+        </article>
+        <article class="artboard">
+          <div class="artboard-label"><span>Edit Price</span><span>Prefilled · form errors example</span></div>
+          <div class="modal-preview"><div class="backdrop"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-price-title">
+            <header class="modal-header"><div><h3 id="edit-price-title">Edit Price</h3><p class="helper">Update the effective date or amount.</p></div><button class="close-button" aria-label="Close Edit Price" type="button">×</button></header>
+            <div class="modal-body"><div class="readonly">Lubricant Oil 5L · P-003</div><div class="field"><label for="edit-price-date">Effective Date <span class="required">*</span></label><input id="edit-price-date" class="control" type="date" value="2026-10-01"></div><div class="field"><label for="edit-price-value">Unit Price <span class="required">*</span></label><div class="readonly">$ <input id="edit-price-value" class="control" style="min-height:40px;padding:0;border:0;text-align:right" value="28.00" aria-label="Unit price in dollars"></div><p class="error-copy">Enter no more than 2 decimal places.</p></div><div class="alert">This date is in the past. Saving it may change today's current price.</div></div>
+            <footer class="modal-footer"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save Price</button></footer>
+          </section></div>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Product identity is visible and read-only.</li>
+        <li><i class="anno">2</i> Effective Date is required; duplicate and future-date policy needs confirmation.</li>
+        <li><i class="anno">3</i> Unit Price is non-negative, right-aligned, and limited to two decimals.</li>
+        <li><i class="anno">4</i> Errors and warnings are text and retain entered values.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="mobile">
+      <div class="section-heading">
+        <div><p class="section-kicker">Screen 9 · Mobile</p><h2>About 560px viewport</h2></div>
+        <p>Lists become labeled cards; the modal becomes a full-height sheet. The responsive navigation is a menu button, not a compressed sidebar.</p>
+      </div>
+      <div class="mobile-grid">
+        <article class="mobile-frame" aria-label="Mobile customer list mockup at 560 pixels">
+          <div class="artboard-label"><span>Customer list · 560px</span><span>User</span></div>
+          <div class="mobile-top"><button class="close-button" aria-label="Open navigation menu" type="button">☰</button><strong>Customers</strong><span class="role-badge">User</span></div>
+          <div class="mobile-body">
+            <label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search customers on mobile" placeholder="Search customers"></label>
+            <article class="mobile-card"><div class="mobile-card-head"><div><strong>C-001 · Acme Corporation</strong><span class="tiny muted">Active customer</span></div></div><dl><div><dt>Address</dt><dd>—</dd></div><div><dt>Payment Terms</dt><dd>Net 30</dd></div></dl><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Delete</button></div></article>
+            <article class="mobile-card"><div class="mobile-card-head"><div><strong>C-002 · Globex Industries</strong><span class="tiny muted">Active customer</span></div></div><dl><div><dt>Address</dt><dd>—</dd></div><div><dt>Payment Terms</dt><dd>Net 45</dd></div></dl><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Delete</button></div></article>
+          </div>
+        </article>
+        <article class="mobile-frame" aria-label="Mobile product list mockup at 560 pixels">
+          <div class="artboard-label"><span>Product list · 560px</span><span>Admin</span></div>
+          <div class="mobile-top"><button class="close-button" aria-label="Open navigation menu" type="button">☰</button><strong>Products</strong><span class="role-badge">Admin</span></div>
+          <div class="mobile-body">
+            <div class="mobile-controls"><div class="filter-tabs" role="tablist" aria-label="Mobile product status filter"><button class="tab" role="tab" aria-selected="true">Active 4</button><button class="tab" role="tab" aria-selected="false">Inactive 1</button><button class="tab" role="tab" aria-selected="false">All 5</button></div><label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search products on mobile" placeholder="Search products"></label><button class="btn btn-primary" type="button">＋ Add Product</button></div>
+            <article class="mobile-card"><div class="mobile-card-head"><div><strong>P-003 · Lubricant Oil 5L</strong><span class="tiny muted">can · Active</span></div><button class="btn btn-ghost btn-small" type="button">Prices</button></div><dl><div><dt>Current Price</dt><dd class="mobile-price">$28.00</dd></div><div><dt>Stamp</dt><dd>EDITED · user1</dd></div></dl><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button><button class="btn btn-danger btn-small" type="button">Mark inactive</button></div></article>
+            <article class="mobile-card"><div class="mobile-card-head"><div><strong>P-006 · Shipping Carton</strong><span class="tiny muted">box · Active</span></div></div><dl><div><dt>Current Price</dt><dd class="mobile-price">—</dd></div><div><dt>Price status</dt><dd>No price yet</dd></div></dl><div class="actions"><button class="btn btn-ghost btn-small" type="button">Prices</button><button class="btn btn-secondary btn-small" type="button">Set price</button></div></article>
+          </div>
+        </article>
+        <article class="mobile-frame" aria-label="Mobile Price History modal mockup at 560 pixels">
+          <div class="artboard-label"><span>Price History · mobile sheet</span><span>560px</span></div>
+          <div class="mobile-top"><button class="close-button" aria-label="Close Price History" type="button">×</button><strong>Price History</strong><span class="role-badge">User</span></div>
+          <section class="modal mobile-modal" role="dialog" aria-modal="true" aria-labelledby="mobile-history-title">
+            <header class="modal-header"><div><h3 id="mobile-history-title">Lubricant Oil 5L</h3><p class="helper">P-003 · Price history</p></div></header>
+            <div class="modal-body">
+              <div class="current-summary"><span><strong>Current price today</strong><br><span class="tiny muted">Active on or before today</span></span><strong>$28.00</strong></div>
+              <button class="btn btn-primary" type="button">＋ Add Price</button>
+              <article class="mobile-card"><div class="mobile-card-head"><strong>12/15/2026</strong><strong class="mobile-price">$29.00</strong></div><span class="status scheduled">SCHEDULED · starts 12/15/2026</span><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button></div></article>
+              <article class="mobile-card"><div class="mobile-card-head"><strong>10/01/2026</strong><strong class="mobile-price">$28.00</strong></div><span class="status current">CURRENT PRICE TODAY</span><div class="actions"><button class="btn btn-secondary btn-small" type="button">Edit</button></div></article>
+              <p class="helper">User view: Active prices only; tabs, Status, Stamp, and inactive entries are hidden.</p>
+            </div>
+            <footer class="modal-footer"><button class="btn btn-secondary" type="button">Close</button></footer>
+          </section>
+        </article>
+      </div>
+      <ul class="annotation">
+        <li><i class="anno">1</i> Mobile cards retain labels, amounts, and permitted actions.</li>
+        <li><i class="anno">2</i> Admin tabs/search/add wrap instead of squeezing table columns.</li>
+        <li><i class="anno">3</i> Price History sheet keeps product identity and current summary visible; body can scroll.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="components">
+      <div class="section-heading">
+        <div><p class="section-kicker">Component inventory</p><h2>Reusable patterns and state sheet</h2></div>
+        <p>Use visible state text and consistent hit targets; not every state applies to every static component.</p>
+      </div>
+      <div class="artboard">
+        <div class="artboard-label"><span>States</span><span>Default · hover · focus · active · disabled · error</span></div>
+        <div class="artboard-body">
+          <div class="token-list">
+            <span class="token"><i class="swatch" style="--swatch:var(--primary)"></i>Primary button</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--surface)"></i>Secondary / ghost</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--danger)"></i>Danger button</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--border)"></i>Input / select</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--primary-light)"></i>Filter tabs</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--success)"></i>Status badge</span>
+            <span class="token"><i class="swatch" style="--swatch:var(--accent)"></i>Alert / scheduled state</span>
+          </div>
+          <div class="table-wrap gap-top"><table class="state-table">
+            <thead><tr><th>Component</th><th>Default</th><th>Hover</th><th>Focus</th><th>Active</th><th>Disabled</th><th>Error</th></tr></thead>
+            <tbody>
+              <tr><td>Primary / secondary / ghost / danger button</td><td>Label and 42px minimum height</td><td>Subtle surface/darker primary</td><td>3px visible ring</td><td>Pressed tone; no layout shift</td><td>Muted label; no action</td><td>Pair error with nearby text; not button color alone</td></tr>
+              <tr><td>Text input / select</td><td>Persistent label and 42px control</td><td>Boundary emphasis</td><td>3px focus ring</td><td>Native selected value</td><td>Read-only state explained</td><td>Danger boundary + associated message</td></tr>
+              <tr><td>Filter tabs</td><td>Unselected / selected text</td><td>Surface shift</td><td>Focus ring</td><td>Selected tab and aria-selected</td><td>Not applicable; hide if unauthorized</td><td>Not applicable</td></tr>
+              <tr><td>Search input</td><td>Search icon + labeled placeholder</td><td>Boundary emphasis</td><td>3px focus ring</td><td>Clear action after query</td><td>Not applicable</td><td>Announce request error, never show false empty state</td></tr>
+              <tr><td>Data table / row</td><td>Header, zebra rows, stable columns</td><td>Subtle row tint</td><td>Focus lands on cell action</td><td>Sorted header exposes aria-sort</td><td>Not applicable</td><td>Use table-level error state, not missing rows</td></tr>
+              <tr><td>Active / Inactive / Current badge</td><td>Text label + optional colored dot</td><td>Not applicable</td><td>Not applicable</td><td>Not applicable</td><td>Not applicable</td><td>Not applicable; error is separate alert</td></tr>
+              <tr><td>Edit / Delete / Restore actions</td><td>Visible text labels</td><td>Surface shift</td><td>3px focus ring</td><td>Pressed tone</td><td>Hide if not authorized</td><td>Show operation failure in dialog/alert</td></tr>
+              <tr><td>Modal (medium / large / sheet)</td><td>Title, close, body, footer</td><td>Not applicable</td><td>Focus trapped in active dialog</td><td>Top child dialog receives input</td><td>Prevent close while saving</td><td>Inline message; retain entered values</td></tr>
+              <tr><td>Alert / empty state</td><td>Icon/heading and explanatory text</td><td>Not applicable</td><td>Not interactive unless actionable</td><td>Not applicable</td><td>Not applicable</td><td>Explicit message; never disguise a request failure as empty</td></tr>
+            </tbody>
+          </table></div>
+          <p class="helper gap-top">Modal sizes: medium form 520px max-width; large history 940px max-width; mobile form sheet fills the viewport. Standard controls are at least 42px high; mobile action targets are at least 40px.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="spec-notes">
+      <div class="split">
+        <article class="panel">
+          <p class="section-kicker">Spacing and type</p><h2>Scale</h2>
+          <p><strong>Spacing:</strong> 4 / 8 / 12 / 16 / 24 / 32px. Use 16px card padding, 24px modal padding, and 32px desktop content gutters.</p>
+          <p><strong>Type:</strong> Page title 28–32px / 600; section title 20–21px / 600; body 14px / 400; table header 12px / 600; caption and help 12px.</p>
+          <p class="helper">Font stack: Inter, Arial, Helvetica, sans-serif. This file loads no external font or library.</p>
+        </article>
+        <article class="panel">
+          <p class="section-kicker">Table behavior</p><h2>Data legibility</h2>
+          <ul>
+            <li>Default customer and product sort: identifier ascending; price history: Effective Date descending.</li>
+            <li>Sticky header in long table containers; subtle zebra rows and hover cue.</li>
+            <li>Long addresses truncate with an accessible full value/tooltip; never truncate identifiers, prices, or status.</li>
+            <li>At about 900px keep a semantic, horizontally scrollable table; at about 560px use labeled cards.</li>
+            <li>Search customer fields: Cust No., Name, Address, Pay Terms. Product fields: Prod Code, Description, Unit, Current Price.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="permissions">
+      <div class="section-heading">
+        <div><p class="section-kicker">Role and permission matrix</p><h2>Visibility rules</h2></div>
+        <p>Role controls metadata visibility; individual permissions control mutations. The server remains authoritative.</p>
+      </div>
+      <div class="table-wrap"><table class="matrix">
+        <thead><tr><th>Element / action</th><th>Superadmin</th><th>Admin</th><th>User</th></tr></thead>
+        <tbody>
+          <tr><td>Active Customers / Products</td><td>Visible where view permission exists</td><td>Visible where view permission exists</td><td>Active records only, where permitted</td></tr>
+          <tr><td>Tabs, Status, Stamp, inactive rows</td><td>Visible</td><td>Visible</td><td>Hidden</td></tr>
+          <tr><td>Add Customer / Product / Price</td><td>Only with matching add permission</td><td>Only with matching add permission</td><td>Only with matching add permission</td></tr>
+          <tr><td>Edit action</td><td>Only with matching edit permission</td><td>Only with matching edit permission</td><td>Only with matching edit permission</td></tr>
+          <tr><td>Mark inactive / Delete</td><td>Only with matching delete permission</td><td>Only with matching delete permission</td><td>Only with matching delete permission; no inactive data</td></tr>
+          <tr><td>Restore</td><td>Admin-only data view and matching delete/restore permission</td><td>Admin-only data view and matching delete/restore permission</td><td>Hidden</td></tr>
+          <tr><td>Prices/history</td><td>Product/price view permission</td><td>Product/price view permission</td><td>View permission; mutation actions gated separately</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="section" id="accessibility">
+      <div class="section-heading">
+        <div><p class="section-kicker">Accessibility check</p><h2>Contrast and interaction</h2></div>
+        <p>Computed from the exact supplied tokens using WCAG relative luminance. Text contrast target: at least 4.5:1 for normal text.</p>
+      </div>
+      <div class="split">
+        <article class="panel">
+          <h3>Contrast results</h3>
+          <ul>
+            <li><strong>Pass:</strong> white on Primary <code>#1e40af</code>, 8.72:1.</li>
+            <li><strong>Pass:</strong> white on Primary Dark <code>#1e3a8a</code>, 10.36:1.</li>
+            <li><strong>Pass:</strong> dark text <code>#0f172a</code> on Primary Light <code>#3b82f6</code>, 4.85:1.</li>
+            <li><strong>Pass:</strong> muted text <code>#64748b</code> on white, 4.76:1.</li>
+            <li><strong>Pass:</strong> dark text on Accent / Success / Danger / Warning, 6.44 / 7.04 / 4.74 / 8.31:1.</li>
+            <li><strong>Fail if used for text:</strong> white on Primary Light, 3.68:1; white on Accent, 2.77:1; white on Success, 2.54:1; white on Danger, 3.76:1; white on Warning, 2.15:1.</li>
+            <li><strong>Fail as sole control boundary:</strong> Border <code>#e2e8f0</code> against white is 1.23:1. Use a stronger boundary for inputs; keep Border for decorative dividers.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h3>Checklist</h3>
+          <ul class="checklist">
+            <li>Visible focus ring and logical tab order.</li>
+            <li>Minimum 40px mobile hit targets; standard controls are 42px and compact mobile actions are 40px.</li>
+            <li>Status uses words plus a visual cue; never color alone.</li>
+            <li>Icon-only close/menu controls have accessible names.</li>
+            <li>Modal opens on first field; Escape closes top layer; focus returns to opener.</li>
+            <li>Errors use text associated to inputs; preserve values after failure.</li>
+            <li>Table has semantic headings; prices use tabular numbers.</li>
+            <li>Reduced-motion preference disables smooth motion.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="flow">
+      <div class="section-heading"><div><p class="section-kicker">Core user flow</p><h2>Find, add, edit, inactivate, restore</h2></div></div>
+      <div class="panel">
+        <div class="flow" aria-label="Customer and product flow">
+          <span class="flow-step">Open Customers / Products</span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-step">Search by record fields</span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-step">Add or Edit (if permitted)</span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-step">Mark inactive (soft delete)</span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-step">Admin filters Inactive → Restore</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="decisions">
+      <div class="section-heading"><div><p class="section-kicker">Design decisions</p><h2>Rationale</h2></div></div>
+      <div class="panel">
+        <ul class="design-list">
+          <li>Fixed navigation separates modules while preserving a stable workspace frame.</li>
+          <li>Status tabs are admin-only because ordinary users must not discover inactive records.</li>
+          <li>Text-labeled actions avoid reliance on icon knowledge and improve touch use.</li>
+          <li>Customer and product tables preserve audit metadata only for Admin/Superadmin.</li>
+          <li>Prices are shown as dates and amounts, with current/future terms spelled out to avoid ambiguity.</li>
+          <li>Mobile cards keep field labels with values instead of compressing a wide table.</li>
+          <li>Product edits do not edit prices; price history has a separate, stacked dialog.</li>
+          <li>No-price is distinct from a zero price to prevent financial misinterpretation.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="open-questions">
+      <div class="section-heading"><div><p class="section-kicker">Open questions</p><h2>Confirm before implementation</h2></div></div>
+      <div class="panel">
+        <ol>
+          <li>Can the missing professor reference HTML be provided to verify exact visual style, field behavior, and breakpoints?</li>
+          <li>Which palette is authoritative: the task-supplied blue tokens or the tracked evergreen/cream design system?</li>
+          <li>Confirm the Current Price assumption: latest Active price effective on or before today, excluding future and inactive entries; what timezone defines “today”?</li>
+          <li>What are exact field limits, accepted Payment Terms, units, and currency rules?</li>
+          <li>Are future Effective Dates allowed? How should duplicate dates and restoring an inactive duplicate be handled?</li>
+          <li>What are the exact product/price permission keys, and is viewing Prices a separate permission?</li>
+          <li>Does Restore use the matching delete permission or a dedicated restore permission?</li>
+          <li>Confirm default sort, and whether mobile cards or horizontal table scroll match the professor’s CSS at 560px/900px.</li>
+          <li>Are the additional P-006 no-price example and illustrative price-history dates acceptable?</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="section center tiny muted">
+      Static documentation prototype · No external assets, libraries, or application code.
+    </footer>
+  </main>
+</body>
+</html>
