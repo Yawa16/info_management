@@ -109,6 +109,50 @@ export async function editCustomerProductPrice(
   return { status: "success" };
 }
 
+export async function deleteCustomerProductPrice(
+  customerNumber: string,
+  productCode: string,
+  effectiveDate: string,
+): Promise<CustomerSaveResult> {
+  const { user } = await requireApprovedUser();
+  if (
+    typeof customerNumber !== "string"
+    || customerNumber.length > 10
+    || !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(customerNumber)
+  ) {
+    return { status: "error", message: "Invalid customer number." };
+  }
+  const normalizedProductCode = typeof productCode === "string" ? productCode.toUpperCase() : "";
+  if (!/^(?:P-[0-9]{1,8}|[A-Z]{2}[0-9]{4})$/.test(normalizedProductCode)) {
+    return { status: "error", message: "Invalid product code." };
+  }
+  if (!isValidCustomerPriceDate(effectiveDate)) {
+    return { status: "error", message: "Invalid effective date." };
+  }
+  if (!(await hasRight(user.id, "customers", "price_delete"))) {
+    return { status: "error", message: "You do not have permission to delete customer prices." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("delete_customer_product_price", {
+    p_actor_id: user.id,
+    p_cust_no: customerNumber,
+    p_prod_code: normalizedProductCode,
+    p_eff_date: effectiveDate,
+  });
+  if (error) {
+    console.error("Unable to delete customer product price.", { code: error.code, message: error.message });
+    if (error.message.includes("not found") || error.message.includes("inactive")) {
+      return { status: "error", message: "This customer price is no longer active. Please refresh and try again." };
+    }
+    if (error.message.includes("future")) {
+      return { status: "error", message: "The effective date cannot be in the future." };
+    }
+    return { status: "error", message: "Could not delete this price. Please try again." };
+  }
+  revalidatePath("/customers");
+  return { status: "success" };
+}
+
 export async function saveCustomer(
   customerNumber: string | null,
   formData: FormData,
