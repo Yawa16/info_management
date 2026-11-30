@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sprint 2 customer, product, and price-history high-fidelity mockups and clickable prototype.">
+  <title>Hope ERP — Sprint 2 Task 3 Hi-Fi Mockups</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --color-primary-600: #397e68;
+      --color-primary-700: #2f6d58;
+      --color-primary-800: #245b4b;
+      --color-sidebar: #263d34;
+      --color-sidebar-text: #fff;
+      --color-sidebar-text-secondary: #d4ded7;
+      --color-page: #faf9f5;
+      --color-surface: #fffefa;
+      --color-border: #8d9188;
+      --color-text-primary: #202c29;
+      --color-text-secondary: #58635d;
+      --color-text-disabled: #626b65;
+      --color-success-50: #e7f1e8;
+      --color-success-800: #285d3e;
+      --color-danger-50: #fbeae7;
+      --color-danger-700: #a63232;
+      --color-danger-800: #9f3029;
+      --color-warning-50: #fff2d7;
+      --color-warning-800: #754900;
+      --color-info-50: #e6f0f7;
+      --color-info-800: #205b75;
+      --color-row-deleted: #f1f0ec;
+      --color-row-deleted-secondary: #58635d;
+      --color-focus: #245b4b;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 8px rgb(32 44 41 / 6%), 0 1px 2px rgb(32 44 41 / 5%);
+      --shadow-dialog: 0 20px 56px rgb(20 32 27 / 22%);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--color-text-primary);
+      background: var(--color-page);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body { margin: 0; font-size: 14px; line-height: 1.45; }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    a { color: var(--color-primary-800); text-underline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      gap: var(--space-4);
+      overflow-x: auto;
+      padding: var(--space-2) max(var(--space-4), calc((100vw - 1360px) / 2));
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-card);
+    }
+    .wordmark { flex: 0 0 auto; color: var(--color-sidebar); font-size: 18px; font-weight: 600; text-decoration: none; }
+    .wordmark b { color: var(--color-primary-600); }
+    .top-links { display: flex; flex: 1 0 auto; gap: var(--space-2); }
+    .top-links a { display: inline-flex; min-height: 40px; align-items: center; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .top-links a:hover, .top-links a:focus-visible { color: var(--color-primary-800); background: var(--color-row-deleted); }
+    .top-note { flex: 0 0 auto; color: var(--color-text-secondary); font-size: 12px; }
+
+    main { width: min(1600px, 100%); margin: 0 auto; padding: var(--space-10) var(--space-8) var(--space-16); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-6); padding: var(--space-8) 0; border-bottom: 1px solid var(--color-border); }
+    .eyebrow { margin-bottom: var(--space-2); color: var(--color-primary-800); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 36px; }
+    h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 28px; }
+    h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; }
+    p { margin: 0; }
+    .hero-copy { max-width: 760px; margin-top: var(--space-2); color: var(--color-text-secondary); }
+    .hero-meta { color: var(--color-text-secondary); font-size: 12px; text-align: right; }
+    section { scroll-margin-top: 76px; margin-top: var(--space-10); }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-2); }
+    .section-intro { max-width: 840px; margin: var(--space-2) 0 var(--space-4); color: var(--color-text-secondary); }
+    .panel { min-width: 0; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+    .panel + .panel { margin-top: var(--space-4); }
+    .state-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .state-caption p, .muted { color: var(--color-text-secondary); font-size: 12px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 0 var(--space-4);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .button.primary { color: var(--color-sidebar-text); background: var(--color-primary-600); }
+    .button.primary:hover { background: var(--color-primary-700); }
+    .button.secondary { border-color: var(--color-border); color: var(--color-primary-800); background: var(--color-surface); }
+    .button.secondary:hover { border-color: var(--color-primary-800); background: var(--color-page); }
+    .button.ghost { color: var(--color-primary-800); background: transparent; }
+    .button.ghost:hover { background: var(--color-row-deleted); }
+    .button.danger { color: var(--color-sidebar-text); background: var(--color-danger-700); }
+    .button.small { min-height: 32px; padding-inline: var(--space-3); font-size: 12px; }
+    .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+    .role-switch, .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .role-switch button, .tabs button {
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-primary-800);
+      background: var(--color-surface);
+      font-weight: 600;
+    }
+    .role-switch button[aria-pressed="true"], .tabs button[aria-selected="true"] {
+      border-color: var(--color-primary-800);
+      color: var(--color-primary-800);
+      background: var(--color-info-50);
+      box-shadow: inset 0 -2px 0 var(--color-primary-800);
+    }
+
+    .app-frame { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-page); }
+    .app-shell { display: grid; min-height: 560px; grid-template-columns: 256px minmax(0, 1fr); }
+    .sidebar { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-6) var(--space-4); color: var(--color-sidebar-text); background: var(--color-sidebar); }
+    .brand { display: flex; align-items: center; gap: var(--space-2); color: var(--color-sidebar-text); font-size: 18px; font-weight: 600; text-decoration: none; }
+    .brand-mark { display: flex; height: 24px; align-items: end; gap: 3px; transform: skew(-24deg); }
+    .brand-mark i { display: block; width: 5px; border-radius: 4px; background: var(--color-primary-600); }
+    .brand-mark i:nth-child(1) { height: 14px; }
+    .brand-mark i:nth-child(2) { height: 22px; }
+    .brand-mark i:nth-child(3) { height: 18px; }
+    .nav-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+    .nav-list a { display: flex; min-height: 44px; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-sidebar-text-secondary); text-decoration: none; }
+    .nav-list a[aria-current="page"] { color: var(--color-sidebar-text); background: var(--color-primary-800); box-shadow: inset 3px 0 0 var(--color-primary-600); }
+    .nav-icon { display: inline-grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; }
+    .nav-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .sidebar-foot { margin-top: auto; color: var(--color-sidebar-text-secondary); font-size: 12px; }
+    .workspace { min-width: 0; padding: var(--space-8); }
+    .page-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+    .page-head p { margin-top: var(--space-1); color: var(--color-text-secondary); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+    .toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+    .field { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); background: var(--color-surface); }
+    .field::placeholder { color: var(--color-text-secondary); opacity: 1; }
+    .search { width: min(360px, 100%); }
+    .tabs { margin-bottom: var(--space-4); }
+    .tabs button { min-height: 36px; border-radius: var(--radius-pill); font-size: 12px; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: var(--space-3); border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+    td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover:not(.deleted-row) { background: var(--color-info-50); }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .status { display: inline-flex; min-height: 24px; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status.active { color: var(--color-success-800); background: var(--color-success-50); }
+    .status.inactive { color: var(--color-danger-800); background: var(--color-danger-50); }
+    .status.scheduled { color: var(--color-warning-800); background: var(--color-warning-50); }
+    .deleted-row { background: var(--color-row-deleted); }
+    .deleted-row td { color: var(--color-row-deleted-secondary); }
+    .stamp { min-width: 210px; color: var(--color-text-secondary); font-size: 12px; }
+    .price-hint { display: block; margin-top: 2px; color: var(--color-text-secondary); font-size: 12px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .row-actions .button { min-height: 32px; padding-inline: var(--space-2); font-size: 12px; }
+    .table-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0 0; color: var(--color-text-secondary); font-size: 12px; }
+    .empty-note { padding: var(--space-6); color: var(--color-text-secondary); text-align: center; }
+
+    .dialog-preview { display: grid; min-height: 460px; grid-template-columns: minmax(0, 1fr) 480px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-page); }
+    .behind-content { padding: var(--space-6); }
+    .behind-content p { margin-top: var(--space-2); color: var(--color-text-secondary); }
+    .dialog-card { display: flex; flex-direction: column; border-left: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-dialog); }
+    .dialog-head { display: flex; align-items: start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border); }
+    .dialog-head p { margin-top: var(--space-1); color: var(--color-text-secondary); font-size: 12px; }
+    .close-button { width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-primary-800); background: var(--color-surface); font-size: 20px; }
+    .dialog-body { display: grid; flex: 1; align-content: start; gap: var(--space-4); overflow: auto; padding: var(--space-5) var(--space-6); }
+    .dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+    .field-group { min-width: 0; }
+    .field-group label { display: block; margin-bottom: var(--space-2); font-size: 12px; font-weight: 600; }
+    .field-group .field { width: 100%; }
+    .field-action-wrap { position: relative; }
+    .field-action-wrap .field { padding-right: 52px; }
+    .field-action { position: absolute; top: 3px; right: 3px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: var(--radius-sm); color: var(--color-primary-800); background: var(--color-surface); }
+    .field-action svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .native-date-picker { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+    .help, .error-copy { display: block; margin-top: var(--space-1); font-size: 12px; }
+    .help { color: var(--color-text-secondary); }
+    .error-copy { color: var(--color-danger-800); }
+    .notice { display: flex; gap: var(--space-2); padding: var(--space-3); border: 1px solid currentColor; border-radius: var(--radius-md); font-size: 12px; }
+    .notice.warning { color: var(--color-warning-800); background: var(--color-warning-50); }
+    .notice.error { color: var(--color-danger-800); background: var(--color-danger-50); }
+    .notice.success { color: var(--color-success-800); background: var(--color-success-50); }
+    .dialog {
+      width: min(560px, calc(100% - var(--space-8)));
+      max-height: min(90vh, 760px);
+      padding: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-dialog);
+    }
+    .dialog::backdrop { background: rgb(32 44 41 / 42%); }
+    .dialog[open] { display: flex; flex-direction: column; }
+    .dialog > form { display: flex; min-height: 0; flex-direction: column; }
+    .dialog > form .dialog-body { min-height: 0; flex: 1; }
+    .dialog.form-wide { width: min(700px, calc(100% - var(--space-8))); }
+    .dialog .dialog-body table { font-size: 12px; }
+    .inline-price-state { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+
+    .mobile-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .mobile-tabs button { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-primary-800); background: var(--color-surface); font-weight: 600; }
+    .mobile-tabs button[aria-pressed="true"] { border-color: var(--color-primary-800); background: var(--color-info-50); }
+    .mobile-viewport { width: min(390px, 100%); min-height: 720px; margin: 0 auto; overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-page); box-shadow: var(--shadow-card); }
+    .mobile-top { display: flex; min-height: 56px; align-items: center; justify-content: space-between; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+    .mobile-top strong { font-size: 16px; }
+    .mobile-content { display: grid; gap: var(--space-3); padding: var(--space-4); }
+    .mobile-content .field { width: 100%; }
+    .mobile-card { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+    .mobile-card.deleted-row { color: var(--color-text-primary); background: var(--color-row-deleted); }
+    .mobile-card-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+    .mobile-card dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
+    .mobile-card dt { color: var(--color-text-secondary); }
+    .mobile-card dd { margin: 0; text-align: right; }
+    .mobile-card .row-actions { padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+    .price-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .price-row:last-child { border-bottom: 0; }
+    .callout { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--color-primary-600); border-radius: var(--radius-sm); color: var(--color-text-secondary); background: var(--color-surface); font-size: 12px; }
+    .toast { position: fixed; z-index: 10; right: var(--space-4); bottom: var(--space-4); max-width: min(420px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-success-800); border-radius: var(--radius-md); color: var(--color-success-800); background: var(--color-success-50); box-shadow: var(--shadow-card); }
+    .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    footer { margin-top: var(--space-10); padding-top: var(--space-4); border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 12px; }
+
+    @media (max-width: 1024px) {
+      main { padding-inline: var(--space-6); }
+      .app-shell { grid-template-columns: 72px minmax(0, 1fr); }
+      .sidebar { align-items: center; padding-inline: var(--space-2); }
+      .brand-name, .nav-label, .sidebar-foot { display: none; }
+      .nav-list a { width: 48px; justify-content: center; padding: 0; }
+      .workspace { padding: var(--space-6); }
+    }
+    @media (max-width: 768px) {
+      main { padding: var(--space-6) var(--space-4) var(--space-10); }
+      .hero { grid-template-columns: 1fr; }
+      .hero-meta { text-align: left; }
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .workspace { padding: var(--space-4); }
+      .dialog-preview { grid-template-columns: 1fr; }
+      .dialog-card { min-height: 480px; border-top: 1px solid var(--color-border); border-left: 0; }
+      .table-scroll { overscroll-behavior-inline: contain; }
+    }
+    @media (max-width: 480px) {
+      .top-note { display: none; }
+      main { padding-inline: var(--space-4); }
+      .workspace { padding: var(--space-4); }
+      .toolbar, .toolbar-left { align-items: stretch; }
+      .toolbar-left { width: 100%; }
+      .search { width: 100%; }
+      .dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+      .dialog.form-wide { width: 100%; }
+      .dialog-head, .dialog-body, .dialog-footer { padding-inline: var(--space-4); }
+      .dialog-footer { display: grid; grid-template-columns: 1fr 1fr; }
+      .dialog-footer .button { min-width: 0; }
+      .dialog-preview { min-height: 0; }
+      .dialog-card { min-height: 500px; }
+      .table-footer { align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top">Hope <b>ERP</b></a>
+    <nav class="top-links" aria-label="Mockup sections">
+      <a href="#customers">Customers</a>
+      <a href="#customer-dialogs">Customer dialog</a>
+      <a href="#products">Products</a>
+      <a href="#product-dialogs">Product dialog</a>
+      <a href="#price-history">Price History</a>
+      <a href="#price-form">Price form</a>
+      <a href="#mobile">Mobile 390</a>
+    </nav>
+    <span class="top-note">S2-UIX-03 · Clickable prototype</span>
+  </header>
+
+  <main id="top">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Hope, Inc. ERP · Sprint 2</p>
+        <h1>Hi-fi mockups and developer handoff</h1>
+        <p class="hero-copy">Customer, Product, and Price History flows built with the existing Hope ERP design-system tokens. Use the role switches, tabs, search fields, and actions to explore the prototype.</p>
+      </div>
+      <div class="hero-meta">Desktop artboards: 1440px<br>Mobile artboards: 390px</div>
+    </header>
+
+    <section id="customers" aria-labelledby="customers-heading">
+      <div class="section-heading">
+        <h2 id="customers-heading">1. Customer Management</h2>
+        <div class="role-switch" role="group" aria-label="Customer list role">
+          <button type="button" data-role-switch="customers" data-role="admin" aria-pressed="true">Admin view</button>
+          <button type="button" data-role-switch="customers" data-role="user" aria-pressed="false">User view</button>
+        </div>
+      </div>
+      <p class="section-intro">Desktop 1440 · Role switch changes columns and visible rows. Admin starts on All to expose the inactive C-004 example; User remains Active-only.</p>
+      <div class="app-frame">
+        <div class="app-shell">
+          <aside class="sidebar" aria-label="Main navigation">
+            <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Hope ERP</span></a>
+            <ul class="nav-list">
+              <li><a href="#customers" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20v-1a5.5 5.5 0 0 1 11 0v1M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V20"></path></svg></span><span class="nav-label">Customers</span></a></li>
+              <li><a href="#products"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg></span><span class="nav-label">Products</span></a></li>
+              <li><a href="#mobile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span><span class="nav-label">Sales</span></a></li>
+            </ul>
+            <p class="sidebar-foot">Hope, Inc.</p>
+          </aside>
+          <div class="workspace" data-role-view="customers" data-role="admin">
+            <div class="page-head">
+              <div><h2>Customers</h2><p>Manage customer records and payment terms.</p></div>
+              <button class="button primary" type="button" data-open-dialog="customerDialog" data-mode="add">+ Add Customer</button>
+            </div>
+            <div class="toolbar">
+              <div class="tabs" role="tablist" aria-label="Customer status filter">
+                <button type="button" role="tab" aria-selected="false" data-status-tab="Active" data-list="customers">Active <span>4</span></button>
+                <button type="button" role="tab" aria-selected="false" data-status-tab="Inactive" data-list="customers">Inactive <span>1</span></button>
+                <button type="button" role="tab" aria-selected="true" data-status-tab="All" data-list="customers">All <span>5</span></button>
+              </div>
+              <div class="toolbar-left">
+                <label class="screen-reader" for="customerSearch">Search customers</label>
+                <input class="field search" id="customerSearch" type="search" placeholder="Customer number, name, address, or terms">
+                <button class="button secondary small" type="button" data-clear-search="customerSearch">Clear</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr>
+                  <th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th>
+                  <th scope="col" data-admin-only>Status</th><th scope="col" data-admin-only>Stamp</th><th scope="col">Actions</th>
+                </tr></thead>
+                <tbody id="customerRows">
+                  <tr data-status="Active"><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                  <tr data-status="Active"><td>C-002</td><td>Globex Industries</td><td>—</td><td>Net 45</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">EDITED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                  <tr data-status="Active"><td>C-003</td><td>Initech LLC</td><td>—</td><td>COD</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                  <tr data-status="Inactive" class="deleted-row"><td>C-004</td><td>Umbrella Corp</td><td>—</td><td>Prepaid</td><td data-admin-only><span class="status inactive">Inactive</span></td><td data-admin-only class="stamp">DELETED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-restore-row>Restore</button></div></td></tr>
+                  <tr data-status="Active"><td>C-005</td><td>Stark Enterprises</td><td>—</td><td>Net 15</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="customerCount" aria-live="polite">Showing 1–5 of 5 customers</span><span>Rows per page 10　 <button class="button secondary small" type="button">Previous</button> <button class="button secondary small" type="button">1</button> <button class="button secondary small" type="button">Next</button></span></div>
+          </div>
+          <div class="workspace" data-role-view="customers" data-role="user" hidden>
+            <div class="page-head"><div><h2>Customers</h2><p>Manage customer records and payment terms.</p></div><button class="button primary" type="button" data-open-dialog="customerDialog" data-mode="add">+ Add Customer</button></div>
+            <div class="toolbar"><label class="screen-reader" for="customerSearchUser">Search customers</label><input class="field search" id="customerSearchUser" type="search" placeholder="Customer number, name, address, or terms"></div>
+            <div class="table-scroll">
+              <table><thead><tr><th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="customerUserRows">
+                  <tr><td>C-001</td><td>Acme Corporation</td><td>—</td><td>Net 30</td><td><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button></td></tr>
+                  <tr><td>C-002</td><td>Globex Industries</td><td>—</td><td>Net 45</td><td><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button></td></tr>
+                  <tr><td>C-003</td><td>Initech LLC</td><td>—</td><td>COD</td><td><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button></td></tr>
+                  <tr><td>C-005</td><td>Stark Enterprises</td><td>—</td><td>Net 15</td><td><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span>Showing 1–4 of 4 active customers</span><span>Rows per page 10　 Previous　 1　 Next</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="callout">Status uses an icon/badge and visible text. The User view omits Status, Stamp, tabs, and inactive C-004. Disabled/unavailable controls are hidden consistently with the rights policy.</p>
+    </section>
+
+    <section id="customer-dialogs" aria-labelledby="customer-dialogs-heading">
+      <div class="section-heading"><h2 id="customer-dialogs-heading">2. Add/Edit Customer dialog</h2><button class="button primary" type="button" data-open-dialog="customerDialog" data-mode="add">Preview Add Customer</button></div>
+      <p class="section-intro">Right-side form panel at desktop; the interactive Add button above opens the same accessible dialog. Cust No is generated on Add and read-only on Edit.</p>
+      <div class="dialog-preview">
+        <div class="behind-content"><h3>Customers</h3><p>Manage customer records and payment terms.</p><div class="callout">Focus returns to the Add/Edit trigger when the dialog closes. Status and Stamp are never typed.</div></div>
+        <div class="dialog-card" aria-label="Add Customer dialog preview">
+          <div class="dialog-head"><div><h3>Add Customer</h3><p>Enter the customer's details.</p></div><button class="close-button" type="button" aria-label="Close preview">×</button></div>
+          <div class="dialog-body">
+            <div class="field-group"><label for="customerNamePreview">Customer Name *</label><input class="field" id="customerNamePreview" value="Acme Corporation"><span class="help">Required</span></div>
+            <div class="field-group"><label for="customerAddressPreview">Address</label><input class="field" id="customerAddressPreview" placeholder="Street address"></div>
+            <div class="field-group"><label for="customerTermsPreview">Pay Terms *</label><select class="field" id="customerTermsPreview"><option>Net 30</option><option>Net 15</option><option>Net 45</option><option>COD</option><option>Prepaid</option></select></div>
+            <p class="help">Cust No is assigned when the customer is saved.</p>
+          </div>
+          <div class="dialog-footer"><button class="button secondary" type="button">Cancel</button><button class="button primary" type="button" data-toast="Customer added.">Save</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" aria-labelledby="products-heading">
+      <div class="section-heading">
+        <h2 id="products-heading">3. Product Management</h2>
+        <div class="role-switch" role="group" aria-label="Product list role">
+          <button type="button" data-role-switch="products" data-role="admin" aria-pressed="true">Admin view</button>
+          <button type="button" data-role-switch="products" data-role="user" aria-pressed="false">User view</button>
+        </div>
+      </div>
+      <p class="section-intro">Desktop 1440 · Current Price is calculated and right-aligned. P-004 has no price and is inactive; the P-005 next-price hint is illustrative.</p>
+      <div class="app-frame">
+        <div class="app-shell">
+          <aside class="sidebar" aria-label="Main navigation">
+            <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Hope ERP</span></a>
+            <ul class="nav-list"><li><a href="#customers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20v-1a5.5 5.5 0 0 1 11 0v1M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V20"></path></svg></span><span class="nav-label">Customers</span></a></li><li><a href="#products" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg></span><span class="nav-label">Products</span></a></li><li><a href="#mobile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span><span class="nav-label">Sales</span></a></li></ul>
+            <p class="sidebar-foot">Hope, Inc.</p>
+          </aside>
+          <div class="workspace" data-role-view="products" data-role="admin">
+            <div class="page-head"><div><h2>Products</h2><p>Manage products and their prices.</p></div><button class="button primary" type="button" data-open-dialog="productDialog" data-mode="add">+ Add Product</button></div>
+            <div class="toolbar"><div class="tabs" role="tablist" aria-label="Product status filter"><button type="button" role="tab" aria-selected="false" data-status-tab="Active" data-list="products">Active <span>4</span></button><button type="button" role="tab" aria-selected="false" data-status-tab="Inactive" data-list="products">Inactive <span>1</span></button><button type="button" role="tab" aria-selected="true" data-status-tab="All" data-list="products">All <span>5</span></button></div><div class="toolbar-left"><label class="screen-reader" for="productSearch">Search products</label><input class="field search" id="productSearch" type="search" placeholder="Product code, description, or unit"><button class="button secondary small" type="button" data-clear-search="productSearch">Clear</button></div></div>
+            <div class="table-scroll"><table><thead><tr><th scope="col">Prod Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col" class="numeric">Current Price</th><th scope="col" data-admin-only>Status</th><th scope="col" data-admin-only>Stamp</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                <tr data-status="Active"><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                <tr data-status="Active"><td>P-002</td><td>Steel Bracket Heavy</td><td>pcs</td><td class="numeric">$48.50</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">EDITED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                <tr data-status="Active"><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+                <tr data-status="Inactive" class="deleted-row"><td>P-004</td><td>Safety Gloves XL</td><td>pair</td><td class="numeric" aria-label="No price yet">—</td><td data-admin-only><span class="status inactive">Inactive</span></td><td data-admin-only class="stamp">DELETED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-restore-row>Restore</button></div></td></tr>
+                <tr data-status="Active"><td>P-005</td><td>Copper Wire 2.5mm</td><td>meter</td><td class="numeric">$2.35<span class="price-hint">Next price from 12/15/2026</span></td><td data-admin-only><span class="status active">Active</span></td><td data-admin-only class="stamp">EDITED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-delete-row>Delete</button></div></td></tr>
+              </tbody>
+            </table></div>
+            <div class="table-footer"><span id="productCount">Showing 1–5 of 5 products</span><span>Rows per page 10　 Previous　 1　 Next</span></div>
+          </div>
+          <div class="workspace" data-role-view="products" data-role="user" hidden>
+            <div class="page-head"><div><h2>Products</h2><p>Manage products and their prices.</p></div><button class="button primary" type="button" data-open-dialog="productDialog" data-mode="add">+ Add Product</button></div>
+            <div class="toolbar"><label class="screen-reader" for="productSearchUser">Search products</label><input class="field search" id="productSearchUser" type="search" placeholder="Product code, description, or unit"></div>
+            <div class="table-scroll"><table><thead><tr><th scope="col">Prod Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col" class="numeric">Current Price</th><th scope="col">Actions</th></tr></thead><tbody id="productUserRows">
+              <tr><td>P-001</td><td>Industrial Widget A</td><td>pcs</td><td class="numeric">$13.75</td><td><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button> <button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button></td></tr>
+              <tr><td>P-002</td><td>Steel Bracket Heavy</td><td>pcs</td><td class="numeric">$48.50</td><td><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button> <button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button></td></tr>
+              <tr><td>P-003</td><td>Lubricant Oil 5L</td><td>can</td><td class="numeric">$28.00</td><td><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button> <button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button></td></tr>
+              <tr><td>P-005</td><td>Copper Wire 2.5mm</td><td>meter</td><td class="numeric">$2.35<span class="price-hint">Next price from 12/15/2026</span></td><td><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button> <button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button></td></tr>
+            </tbody></table></div>
+            <div class="table-footer"><span>Showing 1–4 of 4 active products</span><span>Rows per page 10　 Previous　 1　 Next</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="callout">P-004 uses an em dash rather than $0.00. The future-price hint is secondary to today's amount and is illustrative; do not show it without an actual future Active price.</p>
+    </section>
+
+    <section id="product-dialogs" aria-labelledby="product-dialogs-heading">
+      <div class="section-heading"><h2 id="product-dialogs-heading">4. Add/Edit Product dialog</h2><button class="button primary" type="button" data-open-dialog="productDialog" data-mode="add">Preview Add Product</button></div>
+      <p class="section-intro">Product code is assigned by the system. Current Price is never an input; the helper explains that prices are maintained separately.</p>
+      <div class="dialog-preview">
+        <div class="behind-content"><h3>Products</h3><p>Manage products and their prices.</p><div class="callout">Read-only data is clearly labeled. No Status or Stamp fields appear in Add/Edit.</div></div>
+        <div class="dialog-card" aria-label="Add Product dialog preview">
+          <div class="dialog-head"><div><h3>Add Product</h3><p>Enter the product details.</p></div><button class="close-button" type="button" aria-label="Close preview">×</button></div>
+          <div class="dialog-body">
+            <div class="field-group"><label for="productCodePreview">Prod Code</label><input class="field" id="productCodePreview" value="Assigned on save" readonly></div>
+            <div class="field-group"><label for="productDescriptionPreview">Description *</label><input class="field" id="productDescriptionPreview" value="Industrial Widget A"></div>
+            <div class="field-group"><label for="productUnitPreview">Unit *</label><select class="field" id="productUnitPreview"><option>pcs</option><option>can</option><option>pair</option><option>meter</option><option>box</option><option>kg</option><option>liter</option></select></div>
+            <div class="field-group"><label>Current Price</label><p class="help">Set prices under Prices.</p></div>
+          </div>
+          <div class="dialog-footer"><button class="button secondary" type="button">Cancel</button><button class="button primary" type="button" data-toast="Product added.">Save</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="price-history" aria-labelledby="price-history-heading">
+      <div class="section-heading">
+        <h2 id="price-history-heading">5. Price History — P-003</h2>
+        <div class="role-switch" role="group" aria-label="Price history role">
+          <button type="button" data-role-switch="prices" data-role="admin" aria-pressed="true">Admin view</button>
+          <button type="button" data-role-switch="prices" data-role="user" aria-pressed="false">User view</button>
+        </div>
+      </div>
+      <p class="section-intro">Illustrative history anchored to 11/19/2026: only the current $28.00 is supplied source data. The other dates/amounts are labeled as example data in the handoff.</p>
+      <div class="panel" data-role-view="prices" data-role="admin">
+        <div class="state-caption"><div><h3>Price History — Lubricant Oil 5L (P-003)</h3><p>Current price today: <strong>$28.00</strong></p></div><div class="button-row"><button class="button primary" type="button" data-open-dialog="priceFormDialog" data-mode="add">+ Add Price</button></div></div>
+        <div class="tabs" role="tablist" aria-label="Price status filter"><button type="button" role="tab" aria-selected="false" data-price-tab="Active" data-price-scope="panel">Active <span>2</span></button><button type="button" role="tab" aria-selected="false" data-price-tab="Inactive" data-price-scope="panel">Inactive <span>1</span></button><button type="button" role="tab" aria-selected="true" data-price-tab="All" data-price-scope="panel">All <span>3</span></button></div>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Effective Date</th><th scope="col" class="numeric">Unit Price</th><th scope="col">Status</th><th scope="col">Stamp</th><th scope="col">Actions</th></tr></thead><tbody>
+          <tr data-price-row data-price-status="Active"><td>12/15/2026 <span class="status scheduled">Scheduled</span></td><td class="numeric">$29.00</td><td><span class="status active">Active</span></td><td class="stamp">CREATED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-toast="Price moved to Inactive.">Delete</button></div></td></tr>
+          <tr data-price-row data-price-status="Active"><td>10/01/2026 <span class="status active">✓ Current price today</span></td><td class="numeric">$28.00</td><td><span class="status active">Active</span></td><td class="stamp">EDITED · [user] · [date/time]</td><td><div class="row-actions"><button class="button secondary" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button><button class="button danger" type="button" data-toast="Price moved to Inactive.">Delete</button></div></td></tr>
+          <tr class="deleted-row" data-price-row data-price-status="Inactive"><td>07/01/2026</td><td class="numeric">$27.00</td><td><span class="status inactive">Inactive</span></td><td class="stamp">DELETED · [user] · [date/time]</td><td><button class="button secondary small" type="button" data-toast="Price restored.">Restore</button></td></tr>
+        </tbody></table></div>
+        <p class="callout">Use icon + text for current/future state; status also has a label. Inactive price can be restored by an authorized Admin/Superadmin.</p>
+      </div>
+      <div class="panel" data-role-view="prices" data-role="user" hidden>
+        <div class="state-caption"><div><h3>Price History — Lubricant Oil 5L (P-003)</h3><p>Current price today: <strong>$28.00</strong></p></div><button class="button primary" type="button" data-open-dialog="priceFormDialog" data-mode="add">+ Add Price</button></div>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Effective Date</th><th scope="col" class="numeric">Unit Price</th><th scope="col">Price state</th><th scope="col">Actions</th></tr></thead><tbody>
+          <tr><td>12/15/2026</td><td class="numeric">$29.00</td><td><span class="status scheduled">◷ Scheduled — starts 12/15/2026</span></td><td><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button></td></tr>
+          <tr><td>10/01/2026</td><td class="numeric">$28.00</td><td><span class="status active">✓ Current price today</span></td><td><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="button-row" style="margin-top: var(--space-3)"><button class="button secondary" type="button" data-open-dialog="priceDialog">Open as dialog</button></div>
+    </section>
+
+    <section id="price-form" aria-labelledby="price-form-heading">
+      <div class="section-heading"><h2 id="price-form-heading">6. Add/Edit Price form</h2><button class="button primary" type="button" data-open-dialog="priceFormDialog" data-mode="add">Preview Add Price</button></div>
+      <p class="section-intro">Effective date uses a date-only value with an explicit mm/dd/yyyy hint. Unit price is currency, two decimals, and never negative.</p>
+      <div class="dialog-preview">
+        <div class="behind-content"><h3>Price History — P-003</h3><p>Current price today: $28.00</p><div class="callout">Past date warning is non-blocking; duplicate product/date and numeric validity are enforced by the server.</div></div>
+        <div class="dialog-card" aria-label="Add Price form preview">
+          <div class="dialog-head"><div><h3>Add Price</h3><p>Lubricant Oil 5L (P-003)</p></div><button class="close-button" type="button" aria-label="Close preview">×</button></div>
+          <div class="dialog-body">
+            <div class="field-group"><label for="priceDatePreview">Effective date *</label><div class="field-action-wrap"><input class="field" id="priceDatePreview" value="mm/dd/yyyy"><button class="field-action" type="button" aria-label="Choose effective date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></button></div><span class="help">Format: mm/dd/yyyy</span></div>
+            <div class="field-group"><label for="unitPricePreview">Unit price *</label><input class="field numeric" id="unitPricePreview" value="$ 29.00" inputmode="decimal"><span class="help">Enter amount in dollars, 2 decimals.</span></div>
+            <div class="notice warning" role="note">This date is in the past. Saving it may change today's current price.</div>
+          </div>
+          <div class="dialog-footer"><button class="button secondary" type="button">Cancel</button><button class="button primary" type="button" data-toast="Price added.">Save Price</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mobile" aria-labelledby="mobile-heading">
+      <div class="section-heading"><h2 id="mobile-heading">7. Mobile views — 390px</h2><span class="muted">Customer list · Product list · Price History</span></div>
+      <p class="section-intro">One-column cards preserve field labels, status text, right-aligned price values, visible actions, and the same role restrictions as desktop.</p>
+      <div class="mobile-tabs" role="group" aria-label="Choose mobile screen">
+        <button type="button" data-mobile-screen="customer" aria-pressed="true">Customer list</button>
+        <button type="button" data-mobile-screen="product" aria-pressed="false">Product list</button>
+        <button type="button" data-mobile-screen="price" aria-pressed="false">Price History</button>
+      </div>
+      <div class="mobile-viewport" aria-label="390 pixel mobile mockup">
+        <div class="mobile-top"><button class="button secondary small" type="button" aria-label="Open navigation">Menu</button><strong id="mobileTitle">Customers</strong><button class="button ghost small" type="button" data-toast="Menu opened.">Profile</button></div>
+        <div class="mobile-content" data-mobile-view="customer">
+          <button class="button primary" type="button" data-open-dialog="customerDialog" data-mode="add">+ Add Customer</button>
+          <label class="screen-reader" for="mobileCustomerSearch">Search customers</label><input class="field" id="mobileCustomerSearch" type="search" placeholder="Search customers">
+          <article class="mobile-card"><div class="mobile-card-head"><strong>C-001 · Acme Corporation</strong><span class="status active">Active</span></div><dl><dt>Address</dt><dd>—</dd><dt>Pay Terms</dt><dd>Net 30</dd><dt>Stamp</dt><dd>CREATED · [user] · [date/time]</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Customer moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>C-002 · Globex Industries</strong><span class="status active">Active</span></div><dl><dt>Address</dt><dd>—</dd><dt>Pay Terms</dt><dd>Net 45</dd><dt>Stamp</dt><dd>EDITED · [user] · [date/time]</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Customer moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>C-003 · Initech LLC</strong><span class="status active">Active</span></div><dl><dt>Address</dt><dd>—</dd><dt>Pay Terms</dt><dd>COD</dd><dt>Stamp</dt><dd>CREATED · [user] · [date/time]</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Customer moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>C-005 · Stark Enterprises</strong><span class="status active">Active</span></div><dl><dt>Address</dt><dd>—</dd><dt>Pay Terms</dt><dd>Net 15</dd><dt>Stamp</dt><dd>CREATED · [user] · [date/time]</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Customer moved to Inactive.">Delete</button></div></article>
+          <div class="table-footer"><span>Showing 1–4 of 4 active customers</span><span>Previous　1　Next</span></div>
+        </div>
+        <div class="mobile-content" data-mobile-view="product" hidden>
+          <button class="button primary" type="button" data-open-dialog="productDialog" data-mode="add">+ Add Product</button>
+          <label class="screen-reader" for="mobileProductSearch">Search products</label><input class="field" id="mobileProductSearch" type="search" placeholder="Search products">
+          <article class="mobile-card"><div class="mobile-card-head"><strong>P-001 · Industrial Widget A</strong><span class="status active">Active</span></div><dl><dt>Unit</dt><dd>pcs</dd><dt>Current Price</dt><dd>$13.75</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Product moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>P-002 · Steel Bracket Heavy</strong><span class="status active">Active</span></div><dl><dt>Unit</dt><dd>pcs</dd><dt>Current Price</dt><dd>$48.50</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Product moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>P-003 · Lubricant Oil 5L</strong><span class="status active">Active</span></div><dl><dt>Unit</dt><dd>can</dd><dt>Current Price</dt><dd>$28.00</dd><dt>Next price</dt><dd>—</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Product moved to Inactive.">Delete</button></div></article>
+          <article class="mobile-card deleted-row"><div class="mobile-card-head"><strong>P-004 · Safety Gloves XL</strong><span class="status inactive">Inactive</span></div><dl><dt>Unit</dt><dd>pair</dd><dt>Current Price</dt><dd aria-label="No price yet">—</dd><dt>Stamp</dt><dd>DELETED · [user] · [date/time]</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-toast="Product restored.">Restore</button></div></article>
+          <article class="mobile-card"><div class="mobile-card-head"><strong>P-005 · Copper Wire 2.5mm</strong><span class="status active">Active</span></div><dl><dt>Unit</dt><dd>meter</dd><dt>Current Price</dt><dd>$2.35</dd><dt>Next price</dt><dd>12/15/2026</dd></dl><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceDialog">Prices</button><button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Product moved to Inactive.">Delete</button></div></article>
+          <div class="table-footer"><span>Showing 1–5 of 5 products</span><span>Previous　1　Next</span></div>
+        </div>
+        <div class="mobile-content" data-mobile-view="price" hidden>
+          <div class="state-caption"><div><h3>Price History — P-003</h3><p>Current price today: <strong>$28.00</strong></p></div></div>
+          <button class="button primary" type="button" data-open-dialog="priceFormDialog" data-mode="add">+ Add Price</button>
+          <article class="mobile-card"><strong>12/15/2026 <span class="numeric">$29.00</span></strong><p class="help">◷ Scheduled — starts 12/15/2026</p><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button></div></article>
+          <article class="mobile-card"><strong>10/01/2026 <span class="numeric">$28.00</span></strong><p class="help">✓ Current price today</p><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="prototype-notes" aria-labelledby="prototype-notes-heading">
+      <div class="section-heading"><h2 id="prototype-notes-heading">Prototype notes</h2><a class="button secondary" href="./task-3-developer-handoff.md">Open developer handoff</a></div>
+      <div class="panel"><p>This static prototype uses local HTML/CSS/JavaScript only. It demonstrates role switching, status tabs, filtering, dialogs, mobile screen switching, and sample validation/toast feedback; it does not persist data or replace server authorization.</p></div>
+    </section>
+
+    <footer>Hope, Inc. ERP · S2-UIX-03 · Design-system tokens are referenced from the tracked style guide.</footer>
+  </main>
+
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+  <dialog class="dialog" id="customerDialog" aria-labelledby="customerDialogTitle" aria-describedby="customerDialogDescription">
+    <form method="dialog" id="customerForm" novalidate>
+      <div class="dialog-head"><div><h2 id="customerDialogTitle">Add Customer</h2><p id="customerDialogDescription">Enter the customer's details.</p></div><button class="close-button" type="button" data-close-dialog aria-label="Close customer dialog">×</button></div>
+      <div class="dialog-body">
+        <div class="field-group" id="customerCodeGroup" hidden><label for="customerCode">Cust No</label><input class="field" id="customerCode" value="C-001" readonly></div>
+        <div class="field-group"><label for="customerName">Customer Name *</label><input class="field" id="customerName" name="customerName" required aria-required="true" value="Acme Corporation" aria-describedby="customerNameError"><span class="error-copy" id="customerNameError" hidden>Enter a customer name.</span></div>
+        <div class="field-group"><label for="customerAddress">Address</label><input class="field" id="customerAddress" name="customerAddress" placeholder="Street address"></div>
+        <div class="field-group"><label for="customerTerms">Pay Terms *</label><select class="field" id="customerTerms" name="customerTerms" required aria-required="true" aria-describedby="customerTermsError"><option value="">Select payment terms</option><option>Net 15</option><option selected>Net 30</option><option>Net 45</option><option>COD</option><option>Prepaid</option></select><span class="error-copy" id="customerTermsError" hidden>Select payment terms.</span></div>
+        <p class="help">Cust No is assigned when the customer is saved.</p>
+      </div>
+      <div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button primary" type="submit">Save Customer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="productDialog" aria-labelledby="productDialogTitle" aria-describedby="productDialogDescription">
+    <form method="dialog" id="productForm" novalidate>
+      <div class="dialog-head"><div><h2 id="productDialogTitle">Add Product</h2><p id="productDialogDescription">Enter the product details.</p></div><button class="close-button" type="button" data-close-dialog aria-label="Close product dialog">×</button></div>
+      <div class="dialog-body">
+        <div class="field-group"><label for="productCode">Prod Code</label><input class="field" id="productCode" value="Assigned on save" readonly></div>
+        <div class="field-group"><label for="productDescription">Description *</label><input class="field" id="productDescription" name="productDescription" required aria-required="true" value="Lubricant Oil 5L" aria-describedby="productDescriptionError"><span class="error-copy" id="productDescriptionError" hidden>Enter a product description.</span></div>
+        <div class="field-group"><label for="productUnit">Unit *</label><select class="field" id="productUnit" name="productUnit" required aria-required="true" aria-describedby="productUnitError"><option value="">Select a unit</option><option>pcs</option><option selected>can</option><option>pair</option><option>meter</option><option>box</option><option>kg</option><option>liter</option></select><span class="error-copy" id="productUnitError" hidden>Select a unit.</span></div>
+        <div class="field-group"><label>Current Price</label><p class="help" id="productCurrentPrice">No price set yet.</p><p class="help">Set prices under Prices.</p></div>
+      </div>
+      <div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button primary" type="submit">Save Product</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog form-wide" id="priceDialog" aria-labelledby="historyDialogTitle" aria-describedby="historyDialogDescription">
+    <div class="dialog-head"><div><h2 id="historyDialogTitle">Price History — Lubricant Oil 5L (P-003)</h2><p id="historyDialogDescription">Review past, current, and scheduled prices.</p></div><button class="close-button" type="button" data-close-dialog aria-label="Close price history">×</button></div>
+    <div class="dialog-body">
+      <div class="state-caption"><p>Current price today: <strong>$28.00</strong></p><button class="button primary" type="button" data-open-dialog="priceFormDialog" data-mode="add">+ Add Price</button></div>
+      <div class="tabs" role="tablist" aria-label="Price status filter"><button type="button" role="tab" aria-selected="false" data-price-tab="Active" data-price-scope="dialog">Active 2</button><button type="button" role="tab" aria-selected="false" data-price-tab="Inactive" data-price-scope="dialog">Inactive 1</button><button type="button" role="tab" aria-selected="true" data-price-tab="All" data-price-scope="dialog">All 3</button></div>
+      <div class="price-row" data-price-row data-price-status="Active"><div><strong>12/15/2026</strong><p class="help">◷ Scheduled — starts 12/15/2026</p><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Price moved to Inactive.">Delete</button></div></div><strong class="numeric">$29.00</strong></div>
+      <div class="price-row" data-price-row data-price-status="Active"><div><strong>10/01/2026</strong><p class="help">✓ Current price today</p><div class="row-actions"><button class="button secondary small" type="button" data-open-dialog="priceFormDialog" data-mode="edit">Edit</button><button class="button danger small" type="button" data-toast="Price moved to Inactive.">Delete</button></div></div><strong class="numeric">$28.00</strong></div>
+      <div class="price-row" data-price-row data-price-status="Inactive"><div><strong>07/01/2026</strong><p class="help">Inactive · DELETED · [user] · [date/time]</p><div class="row-actions"><button class="button secondary small" type="button" data-toast="Price restored.">Restore</button></div></div><strong class="numeric">$27.00</strong></div>
+    </div>
+    <div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog>Close</button></div>
+  </dialog>
+
+  <dialog class="dialog" id="priceFormDialog" aria-labelledby="priceFormTitle" aria-describedby="priceFormDescription">
+    <form method="dialog" id="priceForm" novalidate>
+      <div class="dialog-head"><div><h2 id="priceFormTitle">Add Price</h2><p id="priceFormDescription">Lubricant Oil 5L (P-003)</p></div><button class="close-button" type="button" data-close-dialog aria-label="Close price form">×</button></div>
+      <div class="dialog-body">
+        <div class="field-group"><label for="effectiveDate">Effective date *</label><div class="field-action-wrap"><input class="field" id="effectiveDate" name="effectiveDate" placeholder="mm/dd/yyyy" inputmode="numeric" autocomplete="off" required aria-required="true" aria-describedby="effectiveDateHint effectiveDateError"><button class="field-action" type="button" data-open-calendar aria-label="Choose effective date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></button><input class="native-date-picker" type="date" id="nativeDatePicker" aria-hidden="true" tabindex="-1"></div><span class="help" id="effectiveDateHint">Format: mm/dd/yyyy</span><span class="error-copy" id="effectiveDateError" hidden></span></div>
+        <div class="field-group"><label for="unitPrice">Unit price *</label><input class="field numeric" id="unitPrice" name="unitPrice" placeholder="$ 0.00" inputmode="decimal" required aria-required="true" aria-describedby="unitPriceHint unitPriceError"><span class="help" id="unitPriceHint">Enter amount in dollars, 2 decimals.</span><span class="error-copy" id="unitPriceError" hidden></span></div>
+        <div class="notice warning" id="pastDateWarning" role="note" hidden>This date is in the past. Saving it may change today's current price.</div>
+        <p class="error-copy" id="priceFormError" role="alert" hidden></p>
+      </div>
+      <div class="dialog-footer"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button primary" type="submit">Save Price</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const toast = document.querySelector("#toast");
+      let toastTimer;
+      let lastDialogTrigger;
+      let roleByList = { customers: "admin", products: "admin", prices: "admin" };
+      let customerStatus = "All";
+      let productStatus = "All";
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3500);
+      }
+
+      function recordValues(trigger, type) {
+        const row = trigger?.closest("tr");
+        if (row) {
+          if (type === "customer") {
+            return { code: row.cells[0].textContent.trim(), name: row.cells[1].textContent.trim(), address: row.cells[2].textContent.trim(), terms: row.cells[3].textContent.trim() };
+          }
+          return { code: row.cells[0].textContent.trim(), description: row.cells[1].textContent.trim(), unit: row.cells[2].textContent.trim(), price: row.cells[3].firstChild.textContent.trim() };
+        }
+        const card = trigger?.closest(".mobile-card");
+        if (!card) return null;
+        const title = card.querySelector(".mobile-card-head strong")?.textContent.split("·").map(value => value.trim()) || [];
+        const details = Object.fromEntries([...card.querySelectorAll("dt")].map(label => [label.textContent.trim(), label.nextElementSibling.textContent.trim()]));
+        if (type === "customer") {
+          return { code: title[0], name: title[1], address: details.Address, terms: details["Pay Terms"] };
+        }
+        return { code: title[0], description: title[1], unit: details.Unit, price: details["Current Price"] };
+      }
+
+      function openDialog(dialog, trigger, mode) {
+        if (!dialog) return;
+        lastDialogTrigger = trigger;
+        dialog.dataset.mode = mode || "";
+        if (dialog.id === "priceDialog") {
+          const product = recordValues(trigger, "product");
+          if (product && product.code !== "P-003") {
+            showToast("This prototype includes price history for P-003 only.");
+            return;
+          }
+        }
+        if (mode === "edit" && dialog.id === "customerDialog") {
+          const customer = recordValues(trigger, "customer");
+          dialog.querySelector("#customerDialogTitle").textContent = "Edit Customer";
+          dialog.querySelector("#customerDialogDescription").textContent = "Update the customer's details.";
+          dialog.querySelector("#customerCodeGroup").hidden = false;
+          dialog.querySelector("#customerCode").value = customer?.code || "C-001";
+          dialog.querySelector("#customerName").value = customer?.name || "Acme Corporation";
+          dialog.querySelector("#customerAddress").value = customer?.address === "—" ? "" : customer?.address || "";
+          dialog.querySelector("#customerTerms").value = customer?.terms || "Net 30";
+        } else if (dialog.id === "customerDialog") {
+          dialog.querySelector("#customerDialogTitle").textContent = "Add Customer";
+          dialog.querySelector("#customerDialogDescription").textContent = "Enter the customer's details.";
+          dialog.querySelector("#customerCodeGroup").hidden = true;
+          dialog.querySelector("#customerName").value = "";
+          dialog.querySelector("#customerAddress").value = "";
+          dialog.querySelector("#customerTerms").value = "";
+        }
+        if (dialog.id === "customerDialog") {
+          dialog.querySelector("#customerNameError").hidden = true;
+          dialog.querySelector("#customerTermsError").hidden = true;
+          dialog.querySelector("#customerName").setAttribute("aria-invalid", "false");
+          dialog.querySelector("#customerTerms").setAttribute("aria-invalid", "false");
+        }
+        if (mode === "edit" && dialog.id === "productDialog") {
+          const product = recordValues(trigger, "product");
+          dialog.querySelector("#productDialogTitle").textContent = "Edit Product";
+          dialog.querySelector("#productDialogDescription").textContent = "Update the product details.";
+          dialog.querySelector("#productCode").value = product?.code || "P-003";
+          dialog.querySelector("#productDescription").value = product?.description || "Lubricant Oil 5L";
+          dialog.querySelector("#productUnit").value = product?.unit || "can";
+          dialog.querySelector("#productCurrentPrice").textContent = `${product?.price || "$28.00"} (calculated for today).`;
+        } else if (dialog.id === "productDialog") {
+          dialog.querySelector("#productDialogTitle").textContent = "Add Product";
+          dialog.querySelector("#productDialogDescription").textContent = "Enter the product details.";
+          dialog.querySelector("#productCode").value = "Assigned on save";
+          dialog.querySelector("#productDescription").value = "";
+          dialog.querySelector("#productUnit").value = "";
+          dialog.querySelector("#productCurrentPrice").textContent = "No price set yet.";
+        }
+        if (dialog.id === "productDialog") {
+          dialog.querySelector("#productDescriptionError").hidden = true;
+          dialog.querySelector("#productUnitError").hidden = true;
+          dialog.querySelector("#productDescription").setAttribute("aria-invalid", "false");
+          dialog.querySelector("#productUnit").setAttribute("aria-invalid", "false");
+        }
+        if (dialog.id === "priceFormDialog") {
+          dialog.querySelector("#priceFormTitle").textContent = mode === "edit" ? "Edit Price" : "Add Price";
+          dialog.querySelector("#effectiveDate").value = mode === "edit" ? "10/01/2026" : "";
+          dialog.querySelector("#unitPrice").value = mode === "edit" ? "28.00" : "";
+          dialog.querySelector("#pastDateWarning").hidden = true;
+          dialog.querySelector("#effectiveDateError").hidden = true;
+          dialog.querySelector("#unitPriceError").hidden = true;
+          dialog.querySelector("#effectiveDate").setAttribute("aria-invalid", "false");
+          dialog.querySelector("#unitPrice").setAttribute("aria-invalid", "false");
+          dialog.querySelector("#effectiveDate").dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (!dialog.open) dialog.showModal();
+        const firstInput = dialog.querySelector("input:not([readonly]), select, button[data-close-dialog]");
+        if (firstInput) firstInput.focus();
+      }
+
+      function closeDialog(dialog, message) {
+        if (dialog && dialog.open) dialog.close();
+        if (message) showToast(message);
+      }
+
+      function selectTab(tab) {
+        tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]').forEach(item => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+      }
+
+      function setRowStatus(row, status, list) {
+        row.dataset.status = status;
+        row.classList.toggle("deleted-row", status === "Inactive");
+        const statusBadge = row.querySelector("td[data-admin-only] .status");
+        if (statusBadge) {
+          statusBadge.className = `status ${status === "Active" ? "active" : "inactive"}`;
+          statusBadge.textContent = status;
+        }
+        const stamp = row.querySelector("td.stamp");
+        if (stamp) stamp.textContent = `${status === "Active" ? "EDITED" : "DELETED"} · [user] · [date/time]`;
+        const actions = row.querySelector("td:last-child .row-actions");
+        const entityName = row.cells[1].textContent;
+        if (actions) {
+          actions.innerHTML = status === "Inactive"
+            ? `<button class="button secondary small" type="button" data-restore-row aria-label="Restore ${entityName}">Restore</button>`
+            : list === "customers"
+              ? `<button class="button secondary small" type="button" data-open-dialog="customerDialog" data-mode="edit" aria-label="Edit ${entityName}">Edit</button><button class="button danger small" type="button" data-delete-row aria-label="Delete ${entityName}">Delete</button>`
+              : `<button class="button secondary small" type="button" data-open-dialog="priceDialog" aria-label="Prices for ${entityName}">Prices</button><button class="button secondary small" type="button" data-open-dialog="productDialog" data-mode="edit" aria-label="Edit ${entityName}">Edit</button><button class="button danger small" type="button" data-delete-row aria-label="Delete ${entityName}">Delete</button>`;
+        }
+        const rows = [...document.querySelectorAll(list === "customers" ? "#customerRows tr" : '[data-role-view="products"][data-role="admin"] tbody tr')];
+        const counts = {
+          Active: rows.filter(item => item.dataset.status === "Active").length,
+          Inactive: rows.filter(item => item.dataset.status === "Inactive").length,
+          All: rows.length
+        };
+        document.querySelectorAll(`[data-list="${list}"]`).forEach(tab => {
+          const value = tab.querySelector("span");
+          if (value) value.textContent = counts[tab.dataset.statusTab];
+        });
+        updateList(list);
+      }
+
+      document.addEventListener("click", event => {
+        const roleButton = event.target.closest("[data-role-switch]");
+        if (roleButton) {
+          const group = roleButton.dataset.roleSwitch;
+          const role = roleButton.dataset.role;
+          roleByList[group] = role;
+          document.querySelectorAll(`[data-role-switch="${group}"]`).forEach(button => {
+            button.setAttribute("aria-pressed", String(button === roleButton));
+          });
+          document.querySelectorAll(`[data-role-view="${group}"]`).forEach(view => {
+            view.hidden = view.dataset.role !== role;
+          });
+          if (group === "customers") updateList("customers");
+          if (group === "products") updateList("products");
+          return;
+        }
+
+        const tab = event.target.closest("[data-status-tab]");
+        if (tab) {
+          const list = tab.dataset.list;
+          const status = tab.dataset.statusTab;
+          if (list === "customers") customerStatus = status;
+          if (list === "products") productStatus = status;
+          selectTab(tab);
+          updateList(list);
+          return;
+        }
+
+        const priceTab = event.target.closest("[data-price-tab]");
+        if (priceTab) {
+          const scope = priceTab.dataset.priceScope;
+          const status = priceTab.dataset.priceTab;
+          const container = scope === "dialog"
+            ? document.querySelector("#priceDialog")
+            : document.querySelector('#price-history [data-role-view="prices"][data-role="admin"]');
+          selectTab(priceTab);
+          container.querySelectorAll("[data-price-row]").forEach(row => {
+            row.hidden = status !== "All" && row.dataset.priceStatus !== status;
+          });
+          return;
+        }
+
+        const mobileButton = event.target.closest("[data-mobile-screen]");
+        if (mobileButton) {
+          const screen = mobileButton.dataset.mobileScreen;
+          document.querySelectorAll("[data-mobile-screen]").forEach(button => button.setAttribute("aria-pressed", String(button === mobileButton)));
+          document.querySelectorAll("[data-mobile-view]").forEach(view => { view.hidden = view.dataset.mobileView !== screen; });
+          document.querySelector("#mobileTitle").textContent = screen === "customer" ? "Customers" : screen === "product" ? "Products" : "Price History";
+          return;
+        }
+
+        const openButton = event.target.closest("[data-open-dialog]");
+        if (openButton) {
+          openDialog(document.getElementById(openButton.dataset.openDialog), openButton, openButton.dataset.mode);
+          return;
+        }
+
+        const calendarButton = event.target.closest("[data-open-calendar]");
+        if (calendarButton) {
+          const nativePicker = document.querySelector("#nativeDatePicker");
+          const dateParts = document.querySelector("#effectiveDate").value.split("/");
+          if (dateParts.length === 3 && dateParts[2].length === 4) {
+            nativePicker.value = `${dateParts[2]}-${dateParts[0]}-${dateParts[1]}`;
+          }
+          if (typeof nativePicker.showPicker === "function") nativePicker.showPicker();
+          else nativePicker.click();
+          return;
+        }
+
+        const closeButton = event.target.closest("[data-close-dialog]");
+        if (closeButton) {
+          closeDialog(closeButton.closest("dialog"));
+          if (lastDialogTrigger) lastDialogTrigger.focus();
+          return;
+        }
+
+        const clearButton = event.target.closest("[data-clear-search]");
+        if (clearButton) {
+          const input = document.getElementById(clearButton.dataset.clearSearch);
+          input.value = "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.focus();
+          return;
+        }
+
+        const deleteButton = event.target.closest("[data-delete-row]");
+        if (deleteButton) {
+          if (window.confirm("Move this record to Inactive? It can be restored by an authorized administrator.")) {
+            const row = deleteButton.closest("tr");
+            const list = row.closest("#customerRows") ? "customers" : "products";
+            setRowStatus(row, "Inactive", list);
+            showToast("Record moved to Inactive.");
+          }
+          return;
+        }
+
+        const restoreButton = event.target.closest("[data-restore-row]");
+        if (restoreButton) {
+          const row = restoreButton.closest("tr");
+          const list = row.closest("#customerRows") ? "customers" : "products";
+          setRowStatus(row, "Active", list);
+          showToast("Record restored.");
+          return;
+        }
+
+        const toastButton = event.target.closest("[data-toast]");
+        if (toastButton) showToast(toastButton.dataset.toast);
+      });
+
+      function updateList(list) {
+        const group = list === "customers" ? "customers" : "products";
+        const query = (document.getElementById(list === "customers" ? "customerSearch" : "productSearch")?.value || "").trim().toLowerCase();
+        const chosenStatus = list === "customers" ? customerStatus : productStatus;
+        const rows = [...document.querySelectorAll(list === "customers" ? "#customerRows tr" : '[data-role-view="products"][data-role="admin"] tbody tr')];
+        let visible = 0;
+        rows.forEach(row => {
+          const visibleForRole = roleByList[group] === "admin" || row.dataset.status !== "Inactive";
+          const visibleForTab = chosenStatus === "All" || row.dataset.status === chosenStatus;
+          const matchesQuery = row.textContent.toLowerCase().includes(query);
+          row.hidden = !(visibleForRole && visibleForTab && matchesQuery);
+          if (!row.hidden) visible += 1;
+        });
+        const count = document.getElementById(list === "customers" ? "customerCount" : "productCount");
+        if (count) count.textContent = `Showing ${visible} of ${rows.length} ${list}`;
+      }
+
+      document.querySelectorAll("#customerSearch, #productSearch").forEach(input => {
+        input.addEventListener("input", () => updateList(input.id === "customerSearch" ? "customers" : "products"));
+      });
+      document.querySelectorAll("#customerSearchUser, #productSearchUser").forEach(input => {
+        input.addEventListener("input", () => {
+          const rows = document.querySelectorAll(input.id === "customerSearchUser" ? "#customerUserRows tr" : "#productUserRows tr");
+          const query = input.value.trim().toLowerCase();
+          rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(query); });
+        });
+      });
+      document.querySelectorAll("#mobileCustomerSearch, #mobileProductSearch").forEach(input => {
+        input.addEventListener("input", () => {
+          const screen = input.id === "mobileCustomerSearch" ? "customer" : "product";
+          const query = input.value.trim().toLowerCase();
+          document.querySelectorAll(`[data-mobile-view="${screen}"] .mobile-card`).forEach(card => {
+            card.hidden = !card.textContent.toLowerCase().includes(query);
+          });
+        });
+      });
+
+      document.querySelectorAll(".dialog form").forEach(form => {
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          if (form.id === "customerForm") {
+            const name = form.elements.customerName;
+            const terms = form.elements.customerTerms;
+            const nameError = document.getElementById("customerNameError");
+            const termsError = document.getElementById("customerTermsError");
+            name.value = name.value.trim();
+            nameError.hidden = Boolean(name.value);
+            termsError.hidden = Boolean(terms.value);
+            name.setAttribute("aria-invalid", String(!name.value));
+            terms.setAttribute("aria-invalid", String(!terms.value));
+            if (!name.value || !terms.value) {
+              (!name.value ? name : terms).focus();
+              return;
+            }
+          }
+          if (form.id === "productForm") {
+            const description = form.elements.productDescription;
+            const unit = form.elements.productUnit;
+            const descriptionError = document.getElementById("productDescriptionError");
+            const unitError = document.getElementById("productUnitError");
+            description.value = description.value.trim();
+            descriptionError.hidden = Boolean(description.value);
+            unitError.hidden = Boolean(unit.value);
+            description.setAttribute("aria-invalid", String(!description.value));
+            unit.setAttribute("aria-invalid", String(!unit.value));
+            if (!description.value || !unit.value) {
+              (!description.value ? description : unit).focus();
+              return;
+            }
+          }
+          if (form.id === "priceForm") {
+            const date = form.elements.effectiveDate.value.trim();
+            const amount = form.elements.unitPrice.value.trim().replace(/^\$\s*/, "");
+            const dateError = document.getElementById("effectiveDateError");
+            const amountError = document.getElementById("unitPriceError");
+            const formError = document.getElementById("priceFormError");
+            const datePattern = /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/;
+            const numericPattern = /^-?\d+(\.\d{1,2})?$/;
+            dateError.hidden = true;
+            amountError.hidden = true;
+            formError.hidden = true;
+            const parts = date.split("/").map(Number);
+            const selectedDate = new Date(parts[2], parts[0] - 1, parts[1]);
+            const validDate = datePattern.test(date)
+              && selectedDate.getFullYear() === parts[2]
+              && selectedDate.getMonth() === parts[0] - 1
+              && selectedDate.getDate() === parts[1];
+            if (!date) {
+              dateError.textContent = "Enter an effective date.";
+              dateError.hidden = false;
+              form.elements.effectiveDate.setAttribute("aria-invalid", "true");
+              form.elements.effectiveDate.focus();
+              return;
+            }
+            if (!validDate) {
+              dateError.textContent = "Enter a valid date in mm/dd/yyyy format.";
+              dateError.hidden = false;
+              form.elements.effectiveDate.setAttribute("aria-invalid", "true");
+              form.elements.effectiveDate.focus();
+              return;
+            }
+            form.elements.effectiveDate.setAttribute("aria-invalid", "false");
+            if (!amount) {
+              amountError.textContent = "Enter a unit price.";
+              amountError.hidden = false;
+              form.elements.unitPrice.setAttribute("aria-invalid", "true");
+              form.elements.unitPrice.focus();
+              return;
+            }
+            if (!numericPattern.test(amount)) {
+              amountError.textContent = amount.includes(".") && amount.split(".")[1].length > 2
+                ? "Enter no more than 2 decimal places."
+                : "Enter a valid amount, such as 28.00.";
+              amountError.hidden = false;
+              form.elements.unitPrice.setAttribute("aria-invalid", "true");
+              form.elements.unitPrice.focus();
+              return;
+            }
+            const parsed = Number(amount);
+            if (parsed < 0) {
+              amountError.textContent = "Enter a price of $0.00 or more.";
+              amountError.hidden = false;
+              form.elements.unitPrice.setAttribute("aria-invalid", "true");
+              form.elements.unitPrice.focus();
+              return;
+            }
+            form.elements.unitPrice.setAttribute("aria-invalid", "false");
+            if (date === "10/01/2026" && form.closest("dialog").dataset.mode !== "edit") {
+              dateError.textContent = "A price already exists for this effective date.";
+              dateError.hidden = false;
+              form.elements.effectiveDate.setAttribute("aria-invalid", "true");
+              form.elements.effectiveDate.focus();
+              return;
+            }
+          }
+          closeDialog(form.closest("dialog"), form.id === "customerForm" ? "Customer saved." : form.id === "productForm" ? "Product saved." : "Price saved.");
+          if (lastDialogTrigger) lastDialogTrigger.focus();
+        });
+      });
+
+      document.querySelectorAll('[role="tablist"]').forEach(tabList => {
+        const selected = tabList.querySelector('[role="tab"][aria-selected="true"]');
+        if (selected) selectTab(selected);
+      });
+      document.addEventListener("keydown", event => {
+        const tab = event.target.closest?.('[role="tab"]');
+        if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+        const current = tabs.indexOf(tab);
+        const next = event.key === "Home" ? 0
+          : event.key === "End" ? tabs.length - 1
+            : (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        event.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+
+      document.querySelector("#effectiveDate").addEventListener("input", event => {
+        const warning = document.querySelector("#pastDateWarning");
+        const parts = event.target.value.split("/");
+        if (parts.length !== 3 || parts[0].length !== 2 || parts[1].length !== 2 || parts[2].length !== 4) {
+          warning.hidden = true;
+          return;
+        }
+        const selected = new Date(Number(parts[2]), Number(parts[0]) - 1, Number(parts[1]));
+        const valid = selected.getFullYear() === Number(parts[2])
+          && selected.getMonth() === Number(parts[0]) - 1
+          && selected.getDate() === Number(parts[1]);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        warning.hidden = !valid || selected >= today;
+      });
+      document.querySelector("#nativeDatePicker").addEventListener("change", event => {
+        if (!event.target.value) return;
+        const [year, month, day] = event.target.value.split("-");
+        const dateField = document.querySelector("#effectiveDate");
+        dateField.value = `${month}/${day}/${year}`;
+        dateField.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+
+      document.querySelectorAll("dialog").forEach(dialog => {
+        dialog.addEventListener("click", event => {
+          if (event.target === dialog) {
+            dialog.close();
+            if (lastDialogTrigger) lastDialogTrigger.focus();
+          }
+        });
+        dialog.addEventListener("close", () => {
+          if (lastDialogTrigger && document.contains(lastDialogTrigger)) lastDialogTrigger.focus();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
