@@ -27,6 +27,12 @@ The runner records applied migrations in `public.schema_migrations`.
 `003_create_user_management_schema.sql` adds roles, users, modules, rights,
 and permissions; `004_create_password_reset_token.sql` adds single-use,
 expiring password setup/reset tokens.
+Migration `010_s2_dba_03_validation_constraints.sql` adds the payment-term
+and unit lookup tables, approved legacy-value normalization, name/description
+checks, and nonnegative price validation. See
+`db/s2-dba-03-lookup-validation.md` for the preflight and rollback-only
+verification commands; customer/product code-format checks are omitted to
+preserve existing legacy identifiers and references.
 `db/seeds/001_seed_hope_sample_data.sql` provides the same sample records for
 the repeatable seed command; it uses `ON CONFLICT DO NOTHING`.
 
