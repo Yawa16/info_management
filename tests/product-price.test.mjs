@@ -83,3 +83,10 @@ test("invalid effective dates and prices are rejected", async () => {
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "-1"))).message, /unit price/i);
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
 });
+
+test("environment example keeps Supabase credentials as placeholders", () => {
+  const source = fs.readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_URL=https:\/\/your-project-ref\.supabase\.co/);
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key/);
+  assert.doesNotMatch(source, /https:\/\/[a-z0-9]+\.supabase\.co/);
+});
