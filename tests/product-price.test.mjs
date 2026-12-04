@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
+
+function form(effectiveDate, unitPrice) {
+  const data = new FormData();
+  data.set("effectiveDate", effectiveDate);
+  data.set("unitPrice", unitPrice);
+  return data;
+}
+
+function loadAction(deps) {
+  const source = fs.readFileSync(new URL("../lib/actions/products.ts", import.meta.url), "utf8");
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  vm.runInNewContext(js, {
+    exports,
+    require: (name) => {
+      if (!(name in deps)) throw new Error(`Unexpected dependency: ${name}`);
+      return deps[name];
+    },
+    console,
+  });
+  return exports;
+}
+
+test("server refuses add price without PRODUCT_PRICE_ADD", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => false },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({ rpc: async () => ({ error: null }) }) },
+  });
+
+  const result = await exports.addProductPrice("P-001", form("2026-11-29", "125.50"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /permission/);
+  assert.equal(calls.length, 0);
+});
+
+test("authorized add price passes validated fields to add_product_price", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.addProductPrice("P-001", form("2026-11-29", "125.50"));
+  assert.equal(result.status, "success");
+  assert.equal(calls[0].name, "add_product_price");
+  assert.equal(calls[0].args.p_actor_id, "actor-id");
+  assert.equal(calls[0].args.p_prod_code, "P-001");
+  assert.equal(calls[0].args.p_eff_date, "2026-11-29");
+  assert.equal(calls[0].args.p_unit_price, 125.5);
+  assert.deepEqual(calls.at(-1), { revalidate: "/products" });
+});
+
+test("invalid effective dates and prices are rejected", async () => {
+  const exports = loadAction({
+    "next/cache": { revalidatePath: () => {} },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({ rpc: async () => ({ error: null }) }) },
+  });
+
+  assert.match((await exports.addProductPrice("P-001", form("2026-02-30", "10"))).message, /effective date/i);
+  assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "-1"))).message, /unit price/i);
+  assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
+});
+
+test("environment example keeps Supabase credentials as placeholders", () => {
+  const source = fs.readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_URL=https:\/\/your-project-ref\.supabase\.co/);
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key/);
+  assert.doesNotMatch(source, /https:\/\/[a-z0-9]+\.supabase\.co/);
+});

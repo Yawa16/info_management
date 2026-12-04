@@ -10,6 +10,57 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export type ProductSaveResult = { status: "success"; productCode: string } | { status: "error"; message: string };
 export type ProductDeleteResult = { status: "success" } | { status: "error"; message: string };
 export type ProductRestoreResult = ProductDeleteResult;
+export type ProductPriceResult = { status: "success" } | { status: "error"; message: string };
+
+export async function addProductPrice(
+  productCode: string,
+  formData: FormData,
+): Promise<ProductPriceResult> {
+  const { user } = await requireApprovedUser();
+  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+    return { status: "error", message: "Invalid product code." };
+  }
+  if (!(await hasRight(user.id, "products", "price_add"))) {
+    return { status: "error", message: "You do not have permission to add prices." };
+  }
+
+  const effectiveDate = String(formData.get("effectiveDate") ?? "").trim();
+  const unitPriceText = String(formData.get("unitPrice") ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+    return { status: "error", message: "A valid effective date is required." };
+  }
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(unitPriceText)) {
+    return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
+  }
+  const unitPrice = Number(unitPriceText);
+  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  }
+
+  const effective = new Date(`${effectiveDate}T00:00:00Z`);
+  if (Number.isNaN(effective.getTime()) || effective.toISOString().slice(0, 10) !== effectiveDate) {
+    return { status: "error", message: "A valid effective date is required." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("add_product_price", {
+    p_actor_id: user.id,
+    p_prod_code: productCode.toUpperCase(),
+    p_eff_date: effectiveDate,
+    p_unit_price: unitPrice,
+  });
+  if (error) {
+    console.error("Unable to add product price.", { code: error.code, message: error.message });
+    if (error.message.includes("duplicate") || error.message.includes("already exists")) {
+      return { status: "error", message: "A price already exists for this product and effective date." };
+    }
+    if (error.message.includes("future")) {
+      return { status: "error", message: "The effective date cannot be in the future." };
+    }
+    return { status: "error", message: "Could not add this price. Please try again." };
+  }
+  revalidatePath("/products");
+  return { status: "success" };
+}
 
 export async function createProduct(formData: FormData): Promise<ProductSaveResult> {
   const { user } = await requireApprovedUser();
