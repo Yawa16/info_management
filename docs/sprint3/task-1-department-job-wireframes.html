@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprint 3 Task 1 - Department and Job Wireframes</title>
+  <style>
+    :root {
+      --ink: #202020; --muted: #5b5b5b; --line: #8a8a8a;
+      --soft: #f2f2f2; --paper: #fff; --canvas: #fafafa; --dark: #2b2b2b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font: 14px/1.45 Arial, Helvetica, sans-serif; }
+    .page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { margin: 0 0 4px; font-size: 28px; line-height: 36px; }
+    h2 { margin: 0 0 16px; font-size: 20px; }
+    h3 { margin: 0 0 12px; font-size: 16px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; }
+    .section { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--line); }
+    .frame-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+    .frame { background: var(--paper); border: 1px solid var(--line); min-height: 300px; overflow: hidden; }
+    .annotations { border: 1px solid var(--line); background: #f7f7f7; padding: 12px; }
+    .annotations ol { margin: 6px 0 0; padding-left: 22px; }
+    .annotations li { margin: 6px 0; }
+    .shell { display: grid; grid-template-columns: 180px minmax(0,1fr); min-height: 520px; }
+    .sidebar { background: var(--dark); color: #fff; padding: 16px 12px; }
+    .brand { height: 44px; border: 1px solid #777; display:flex; align-items:center; padding:8px; margin-bottom:16px; }
+    .nav-item { padding:10px 8px; margin:3px 0; border-left:3px solid transparent; }
+    .nav-item.active { background:#444; border-left-color:#fff; font-weight:700; }
+    .content { padding:24px; min-width:0; }
+    .title-row, .toolbar, .modal-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .tabs { display:flex; border-bottom:1px solid var(--line); margin:16px 0; }
+    .tab { border:0; background:none; padding:10px 18px; border-bottom:3px solid transparent; color:var(--ink); }
+    .tab[aria-selected="true"] { border-bottom-color:var(--ink); font-weight:700; }
+    .filter-tabs { display:flex; gap:4px; }
+    .filter { border:1px solid var(--line); background:#fff; padding:8px 12px; }
+    .filter.active { background:var(--dark); color:#fff; }
+    .search { min-width:190px; border:1px solid var(--line); height:40px; padding:8px 10px; }
+    .button { min-height:40px; border:1px solid var(--line); background:#fff; padding:8px 12px; color:var(--ink); }
+    .button.primary { background:var(--dark); color:#fff; border-color:var(--dark); }
+    .button.danger { border-style:dashed; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { border-bottom:1px solid #bbb; text-align:left; padding:10px 8px; vertical-align:top; }
+    th { background:#ededed; font-size:12px; }
+    tr.inactive td { background:#e8e8e8; color:#4b4b4b; }
+    .badge { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 8px; font-size:12px; }
+    .stamp { color:var(--muted); font-size:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .link-button { border:0; background:none; text-decoration:underline; padding:6px 2px; color:var(--ink); }
+    .modal-stage { min-height:360px; display:flex; align-items:center; justify-content:center; background:#dedede; padding:24px; }
+    .modal { width:480px; max-width:100%; background:#fff; border:1px solid var(--ink); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:16px 20px; }
+    .modal-body { padding:20px; }
+    .modal-actions { border-top:1px solid var(--line); padding:12px 20px; }
+    .field { margin-bottom:16px; }
+    .field label { display:block; font-weight:700; margin-bottom:6px; }
+    .field input, .field select { width:100%; height:40px; border:1px solid var(--line); background:#fff; padding:8px 10px; }
+    .hint { display:block; color:var(--muted); font-size:12px; margin-top:4px; }
+    .error { color:#222; border-left:3px solid #444; background:#ededed; padding:8px; margin-top:6px; }
+    .warning { border:1px solid var(--ink); background:#ededed; padding:12px; margin:12px 0; }
+    .responsive-grid { display:grid; grid-template-columns:560px 900px; gap:16px; }
+    .mobile-shell { border:1px solid var(--line); background:#fff; width:560px; }
+    .tablet-shell { border:1px solid var(--line); background:#fff; width:900px; }
+    .topbar { height:48px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:8px 12px; }
+    .menu { border:1px solid var(--line); width:40px; height:40px; background:#fff; }
+    .cards { display:grid; gap:10px; padding:12px; }
+    .record-card { border:1px solid var(--line); padding:12px; }
+    .record-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .record-grid div span { display:block; color:var(--muted); font-size:12px; }
+    table.matrix { min-width:720px; }
+    .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .flow-step { border:1px solid var(--line); background:#fff; padding:10px 12px; }
+    .arrow { font-weight:700; }
+    .note-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .note-box { border:1px solid var(--line); padding:16px; background:#fff; }
+    ul { margin:8px 0 0; padding-left:20px; }
+    .legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--muted); }
+    @media (max-width: 980px) {
+      .frame-wrap { grid-template-columns:1fr; }
+      .shell { grid-template-columns:72px minmax(0,1fr); }
+      .responsive-grid { grid-template-columns:1fr; overflow-x:auto; }
+      .note-grid { grid-template-columns:1fr; }
+      table { min-width:760px; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <h1>Sprint 3 - Department and Job Wireframes</h1>
+  <div class="subtitle">Ticket S3-UIX-01 | Low-fidelity grayscale | All 8 requested views</div>
+  <div class="legend"><span>Human Resources</span><span>Jobs</span><span>Departments</span><span>Active / Inactive / All</span></div>
+
+  <section class="section">
+    <h2>1. HR shell with Jobs tab active</h2>
+    <div class="frame-wrap">
+      <div class="frame">
+        <div class="shell">
+          <aside class="sidebar">
+            <div class="brand">HOPE ERP</div>
+            <div class="nav-item">Dashboard</div>
+            <div class="nav-item">Employees</div>
+            <div class="nav-item active">Human Resources</div>
+            <div class="nav-item">Customers</div>
+            <div class="nav-item">Products</div>
+          </aside>
+          <div class="content">
+            <div class="title-row"><h2>Human Resources</h2></div>
+            <div class="tabs" role="tablist" aria-label="Human Resources sections">
+              <button class="tab" role="tab" aria-selected="false">Employees</button>
+              <button class="tab" role="tab" aria-selected="true">Jobs</button>
+              <button class="tab" role="tab" aria-selected="false">Departments</button>
+            </div>
+            <p>Jobs selected from the Human Resources section.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Sidebar item is the first navigation level and remains visible by label.</li>
+        <li>Page heading identifies the module.</li>
+        <li>Jobs is active by underline and selected-state semantics.</li>
+        <li>The three tabs are the second navigation level.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. Jobs list - Admin view</h2>
+    <div class="frame-wrap">
+      <div class="frame shell">
+        <aside class="sidebar"><div class="brand">HOPE ERP</div><div class="nav-item active">Human Resources</div></aside>
+        <div class="content">
+          <div class="title-row"><h2>Human Resources</h2></div>
+          <div class="tabs" role="tablist"><button class="tab">Employees</button><button class="tab" aria-selected="true">Jobs</button><button class="tab">Departments</button></div>
+          <div class="toolbar">
+            <div class="filter-tabs"><button class="filter active">Active <b>4</b></button><button class="filter">Inactive <b>1</b></button><button class="filter">All <b>5</b></button></div>
+            <button class="button primary">+ Add Job</button>
+          </div>
+          <div style="height:12px"></div>
+          <input class="search" aria-label="Search jobs" placeholder="Search job code or description">
+          <div style="height:12px"></div>
+          <table>
+            <thead><tr><th>Job Code</th><th>Job Description</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>J-001</td><td>Accountant</td><td><span class="badge">Active</span></td><td class="stamp">EDITED · Maya Chen · 04 Dec 2026, 09:10</td><td class="actions"><button class="link-button">Edit</button><button class="link-button">Mark inactive</button></td></tr>
+              <tr><td>J-002</td><td>HR Manager</td><td><span class="badge">Active</span></td><td class="stamp">CREATED · Alex Rivera · 02 Dec 2026, 14:22</td><td class="actions"><button class="link-button">Edit</button><button class="link-button">Mark inactive</button></td></tr>
+              <tr><td>J-003</td><td>Sales Associate</td><td><span class="badge">Active</span></td><td class="stamp">CREATED · Alex Rivera · 01 Dec 2026, 11:05</td><td class="actions"><button class="link-button">Edit</button><button class="link-button">Mark inactive</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Admin-only status tabs include counts and show Inactive/All.</li>
+        <li>Search matches Job Code and Job Description.</li>
+        <li>Status and Stamp are admin-only columns.</li>
+        <li>Edit and Mark inactive require their individual rights.</li>
+        <li>Row actions use explicit text, never icon-only affordances.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. Jobs list - Regular User variants</h2>
+    <div class="frame-wrap">
+      <div class="frame" style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="padding:16px;border-right:1px solid var(--line)">
+          <h3>User with edit rights</h3>
+          <div class="tabs"><button class="tab">Employees</button><button class="tab" aria-selected="true">Jobs</button><button class="tab">Departments</button></div>
+          <input class="search" aria-label="Search jobs" placeholder="Search jobs">
+          <table style="margin-top:12px"><thead><tr><th>Job Code</th><th>Job Description</th><th>Actions</th></tr></thead>
+            <tbody><tr><td>J-001</td><td>Accountant</td><td><button class="link-button">Edit</button></td></tr><tr><td>J-002</td><td>HR Manager</td><td><button class="link-button">Edit</button></td></tr></tbody></table>
+        </div>
+        <div style="padding:16px">
+          <h3>User without edit rights</h3>
+          <div class="tabs"><button class="tab">Employees</button><button class="tab" aria-selected="true">Jobs</button><button class="tab">Departments</button></div>
+          <input class="search" aria-label="Search jobs" placeholder="Search jobs">
+          <table style="margin-top:12px"><thead><tr><th>Job Code</th><th>Job Description</th></tr></thead>
+            <tbody><tr><td>J-001</td><td>Accountant</td></tr><tr><td>J-002</td><td>HR Manager</td></tr></tbody></table>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Users see only Active records; no status tabs, Status, Stamp, or inactive rows.</li>
+        <li>With Edit Job rights, only Edit appears.</li>
+        <li>Without edit rights, the Actions column is omitted entirely.</li>
+        <li>User results must also be filtered by the server, not only hidden in CSS.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>4. Add Job and Edit Job modals</h2>
+    <div class="frame-wrap">
+      <div class="frame" style="display:grid;grid-template-columns:1fr 1fr">
+        <div class="modal-stage">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="Add Job">
+            <div class="modal-header"><strong>Add Job</strong><button class="link-button" aria-label="Close">Close</button></div>
+            <div class="modal-body">
+              <div class="field"><label>Job Code <span aria-label="required">*</span></label><input value="" placeholder="J-001"><span class="hint">Format: J-001. Required and unique.</span></div>
+              <div class="field"><label>Job Description <span aria-label="required">*</span></label><input value="" placeholder="Accountant"><span class="hint">Required.</span></div>
+            </div>
+            <div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Job</button></div>
+          </div>
+        </div>
+        <div class="modal-stage">
+          <div class="modal" role="dialog" aria-modal="true" aria-label="Edit Job">
+            <div class="modal-header"><strong>Edit Job</strong><button class="link-button" aria-label="Close">Close</button></div>
+            <div class="modal-body">
+              <div class="field"><label>Job Code</label><input value="J-001" readonly><span class="hint">Generated code; read-only during Edit.</span></div>
+              <div class="field"><label>Job Description <span aria-label="required">*</span></label><input value="Accountant"><span class="hint">Required.</span><div class="error">Enter a unique job description, or use a name that is not already in use.</div></div>
+            </div>
+            <div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></div>
+          </div>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Add opens with focus in Job Code; Edit opens with focus in Job Description.</li>
+        <li>Code format is J-001, required and unique. Duplicate: “This Job Code is already in use. Enter a unique code.”</li>
+        <li>Status and Stamp are not editable.</li>
+        <li>Escape closes only when safe; unsaved changes require guard/confirmation.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>5. Departments list - Admin and User views</h2>
+    <div class="frame-wrap">
+      <div class="frame" style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="padding:16px;border-right:1px solid var(--line)">
+          <h3>Admin view</h3>
+          <div class="filter-tabs"><button class="filter active">Active 3</button><button class="filter">Inactive 1</button><button class="filter">All 4</button></div>
+          <div style="height:10px"></div><button class="button primary">+ Add Department</button>
+          <table style="margin-top:12px"><thead><tr><th>Department Code</th><th>Department Name</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody><tr><td>D-001</td><td>Finance</td><td><span class="badge">Active</span></td><td class="stamp">EDITED · Maya Chen · 04 Dec 2026</td><td><button class="link-button">Edit</button> <button class="link-button">Mark inactive</button></td></tr><tr><td>D-002</td><td>Sales</td><td><span class="badge">Active</span></td><td class="stamp">CREATED · Alex Rivera · 01 Dec 2026</td><td><button class="link-button">Edit</button> <button class="link-button">Mark inactive</button></td></tr></tbody></table>
+        </div>
+        <div style="padding:16px">
+          <h3>User view</h3>
+          <input class="search" aria-label="Search departments" placeholder="Search departments">
+          <table style="margin-top:12px"><thead><tr><th>Department Code</th><th>Department Name</th></tr></thead>
+            <tbody><tr><td>D-001</td><td>Finance</td></tr><tr><td>D-002</td><td>Sales</td></tr></tbody></table>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Department fields are Department Code and Department Name.</li>
+        <li>Admin view has status tabs, Status, Stamp, and permitted actions.</li>
+        <li>View-only User omits controls and inactive records.</li>
+        <li>Users with Edit Department rights receive the Edit action only.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>6. Add Department and Edit Department modals</h2>
+    <div class="frame-wrap">
+      <div class="frame" style="display:grid;grid-template-columns:1fr 1fr">
+        <div class="modal-stage"><div class="modal"><div class="modal-header"><strong>Add Department</strong><button class="link-button">Close</button></div><div class="modal-body">
+          <div class="field"><label>Department Code *</label><input placeholder="D-001"><span class="hint">Format: D-001. Required and unique.</span></div>
+          <div class="field"><label>Department Name *</label><input placeholder="Finance"><span class="hint">Required.</span></div>
+        </div><div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Department</button></div></div></div>
+        <div class="modal-stage"><div class="modal"><div class="modal-header"><strong>Edit Department</strong><button class="link-button">Close</button></div><div class="modal-body">
+          <div class="field"><label>Department Code</label><input value="D-001" readonly><span class="hint">Read-only during Edit.</span></div>
+          <div class="field"><label>Department Name *</label><input value="Finance"><span class="hint">Required.</span></div>
+        </div><div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></div></div></div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Department Code format is D-001, required and unique.</li>
+        <li>Duplicate: “This Department Code is already in use. Enter a unique code.”</li>
+        <li>Department Name has a required inline error on blur and submit.</li>
+        <li>Focus stays inside the modal and returns to the opener on close.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>7. Inactive views with Restore - Jobs and Departments</h2>
+    <div class="frame-wrap">
+      <div class="frame" style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="padding:16px;border-right:1px solid var(--line)">
+          <h3>Jobs - Admin Inactive</h3>
+          <div class="filter-tabs"><button class="filter">Active 4</button><button class="filter active">Inactive 1</button><button class="filter">All 5</button></div>
+          <table style="margin-top:12px"><thead><tr><th>Job Code</th><th>Description</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody><tr class="inactive"><td>J-004</td><td>Purchasing Clerk</td><td><span class="badge">Inactive</span></td><td class="stamp">DELETED · Maya Chen · 03 Dec 2026, 16:40</td><td><button class="link-button">Restore</button></td></tr></tbody></table>
+        </div>
+        <div style="padding:16px">
+          <h3>Departments - Admin Inactive</h3>
+          <div class="filter-tabs"><button class="filter">Active 3</button><button class="filter active">Inactive 1</button><button class="filter">All 4</button></div>
+          <table style="margin-top:12px"><thead><tr><th>Dept. Code</th><th>Name</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead>
+            <tbody><tr class="inactive"><td>D-004</td><td>Legal</td><td><span class="badge">Inactive</span></td><td class="stamp">DELETED · Maya Chen · 02 Dec 2026, 10:15</td><td><button class="link-button">Restore</button></td></tr></tbody></table>
+          <div class="warning"><strong>Restore confirmation</strong><br>Restore D-004 - Legal? The department will return to Active.<br><button class="button">Cancel</button> <button class="button primary">Restore</button></div>
+        </div>
+      </div>
+      <aside class="annotations"><b>Annotations</b><ol>
+        <li>Inactive is available only to Admin/Superadmin.</li>
+        <li>Restore requires Delete Job/Department permission or a separately approved restore right.</li>
+        <li>Restoration is confirmed lightly and can be cancelled.</li>
+        <li>Inactive rows retain an explicit label and deleted stamp.</li>
+      </ol></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>8. Mobile 560px and tablet 900px HR shell with lists</h2>
+    <div class="responsive-grid">
+      <div>
+        <h3>Mobile - 560px</h3>
+        <div class="mobile-shell">
+          <div class="topbar"><button class="menu" aria-label="Open navigation">Menu</button><strong>Jobs</strong><span></span></div>
+          <div style="padding:12px">
+            <div class="tabs"><button class="tab">Employees</button><button class="tab" aria-selected="true">Jobs</button><button class="tab">Departments</button></div>
+            <div class="toolbar"><input class="search" aria-label="Search jobs" placeholder="Search jobs"><button class="button primary">+ Add Job</button></div>
+            <div class="cards">
+              <div class="record-card"><div class="record-grid"><div><span>Job Code</span><b>J-001</b></div><div><span>Job Description</span><b>Accountant</b></div><div><span>Status</span><b>Active</b></div></div><div class="actions"><button class="button">Edit</button><button class="button danger">Mark inactive</button></div></div>
+              <div class="record-card"><div class="record-grid"><div><span>Job Code</span><b>J-002</b></div><div><span>Job Description</span><b>HR Manager</b></div><div><span>Status</span><b>Active</b></div></div><div class="actions"><button class="button">Edit</button><button class="button danger">Mark inactive</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Tablet - 900px</h3>
+        <div class="tablet-shell">
+          <div class="topbar"><button class="menu" aria-label="Open navigation">Menu</button><strong>Human Resources</strong><span></span></div>
+          <div style="padding:16px">
+            <div class="tabs"><button class="tab">Employees</button><button class="tab" aria-selected="true">Jobs</button><button class="tab">Departments</button></div>
+            <div class="toolbar"><div class="filter-tabs"><button class="filter active">Active 4</button><button class="filter">Inactive 1</button><button class="filter">All 5</button></div><button class="button primary">+ Add Job</button></div>
+            <table style="margin-top:12px"><thead><tr><th>Job Code</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody><tr><td>J-001</td><td>Accountant</td><td><span class="badge">Active</span></td><td><button class="link-button">Edit</button> <button class="link-button">Mark inactive</button></td></tr><tr><td>J-002</td><td>HR Manager</td><td><span class="badge">Active</span></td><td><button class="link-button">Edit</button> <button class="link-button">Mark inactive</button></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Flow: tab switch, add, edit, deactivate, restore</h2>
+    <div class="flow">
+      <div class="flow-step">Open Human Resources</div><span class="arrow">›</span>
+      <div class="flow-step">Choose Jobs or Departments tab</div><span class="arrow">›</span>
+      <div class="flow-step">Add / Edit with matching right</div><span class="arrow">›</span>
+      <div class="flow-step">Mark inactive</div><span class="arrow">›</span>
+      <div class="flow-step">Handle usage warning if needed</div><span class="arrow">›</span>
+      <div class="flow-step">Admin opens Inactive</div><span class="arrow">›</span>
+      <div class="flow-step">Restore</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Navigation, relationship, and code guidance</h2>
+    <div class="note-grid">
+      <div class="note-box"><h3>Two navigation levels</h3><ul>
+        <li>Sidebar “Human Resources” identifies the module.</li>
+        <li>The tablist identifies Employees / Jobs / Departments within the module.</li>
+        <li>Active tab is underlined and has <code>aria-selected=true</code>; sidebar active item also has a visible indicator.</li>
+        <li>Assumption: remember the last HR tab in the session (or URL tab state), then restore it on return within the session.</li>
+      </ul></div>
+      <div class="note-box"><h3>Mark inactive while in use</h3><div class="warning"><strong>Cannot mark J-001 - Accountant inactive?</strong><br>This job is currently used by 3 employee records.<br>Mark inactive may affect future selections. Existing history remains unchanged.<br><button class="button">Cancel</button> <button class="button">Mark inactive anyway</button> <button class="button">View employee usage</button></div>
+        <p><b>Assumption:</b> existing job history stays intact; the record is excluded from future job choices. The actual blocking rule is an open question.</p>
+      </div>
+      <div class="note-box"><h3>Job code guidance</h3><ul><li>Label: Job Code *</li><li>Hint: Format J-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Job Code is already in use. Enter a unique code.”</li></ul></div>
+      <div class="note-box"><h3>Department code guidance</h3><ul><li>Label: Department Code *</li><li>Hint: Format D-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Department Code is already in use. Enter a unique code.”</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Role visibility matrix</h2>
+    <table class="matrix"><thead><tr><th>Feature</th><th>Superadmin</th><th>Admin</th><th>User with edit rights</th><th>User without edit rights</th></tr></thead>
+      <tbody>
+        <tr><td>Employees / Jobs / Departments tabs</td><td>All</td><td>All</td><td>All</td><td>All</td></tr>
+        <tr><td>Active / Inactive / All tabs</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+        <tr><td>Status and Stamp</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+        <tr><td>Add Job / Department</td><td>With right</td><td>With right</td><td>With right</td><td>No</td></tr>
+        <tr><td>Edit Job / Department</td><td>With right</td><td>With right</td><td>With right</td><td>No</td></tr>
+        <tr><td>Mark inactive / Restore</td><td>With delete right</td><td>With delete right</td><td>No</td><td>No</td></tr>
+        <tr><td>Inactive records</td><td>Yes, when selected</td><td>Yes, when selected</td><td>No</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Keyboard and accessibility notes</h2>
+    <div class="note-grid">
+      <div class="note-box"><h3>Tab switcher</h3><ul><li>Use a proper <code>tablist</code>, <code>tab</code>, and matching <code>tabpanel</code>.</li><li>Arrow Left/Right moves and activates tabs; Home/End move to ends.</li><li>The active tab has <code>aria-selected=true</code> and tabindex 0.</li></ul></div>
+      <div class="note-box"><h3>Dialogs</h3><ul><li>On open, focus the first editable field.</li><li>Tab/Shift+Tab stay inside; Escape closes safely and returns focus to opener.</li><li>Link errors to fields with <code>aria-describedby</code> and <code>aria-invalid</code>.</li></ul></div>
+      <div class="note-box"><h3>Data and states</h3><ul><li>Table headers and labels remain visible.</li><li>Status includes text and icon/pattern, never color alone.</li><li>Minimum 40px touch targets at narrow widths.</li></ul></div>
+      <div class="note-box"><h3>Announcements</h3><ul><li>Announce save, inactive, restore, and search result counts.</li><li>For in-use warnings, focus the warning title or move to the safest first action.</li><li>Respect reduced motion; no essential state depends on animation.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Open questions</h2>
+    <ol>
+      <li>Assumption: should Job and Department tab choice be remembered by URL, session, or persist in user preferences?</li>
+      <li>Assumption: in-use records should remain usable in existing employee history and be hidden from future dropdown choices. Confirm whether marking inactive should be blocked or allowed with warning.</li>
+      <li>Does “Mark inactive” require an optional reason or confirmation text?</li>
+      <li>Should Restore require Delete Job/Department right, or a separate Restore right?</li>
+      <li>Should Department/Job codes be manually entered or system-generated?</li>
+      <li>Are codes case-insensitive and trimmed before uniqueness checks?</li>
+      <li>How many employee usage links should the warning show, and should “View employee usage” open a list or navigate to Employee records?</li>
+      <li>Are Active, Inactive, and All tab counts visible to all Admin/Superadmin users regardless of row rights?</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
