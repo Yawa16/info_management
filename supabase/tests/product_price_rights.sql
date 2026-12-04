@@ -54,7 +54,15 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Product price history must keep RLS enabled.';
   END IF;
-  IF has_function_privilege('anon', 'public.add_product_price(uuid,text,date,numeric)', 'EXECUTE')
+  IF has_table_privilege('anon', 'public.pricehist', 'SELECT')
+    OR has_table_privilege('authenticated', 'public.pricehist', 'SELECT')
+    OR has_table_privilege('anon', 'public.pricehist', 'INSERT')
+    OR has_table_privilege('authenticated', 'public.pricehist', 'INSERT')
+    OR has_table_privilege('anon', 'public.pricehist', 'UPDATE')
+    OR has_table_privilege('authenticated', 'public.pricehist', 'UPDATE')
+    OR has_table_privilege('anon', 'public.pricehist', 'DELETE')
+    OR has_table_privilege('authenticated', 'public.pricehist', 'DELETE')
+    OR has_function_privilege('anon', 'public.add_product_price(uuid,text,date,numeric)', 'EXECUTE')
     OR has_function_privilege('authenticated', 'public.add_product_price(uuid,text,date,numeric)', 'EXECUTE')
     OR has_function_privilege('anon', 'public.edit_product_price(uuid,text,date,date,numeric)', 'EXECUTE')
     OR has_function_privilege('authenticated', 'public.edit_product_price(uuid,text,date,date,numeric)', 'EXECUTE')
@@ -101,6 +109,28 @@ BEGIN
 
   PERFORM public.add_product_price(admin_user, product_code, current_date, 10);
   PERFORM set_config('app.current_user', admin_user::text, true);
+  UPDATE public.product
+  SET status = 'Inactive'
+  WHERE prod_code = product_code;
+  BEGIN
+    PERFORM public.edit_product_price(
+      regular_user, product_code, current_date, current_date, 11
+    );
+    RAISE EXCEPTION 'Product price edit unexpectedly succeeded on an inactive Product.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Product not found or inactive.' THEN RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.delete_product_price(
+      regular_user, product_code, current_date
+    );
+    RAISE EXCEPTION 'Product price delete unexpectedly succeeded on an inactive Product.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Product not found or inactive.' THEN RAISE; END IF;
+  END;
+  UPDATE public.product
+  SET status = 'Active'
+  WHERE prod_code = product_code;
   SELECT CASE WHEN EXISTS (
     SELECT 1 FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'prod_code'
