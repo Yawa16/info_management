@@ -48,6 +48,9 @@ soft-delete guards, child-parent restore checks, read-only child-count helpers,
 and physical DELETE/TRUNCATE protection for Customer, Product, PRICEHIST,
 SALES, SALESDETAIL, and PAYMENT. It preserves PRICEHIST rows when a Product is
 soft-deleted and keeps the existing `audit_user()` stamp/audit triggers.
+`20261204020000_app_user_identity_compatibility.sql` lets the existing
+UUID-based server RPCs and email-based request context resolve to the same
+approved `app_user`, including the matching audit email.
 `20261203235900_customer_manual_number_replacement.sql` is a separate,
 forward-only replacement for the unavailable historical Customer-number
 source. It reasserts the deployed form functions and validates customer numbers
@@ -68,19 +71,17 @@ do not bypass missing-file or checksum checks. Fifteen other applied
 migration sources were restored with hashes verified against the database
 ledger, including `20261129241000_product_price_legacy_active_guards.sql`.
 
-The latest read-only migration preflight against Hope ERP Development is
-blocked by two unresolved historical sources: the applied
-`20261123100000_product_soft_delete.sql` checksum is malformed (63 characters,
-not the 64 required by SHA-256), and the applied
-`20261129250000_customer_manual_number.sql` file is missing. A forward-only
-replacement for the latter has been added, based on the deployed form
-definitions retained in `pg_stat_statements`, but it does not resolve the
-historical missing-file check or restore the original migration bytes.
-Migrations `007_customer_product_access.sql` and
-`008_customer_product_active_views.sql` are also pending. Do not apply new
-migrations through `db:migrate` or the SQL Editor until the original sources
-are reconciled and those pending migrations are reviewed. Both new forward
-migrations remain unapplied.
+The Hope ERP Development ledger has two explicitly approved historical
+exceptions, recorded in `db/migration-history-reconciliation.json`: the
+recorded Product soft-delete checksum is malformed (63 characters), and the
+applied Customer manual-number source is unavailable. The migration runner
+accepts only these pinned records when their designated forward replacements
+match their pinned source checksums; it does not rewrite `schema_migrations`
+or suppress any other mismatch. The Customer and Product replacement
+migrations, `007`, `008`, the S2-DBA-04 migration, and its identity
+compatibility follow-up have been applied to the development database. Confirm
+the current ledger with `npm.cmd run db:status` before applying later
+migrations.
 
 ## Team database approach
 

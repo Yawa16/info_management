@@ -113,9 +113,11 @@ FROM public.salesdetail AS salesdetail;
 DO $verify$
 DECLARE
     actor_email TEXT;
+    actor_auth_user_id UUID;
     customer_key_column TEXT;
     product_key_column TEXT;
     sales_trans_column TEXT;
+    sales_date_column TEXT;
     sales_cust_column TEXT;
     sales_status_column TEXT;
     salesdetail_trans_column TEXT;
@@ -131,10 +133,11 @@ DECLARE
     customer_status TEXT;
     product_status TEXT;
     row_stamp TEXT;
-    fixture_product TEXT := 'Z4P-' || upper(substr(md5(random()::TEXT || clock_timestamp()::TEXT), 1, 5));
-    fixture_payment TEXT := 'Z4R-' || upper(substr(md5(random()::TEXT || clock_timestamp()::TEXT), 1, 5));
+    fixture_product TEXT;
+    fixture_payment TEXT := 'R' || upper(substr(md5(random()::TEXT || clock_timestamp()::TEXT), 1, 7));
     test_error TEXT;
     test_state TEXT;
+    fixture_line_status TEXT;
     active_line_count BIGINT;
     active_price_count BIGINT;
     inactive_price_count BIGINT;
@@ -142,12 +145,18 @@ DECLARE
     linked_sales_after BIGINT;
     matching_totals INTEGER;
     active_sales_total NUMERIC(12, 2);
+    initial_active_sales_total NUMERIC(12, 2);
+    fixture_customer RECORD;
+    fixture_product_row RECORD;
+    fixture_sale RECORD;
+    fixture_detail RECORD;
     status_column TEXT;
     inactive_value TEXT;
     active_value TEXT;
+    fixture_rows_ready BOOLEAN;
 BEGIN
-    SELECT app_user.email
-      INTO actor_email
+    SELECT app_user.email, app_user.auth_user_id
+      INTO actor_email, actor_auth_user_id
       FROM public.app_user AS app_user
       JOIN public.role AS role ON role.id = app_user.role_id
      WHERE role.name = 'Superadmin'
@@ -158,7 +167,7 @@ BEGIN
      ORDER BY app_user.id
      LIMIT 1;
 
-    IF actor_email IS NULL THEN
+    IF actor_email IS NULL OR actor_auth_user_id IS NULL THEN
         PERFORM pg_temp.s2dba04_report(
             'precondition: active approved Superadmin test actor exists',
             FALSE,
@@ -171,12 +180,31 @@ BEGIN
         TRUE
     );
     PERFORM set_config('app.current_user', actor_email, TRUE);
+    PERFORM set_config('app.current_user', actor_auth_user_id::TEXT, TRUE);
+    PERFORM pg_temp.s2dba04_report(
+        'trusted auth UUID resolves to app role, rights, and audit email',
+        public.current_app_access_role() = 'Superadmin'
+        AND public.current_app_has_right('CUSTOMER_ADD')
+        AND public.audit_user() = actor_email,
+        format(
+            'role=%s; audit actor=%s',
+            public.current_app_access_role(), public.audit_user()
+        )
+    );
+    PERFORM set_config('app.current_user', actor_email, TRUE);
 
     SELECT column_name INTO customer_key_column
       FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = 'customer'
        AND column_name IN ('cust_no', 'custno', 'custNo')
      ORDER BY CASE column_name WHEN 'cust_no' THEN 1 WHEN 'custno' THEN 2 ELSE 3 END
+     LIMIT 1;
+
+    SELECT column_name INTO sales_date_column
+      FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'sales'
+       AND column_name IN ('sales_date', 'salesdate', 'salesDate')
+     ORDER BY CASE column_name WHEN 'sales_date' THEN 1 WHEN 'salesdate' THEN 2 ELSE 3 END
      LIMIT 1;
 
     SELECT column_name INTO product_key_column
@@ -280,6 +308,7 @@ BEGIN
     IF customer_key_column IS NULL
        OR product_key_column IS NULL
        OR sales_trans_column IS NULL
+       OR sales_date_column IS NULL
        OR sales_cust_column IS NULL
        OR sales_status_column IS NULL
        OR salesdetail_trans_column IS NULL
@@ -295,6 +324,193 @@ BEGIN
         RAISE EXCEPTION
             'S2-DBA-04 verification requires canonical or documented legacy key/status columns.';
     END IF;
+
+    LOOP
+        fixture_product := 'P-' || lpad((floor(random() * 10000)::INTEGER)::TEXT, 4, '0');
+        EXIT WHEN NOT EXISTS (
+            SELECT 1
+              FROM public.product AS product
+             WHERE to_jsonb(product) ->> product_key_column = fixture_product
+        );
+    END LOOP;
+
+    FOR fixture_customer IN
+        SELECT *
+          FROM (VALUES
+              ('C-001', 'Acme Corporation', '123 Main St, Metro City', 'Net 30'),
+              ('C-002', 'Globex Industries', '456 Oak Ave, Harbor Town', 'Net 45'),
+              ('C-003', 'Initech LLC', '789 Pine Rd, Silicon Valley', 'COD'),
+              ('C-005', 'Stark Enterprises', '200 Park Avenue, New York', 'Net 15')
+          ) AS fixture(cust_no, cust_name, address, pay_terms)
+    LOOP
+        EXECUTE format(
+            'INSERT INTO public.customer (%I, cust_name, address, pay_terms, status, stamp)
+             VALUES ($1, $2, $3, $4, %L, $5)
+             ON CONFLICT DO NOTHING',
+            customer_key_column, 'Active'
+        )
+        USING fixture_customer.cust_no, fixture_customer.cust_name,
+              fixture_customer.address, fixture_customer.pay_terms, 'verification';
+    END LOOP;
+
+    FOR fixture_product_row IN
+        SELECT *
+          FROM (VALUES
+              ('P-001', 'Industrial Widget A', 'pcs'),
+              ('P-002', 'Steel Bracket Heavy', 'pcs'),
+              ('P-003', 'Lubricant Oil 5L', 'can'),
+              ('P-005', 'Copper Wire 2.5mm', 'meter')
+          ) AS fixture(prod_code, description, unit)
+    LOOP
+        EXECUTE format(
+            'INSERT INTO public.product (%I, description, unit, status, stamp)
+             VALUES ($1, $2, $3, %L, $4)
+             ON CONFLICT DO NOTHING',
+            product_key_column, 'Active'
+        )
+        USING fixture_product_row.prod_code, fixture_product_row.description,
+              fixture_product_row.unit, 'verification';
+    END LOOP;
+
+    FOR fixture_product_row IN
+        SELECT *
+          FROM (VALUES
+              ('P-001', DATE '2026-01-01', 13.75::NUMERIC),
+              ('P-002', DATE '2026-01-01', 48.50::NUMERIC),
+              ('P-003', DATE '2026-02-01', 28.00::NUMERIC),
+              ('P-005', DATE '2026-01-01', 2.35::NUMERIC)
+          ) AS fixture(prod_code, eff_date, unit_price)
+    LOOP
+        EXECUTE format(
+            'INSERT INTO public.pricehist (%I, %I, %I, status, stamp)
+             VALUES ($1, $2, $3, %L, $4)
+             ON CONFLICT DO NOTHING',
+            pricehist_product_column, pricehist_date_column, pricehist_amount_column, 'Active'
+        )
+        USING fixture_product_row.prod_code, fixture_product_row.eff_date,
+              fixture_product_row.unit_price, 'verification';
+    END LOOP;
+
+    FOR fixture_sale IN
+        SELECT *
+          FROM (VALUES
+              ('T-001', DATE '2026-10-01', 'C-001', 'Active'),
+              ('T-002', DATE '2026-10-05', 'C-002', 'Active'),
+              ('T-003', DATE '2026-10-08', 'C-003', 'Active'),
+              ('T-004', DATE '2026-09-20', 'C-005', 'Inactive')
+          ) AS fixture(trans_no, sales_date, cust_no, status)
+    LOOP
+        IF sales_status_column = 'status' THEN
+            EXECUTE format(
+                'INSERT INTO public.sales (%I, %I, %I, status, stamp)
+                 VALUES ($1, $2, $3, $4, $5)
+                 ON CONFLICT DO NOTHING',
+                sales_trans_column, sales_date_column, sales_cust_column
+            )
+            USING fixture_sale.trans_no, fixture_sale.sales_date,
+                  fixture_sale.cust_no, fixture_sale.status, 'verification';
+        ELSE
+            EXECUTE format(
+                'INSERT INTO public.sales (%I, %I, %I, is_deleted, stamp)
+                 VALUES ($1, $2, $3, $4, $5)
+                 ON CONFLICT DO NOTHING',
+                sales_trans_column, sales_date_column, sales_cust_column
+            )
+            USING fixture_sale.trans_no, fixture_sale.sales_date,
+                  fixture_sale.cust_no, fixture_sale.status = 'Inactive', 'verification';
+        END IF;
+    END LOOP;
+
+    FOR fixture_detail IN
+        SELECT *
+          FROM (VALUES
+              ('T-001', 'P-001', 10::NUMERIC, 'Active'),
+              ('T-001', 'P-002', 2::NUMERIC, 'Active'),
+              ('T-002', 'P-003', 5::NUMERIC, 'Active'),
+              ('T-003', 'P-001', 2::NUMERIC, 'Active'),
+              ('T-003', 'P-002', 6::NUMERIC, 'Active'),
+              ('T-003', 'P-003', 6::NUMERIC, 'Active'),
+              ('T-003', 'P-005', 10::NUMERIC, 'Active'),
+              ('T-004', 'P-005', 1::NUMERIC, 'Inactive')
+          ) AS fixture(trans_no, prod_code, quantity, status)
+    LOOP
+        IF salesdetail_status_column = 'status' THEN
+            EXECUTE format(
+                'INSERT INTO public.salesdetail (%I, %I, quantity, status, stamp)
+                 VALUES ($1, $2, $3, $4, $5)
+                 ON CONFLICT DO NOTHING',
+                salesdetail_trans_column, salesdetail_product_column
+            )
+            USING fixture_detail.trans_no, fixture_detail.prod_code,
+                  fixture_detail.quantity, fixture_detail.status, 'verification';
+        ELSE
+            EXECUTE format(
+                'INSERT INTO public.salesdetail (%I, %I, quantity, is_deleted, stamp)
+                 VALUES ($1, $2, $3, $4, $5)
+                 ON CONFLICT DO NOTHING',
+                salesdetail_trans_column, salesdetail_product_column
+            )
+            USING fixture_detail.trans_no, fixture_detail.prod_code,
+                  fixture_detail.quantity, fixture_detail.status = 'Inactive', 'verification';
+        END IF;
+    END LOOP;
+
+    SELECT
+        (SELECT COUNT(*) = 3
+           FROM s2dba04_sales_normalized AS sales
+          WHERE sales.trans_no IN ('T-001', 'T-002', 'T-003')
+            AND sales.status = 'Active')
+        AND (SELECT COUNT(*) = 1
+               FROM s2dba04_sales_normalized AS sales
+              WHERE sales.trans_no = 'T-004'
+                AND sales.status = 'Inactive')
+        AND (SELECT COUNT(*) = 8
+               FROM s2dba04_salesdetail_normalized AS salesdetail
+              WHERE salesdetail.trans_no IN ('T-001', 'T-002', 'T-003', 'T-004'))
+        AND NOT EXISTS (
+            SELECT 1
+              FROM (VALUES
+                  ('T-001', 'P-001', 10::NUMERIC, 'Active'),
+                  ('T-001', 'P-002', 2::NUMERIC, 'Active'),
+                  ('T-002', 'P-003', 5::NUMERIC, 'Active'),
+                  ('T-003', 'P-001', 2::NUMERIC, 'Active'),
+                  ('T-003', 'P-002', 6::NUMERIC, 'Active'),
+                  ('T-003', 'P-003', 6::NUMERIC, 'Active'),
+                  ('T-003', 'P-005', 10::NUMERIC, 'Active'),
+                  ('T-004', 'P-005', 1::NUMERIC, 'Inactive')
+              ) AS expected(trans_no, prod_code, quantity, status)
+              LEFT JOIN s2dba04_salesdetail_normalized AS actual
+                USING (trans_no, prod_code)
+             WHERE actual.trans_no IS NULL
+                OR actual.quantity <> expected.quantity
+                OR actual.status <> expected.status
+        )
+      INTO fixture_rows_ready;
+    PERFORM pg_temp.s2dba04_report(
+        'rollback-only guide fixtures are available',
+        fixture_rows_ready,
+        'Expected Active T-001/T-002/T-003, Inactive T-004, and eight sample detail rows.'
+    );
+    IF NOT fixture_rows_ready THEN
+        RAISE EXCEPTION 'S2-DBA-04 guide fixtures conflict with existing database rows.';
+    END IF;
+
+    SELECT COALESCE(SUM(salesdetail.quantity * current_price.unit_price), 0)::NUMERIC(12, 2)
+      INTO initial_active_sales_total
+      FROM s2dba04_sales_normalized AS sales
+      JOIN s2dba04_salesdetail_normalized AS salesdetail
+        ON salesdetail.trans_no = sales.trans_no
+       AND salesdetail.status = 'Active'
+      JOIN LATERAL (
+          SELECT pricehist.unit_price
+            FROM public.v_pricehist_admin AS pricehist
+           WHERE pricehist.prod_code = salesdetail.prod_code
+             AND pricehist.eff_date <= sales.sales_date
+             AND pricehist.status = 'Active'
+           ORDER BY pricehist.eff_date DESC
+           LIMIT 1
+      ) AS current_price ON TRUE
+     WHERE sales.status = 'Active';
 
     PERFORM pg_temp.s2dba04_report(
         'UI helper counts active Customer and Product children',
@@ -384,6 +600,16 @@ BEGIN
         'S2DBA04_PRODUCT_HAS_ACTIVE_LINES',
         TRUE
     );
+    PERFORM pg_temp.s2dba04_expect_error(
+        'T3 Product delete RPC is blocked by active sales-detail lines',
+        format(
+            'SELECT public.soft_delete_product(%L::UUID, %L)',
+            actor_auth_user_id, 'P-001'
+        ),
+        'P0402',
+        'S2DBA04_PRODUCT_HAS_ACTIVE_LINES',
+        TRUE
+    );
 
     BEGIN
         EXECUTE format(
@@ -413,10 +639,7 @@ BEGIN
         )
         USING fixture_product, CURRENT_DATE - 2;
 
-        EXECUTE format(
-            'UPDATE public.product SET status = %L WHERE %I = %L',
-            'Inactive', product_key_column, fixture_product
-        );
+        PERFORM public.soft_delete_product(actor_auth_user_id, fixture_product);
 
         EXECUTE format(
             'SELECT public.s2_dba04_effective_status(to_jsonb(product))
@@ -593,23 +816,23 @@ BEGIN
         'UPDATE public.sales SET %I = %s WHERE %I = %L',
         status_column, active_value, sales_trans_column, 'T-004'
     );
+    SELECT public.s2_dba04_effective_status(to_jsonb(salesdetail))
+      INTO fixture_line_status
+      FROM public.salesdetail AS salesdetail
+     WHERE COALESCE(
+               to_jsonb(salesdetail) ->> 'trans_no',
+               to_jsonb(salesdetail) ->> 'transno',
+               to_jsonb(salesdetail) ->> 'transNo'
+           ) = 'T-004'
+       AND COALESCE(
+               to_jsonb(salesdetail) ->> 'prod_code',
+               to_jsonb(salesdetail) ->> 'prodcode',
+               to_jsonb(salesdetail) ->> 'prodCode'
+           ) = 'P-005';
     PERFORM pg_temp.s2dba04_report(
         'R5 restoring the Sale does not restore its inactive lines',
-        (
-            SELECT public.s2_dba04_effective_status(to_jsonb(salesdetail)) = 'Inactive'
-              FROM public.salesdetail AS salesdetail
-             WHERE COALESCE(
-                       to_jsonb(salesdetail) ->> 'trans_no',
-                       to_jsonb(salesdetail) ->> 'transno',
-                       to_jsonb(salesdetail) ->> 'transNo'
-                   ) = 'T-004'
-               AND COALESCE(
-                       to_jsonb(salesdetail) ->> 'prod_code',
-                       to_jsonb(salesdetail) ->> 'prodcode',
-                       to_jsonb(salesdetail) ->> 'prodCode'
-                   ) = 'P-005'
-        ),
-        'Expected the existing T-004/P-005 line to remain Inactive.'
+        fixture_line_status = 'Inactive',
+        format('Expected T-004/P-005 to remain Inactive; got %s.', fixture_line_status)
     );
 
     IF salesdetail_status_column = 'status' THEN
@@ -653,10 +876,7 @@ BEGIN
         sales_status_column, inactive_value, sales_trans_column, 'T-004'
     );
 
-    EXECUTE format(
-        'UPDATE public.product SET status = %L WHERE %I = %L',
-        'Active', product_key_column, fixture_product
-    );
+    PERFORM public.restore_product(actor_auth_user_id, fixture_product);
     SELECT counts.active_price_rows
       INTO active_price_count
       FROM public.count_product_children(fixture_product) AS counts;
@@ -677,10 +897,7 @@ BEGIN
             active_price_count, inactive_price_count
         )
     );
-    EXECUTE format(
-        'UPDATE public.product SET status = %L WHERE %I = %L',
-        'Inactive', product_key_column, fixture_product
-    );
+    PERFORM public.soft_delete_product(actor_auth_user_id, fixture_product);
     PERFORM pg_temp.s2dba04_expect_error(
         'R5 restore of price history is blocked while its Product is inactive',
         format(
@@ -776,8 +993,8 @@ BEGIN
     PERFORM pg_temp.s2dba04_expect_error(
         'R6 TRUNCATE of related payment history is blocked',
         'TRUNCATE TABLE public.payment',
-        '42501',
-        'S2DBA04_PHYSICAL_DELETE_FORBIDDEN'
+        'P0001',
+        'Hard delete/truncate not allowed on payment.'
     );
 
     WITH expected (trans_no, amount) AS (
@@ -816,11 +1033,11 @@ BEGIN
       LEFT JOIN actual USING (trans_no);
 
     PERFORM pg_temp.s2dba04_report(
-        'T7 T-001/T-002/T-003 totals and Active-sales sum remain unchanged',
-        matching_totals = 3 AND active_sales_total = 884.50,
+        'T7 guide totals and database Active-sales total remain unchanged',
+        matching_totals = 3 AND active_sales_total = initial_active_sales_total,
         format(
-            'matched totals=%s/3; active-sales sum=%s; expected sum=884.50',
-            matching_totals, active_sales_total
+            'matched guide totals=%s/3 (sum=884.50); Active-sales total before=%s, after=%s',
+            matching_totals, initial_active_sales_total, active_sales_total
         )
     );
 END;

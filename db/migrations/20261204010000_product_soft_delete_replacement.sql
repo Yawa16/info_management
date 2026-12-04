@@ -34,10 +34,10 @@ BEGIN
        AND NOT EXISTS (
            SELECT 1
              FROM public.user_rights AS user_right
-             JOIN public.rights AS right
-               ON right.id = user_right.right_id
+             JOIN public.rights AS permission
+               ON permission.id = user_right.right_id
             WHERE user_right.user_id = p_actor_id
-              AND right.code = 'PRODUCT_DELETE'
+              AND permission.code = 'PRODUCT_DELETE'
        ) THEN
         RAISE EXCEPTION 'Product delete permission required.';
     END IF;

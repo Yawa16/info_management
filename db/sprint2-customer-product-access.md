@@ -11,6 +11,9 @@ existing schema and guide-based seed data.
 - The trusted backend starts each request transaction by setting
   `app.current_user` to the authenticated user's email, as documented for
   Task 6. Do not accept that identity from browser input.
+- The identity compatibility migration also resolves the auth UUID used by
+  existing server-only RPCs to that same approved application user and audit
+  email.
 - Application roles and grants are resolved through `app_user`,
   `v_user_effective_rights`, and the existing permission codes. Superadmin
   retains its existing implicit rights; Admin and User require explicit
@@ -96,19 +99,21 @@ continue to write `DELETED`/`RESTORED` stamps and audit-log rows.
 
 ### Verification
 
-After the migration is applied to a development database, run:
+The Task 4 migration is applied to Hope ERP Development. Run the verifier with:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
 ```
 
-The script prints PASS/FAIL for the C-004 delete/restore, C-001 and P-001
-blocking checks, the price-only Product rule, all four child-restore
-relationships, physical DELETE/TRUNCATE protection, helper counts, audit
-identity, and unchanged sale totals. It runs in one transaction, rolls back
-all fixtures and audit entries, and exits non-zero if any assertion fails.
-Expected guide totals are T-001 `234.50`, T-002 `140.00`, T-003 `510.00`,
-and Active-sales total `884.50`.
+The script creates any missing guide rows only inside its test transaction,
+then prints PASS/FAIL for the delete/restore rules (including Product RPC
+calls), child counts, email/UUID audit identity, and physical DELETE/TRUNCATE
+protection. It rolls back all fixture rows and audit entries and exits
+non-zero on any failure. The guide sales
+totals are T-001 `234.50`, T-002 `140.00`, and T-003 `510.00` (combined
+`884.50`). Because this development database also contains legacy sales, the
+test compares its full Active-sales total before and after; it does not claim
+that the legacy database's global total is `884.50`.
 
 ### Guide gap and server responsibility
 
@@ -118,46 +123,22 @@ The UI helper counts may improve the confirmation message but cannot
 authorize or guarantee the write. Physical deletes must not be exposed as an
 application operation.
 
-### Migration-history prerequisite
+### Migration-history reconciliation
 
-This feature branch is based on the audited DB-Admin line. It carries the
-exact S2-DBA-02 and S2-DBA-03 migration files (`009` and `010`) from their
-separate feature line because both filenames are already recorded in the
-shared development database. The files are included unchanged so the
-migration runner can verify the existing ledger; do not bypass checksum or
-missing-file checks, and do not manually alter `schema_migrations`.
+The shared development ledger contains two narrowly pinned historical
+exceptions in `db/migration-history-reconciliation.json`: a 63-character
+checksum for the applied Product soft-delete migration, and an unavailable
+applied Customer manual-number source. The original Customer source could not
+be recovered; its forward replacement reasserts the deployed behavior
+observed in Supabase. The migration runner accepts only these exact recorded
+values when the designated replacement source checksum also matches. It
+does not modify `schema_migrations`; any unlisted mismatch still blocks.
+Migrations `007`, `008`, the Customer and Product replacements, and Task 4
+have now been applied, along with
+`20261204020000_app_user_identity_compatibility.sql`. `db:status` confirms the
+ledger is current.
 
-Fifteen additional applied migration sources were restored with hashes
-verified against the database ledger, including
-`20261129241000_product_price_legacy_active_guards.sql`.
-
-The latest read-only `db:status` preflight against Hope ERP Development still
-fails safely: the applied source for
-`20261123100000_product_soft_delete.sql` has a checksum mismatch, and the
-applied file `20261129250000_customer_manual_number.sql` is missing locally.
-The exact historical source files could not be recovered from the available
-repository refs or the database. Supabase's `pg_stat_statements` retained the
-`create_customer_form` and `save_customer_form` function statements, which
-provide their SQL definitions but not the original migration's comments,
-formatting, or exact file bytes. A separate forward-only migration,
-`20261203235900_customer_manual_number_replacement.sql`, reasserts the live
-customer form functions and their deployed validation behavior. It does not
-replace the missing historical file in the ledger, and is also unapplied.
-The recorded checksum for
-`20261123100000_product_soft_delete.sql` is 63 characters, rather than a
-valid 64-character SHA-256 checksum; the matching Git source is available but
-the checksum mismatch remains unresolved. Migrations `007_customer_product_access.sql` and
-`008_customer_product_active_views.sql` are pending in that database.
-The forward-only Product replacement
-`20261204010000_product_soft_delete_replacement.sql` reasserts the live
-`soft_delete_product` and `restore_product` RPC behavior without modifying
-the mismatched historical ledger checksum. It is also unapplied.
-The runner remains blocked; do not run `db:migrate` or execute either new
-migration through the SQL Editor until the historical mismatch/missing-source
-issue is reconciled and the pending migrations are reviewed.
-
-The customer-number replacement verifier is rollback-only and should be run
-with `psql -v ON_ERROR_STOP=1` after its migration is approved and applied:
+The Customer-number replacement verifier is rollback-only:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_customer_manual_number_replacement.sql
@@ -173,6 +154,7 @@ Added:
 - `db/migrations/20261203235900_customer_manual_number_replacement.sql`
 - `db/migrations/20261204000000_s2_dba_04_child_delete_checks.sql`
 - `db/migrations/20261204010000_product_soft_delete_replacement.sql`
+- `db/migrations/20261204020000_app_user_identity_compatibility.sql`
 - `db/verification/verify_customer_manual_number_replacement.sql`
 - `db/verification/verify_s2_dba_04.sql`
 
@@ -181,17 +163,13 @@ Updated:
 - `db/sprint2-customer-product-access.md`
 - `db/README.md`
 
-After the migration-history preflight is resolved and `db:status` succeeds,
-apply and verify only against the approved development database:
+The migrations are already applied to the approved development database.
+Verify the ledger and Task 4 behavior with:
 
 ```powershell
 npm.cmd run db:status
-npm.cmd run db:migrate
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
 ```
-
-Do not run these commands against the current shared development database
-until the prerequisite above is resolved.
 
 Migration changes are forward-only. For a disposable development database,
 use the guarded `db:reset` workflow and rerun all migrations; never run reset
@@ -288,12 +266,11 @@ ends with `ROLLBACK` and leaves no fixtures.
 
 ## Current environment validation status
 
-A read-only `db:status` check confirms migrations `009` and `010` and the
-restored historical sources match the Hope ERP Development ledger, but the
-two unresolved files and pending migrations described above still block the
-migration runner. The S2-DBA-04 migration has not been applied, and its
-rollback-only verification has not been run. Do not edit or bypass an applied
-checksum or missing-file check.
+Hope ERP Development has all migrations through the S2-DBA-04 identity
+compatibility follow-up applied, with the two documented history exceptions
+above. The rollback-only Task 4 verifier
+uses temporary guide fixtures because the shared database contains a larger
+legacy dataset; it leaves those fixtures and its audit events rolled back.
 
 Suggested commit message:
 
