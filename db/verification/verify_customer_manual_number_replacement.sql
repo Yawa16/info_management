@@ -81,9 +81,9 @@ BEGIN
 
     BEGIN
         PERFORM public.save_customer_form(
-            actor_id, 'BAD_ID', 'Invalid number test', NULL, 'Net 30'
+            actor_id, 'CUSTOMER-NUMBER-TOO-LONG', 'Invalid number test', NULL, 'Net 30'
         );
-        RAISE EXCEPTION 'Expected an invalid customer number to be rejected.';
+        RAISE EXCEPTION 'Expected an overlength customer number to be rejected.';
     EXCEPTION
         WHEN OTHERS THEN
             GET STACKED DIAGNOSTICS error_message = MESSAGE_TEXT;
@@ -92,8 +92,21 @@ BEGIN
             END IF;
     END;
 
+    BEGIN
+        PERFORM public.save_customer_form(
+            actor_id, 'BAD_ID', 'Unknown number test', NULL, 'Net 30'
+        );
+        RAISE EXCEPTION 'Expected an unknown customer number to be rejected.';
+    EXCEPTION
+        WHEN OTHERS THEN
+            GET STACKED DIAGNOSTICS error_message = MESSAGE_TEXT;
+            IF error_message <> 'Customer not found or inactive.' THEN
+                RAISE;
+            END IF;
+    END;
+
     RAISE NOTICE
-        'PASS: manual Customer number create/edit and required/invalid number validation';
+        'PASS: manual Customer number create/edit and required/overlength/existing-row validation';
 END;
 $$;
 

@@ -51,8 +51,10 @@ soft-deleted and keeps the existing `audit_user()` stamp/audit triggers.
 `20261203235900_customer_manual_number_replacement.sql` is a separate,
 forward-only replacement for the unavailable historical Customer-number
 source. It reasserts the deployed form functions and validates customer numbers
-on both create and edit; it does not rewrite or stand in for the old ledger
-entry.
+on create while preserving the deployed edit validation. Supabase retained
+the function statements in `pg_stat_statements`, but not the original
+migration's exact file bytes; this replacement does not rewrite or stand in
+for the old ledger entry.
 `20261204010000_product_soft_delete_replacement.sql` is a separate,
 forward-only replacement for the mismatched Product soft-delete source.
 It reasserts the live Product delete/restore RPC behavior and does not change
@@ -68,12 +70,13 @@ ledger, including `20261129241000_product_price_legacy_active_guards.sql`.
 
 The latest read-only migration preflight against Hope ERP Development is
 blocked by two unresolved historical sources: the applied
-`20261123100000_product_soft_delete.sql` checksum differs from the available
-file, and the applied `20261129250000_customer_manual_number.sql` file is
-missing. A forward-only replacement for the latter has been added, based on
-the current deployed `create_customer_form` and `save_customer_form`
-definitions, but it does not resolve the historical missing-file check or
-restore the original source. Migrations `007_customer_product_access.sql` and
+`20261123100000_product_soft_delete.sql` checksum is malformed (63 characters,
+not the 64 required by SHA-256), and the applied
+`20261129250000_customer_manual_number.sql` file is missing. A forward-only
+replacement for the latter has been added, based on the deployed form
+definitions retained in `pg_stat_statements`, but it does not resolve the
+historical missing-file check or restore the original migration bytes.
+Migrations `007_customer_product_access.sql` and
 `008_customer_product_active_views.sql` are also pending. Do not apply new
 migrations through `db:migrate` or the SQL Editor until the original sources
 are reconciled and those pending migrations are reviewed. Both new forward

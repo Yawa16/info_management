@@ -135,12 +135,18 @@ The latest read-only `db:status` preflight against Hope ERP Development still
 fails safely: the applied source for
 `20261123100000_product_soft_delete.sql` has a checksum mismatch, and the
 applied file `20261129250000_customer_manual_number.sql` is missing locally.
-The exact historical sources could not be recovered from the available
-repository refs or the database. A separate forward-only migration,
+The exact historical source files could not be recovered from the available
+repository refs or the database. Supabase's `pg_stat_statements` retained the
+`create_customer_form` and `save_customer_form` function statements, which
+provide their SQL definitions but not the original migration's comments,
+formatting, or exact file bytes. A separate forward-only migration,
 `20261203235900_customer_manual_number_replacement.sql`, reasserts the live
-customer form functions and validates caller-supplied numbers on create and
-edit. It does not replace the missing historical file in the ledger, and is
-also unapplied. Migrations `007_customer_product_access.sql` and
+customer form functions and their deployed validation behavior. It does not
+replace the missing historical file in the ledger, and is also unapplied.
+The recorded checksum for
+`20261123100000_product_soft_delete.sql` is 63 characters, rather than a
+valid 64-character SHA-256 checksum; the matching Git source is available but
+the checksum mismatch remains unresolved. Migrations `007_customer_product_access.sql` and
 `008_customer_product_active_views.sql` are pending in that database.
 The forward-only Product replacement
 `20261204010000_product_soft_delete_replacement.sql` reasserts the live

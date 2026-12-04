@@ -1,5 +1,6 @@
 -- Reassert manual Customer numbers in a new forward-only migration.
--- This does not replace or rewrite the missing 20261129250000 migration.
+-- The deployed function statements are recoverable from pg_stat_statements,
+-- but the original 20261129250000 migration bytes are not.
 CREATE OR REPLACE FUNCTION public.create_customer_form(
     p_actor_id UUID,
     p_cust_no TEXT,
@@ -80,8 +81,8 @@ BEGIN
     END IF;
 
     IF p_cust_no IS NULL
-       OR length(p_cust_no) NOT BETWEEN 1 AND 10
-       OR p_cust_no !~ '^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$'
+       OR length(btrim(p_cust_no)) = 0
+       OR length(p_cust_no) > 10
        OR p_name IS NULL
        OR length(btrim(p_name)) NOT BETWEEN 1 AND 100
        OR (p_address IS NOT NULL AND length(btrim(p_address)) > 200)
