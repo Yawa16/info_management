@@ -18,6 +18,7 @@ DECLARE
   price_column text;
   price_exists boolean;
   duplicate_exists boolean;
+  update_sql text;
 BEGIN
   SELECT role INTO actor_role
   FROM public.profiles
@@ -59,12 +60,29 @@ BEGIN
     WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'unit_price'
   ) THEN 'unit_price' ELSE 'unitprice' END INTO price_column;
 
-  EXECUTE format(
-    'SELECT EXISTS (SELECT 1 FROM public.pricehist WHERE %I = $1 AND %I = $2)',
-    product_column, effective_column
-  ) INTO price_exists USING p_prod_code, p_original_eff_date;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.product
+    WHERE prod_code = p_prod_code AND status = 'Active'
+  ) THEN
+    RAISE EXCEPTION 'Product not found or inactive.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'status'
+  ) THEN
+    EXECUTE format(
+      'SELECT EXISTS (SELECT 1 FROM public.pricehist WHERE %I = $1 AND %I = $2 AND status = ''Active'')',
+      product_column, effective_column
+    ) INTO price_exists USING p_prod_code, p_original_eff_date;
+  ELSE
+    EXECUTE format(
+      'SELECT EXISTS (SELECT 1 FROM public.pricehist WHERE %I = $1 AND %I = $2 AND NOT is_deleted)',
+      product_column, effective_column
+    ) INTO price_exists USING p_prod_code, p_original_eff_date;
+  END IF;
   IF NOT price_exists THEN
-    RAISE EXCEPTION 'Product price not found.';
+    RAISE EXCEPTION 'Product price not found or inactive.';
   END IF;
 
   IF p_original_eff_date IS DISTINCT FROM p_eff_date THEN
@@ -78,10 +96,19 @@ BEGIN
   END IF;
 
   PERFORM set_config('app.current_user', p_actor_id::text, true);
-  EXECUTE format(
+  update_sql := format(
     'UPDATE public.pricehist SET %I = $1, %I = $2 WHERE %I = $3 AND %I = $4',
     effective_column, price_column, product_column, effective_column
-  ) USING p_eff_date, p_unit_price, p_prod_code, p_original_eff_date;
+  );
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'status'
+  ) THEN
+    update_sql := update_sql || ' AND status = ''Active''';
+  ELSE
+    update_sql := update_sql || ' AND NOT is_deleted';
+  END IF;
+  EXECUTE update_sql USING p_eff_date, p_unit_price, p_prod_code, p_original_eff_date;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Product price not found.';
   END IF;
