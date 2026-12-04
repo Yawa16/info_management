@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CustomerForm from "@/components/CustomerForm";
 import CustomerProductPriceEditForm from "@/components/CustomerProductPriceEditForm";
+import CustomerProductPriceDeleteButton from "@/components/CustomerProductPriceDeleteButton";
 import CustomerProductPriceForm from "@/components/CustomerProductPriceForm";
 import ListSearch from "@/components/ListSearch";
 import CustomerStatusButton from "@/components/CustomerStatusButton";
@@ -29,6 +30,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const canDelete = canAccessModule(snapshot, "customers", "delete");
   const canAddPrice = canAccessModule(snapshot, "customers", "price_add");
   const canEditPrice = canAccessModule(snapshot, "customers", "price_edit");
+  const canDeletePrice = canAccessModule(snapshot, "customers", "price_delete");
   const options = customerListOptions(isManager, await searchParams);
   let result;
   let priceProducts: { prod_code: string; description: string | null }[] = [];
@@ -112,6 +114,13 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                               {" "}({price.effectiveDate})
                               {customer.status !== "Inactive" && canEditPrice && (
                                 <CustomerProductPriceEditForm
+                                  customerNumber={customer.cust_no}
+                                  customerName={customer.cust_name}
+                                  price={price}
+                                />
+                              )}
+                              {customer.status !== "Inactive" && canDeletePrice && (
+                                <CustomerProductPriceDeleteButton
                                   customerNumber={customer.cust_no}
                                   customerName={customer.cust_name}
                                   price={price}
