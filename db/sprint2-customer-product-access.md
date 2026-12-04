@@ -127,8 +127,9 @@ shared development database. The files are included unchanged so the
 migration runner can verify the existing ledger; do not bypass checksum or
 missing-file checks, and do not manually alter `schema_migrations`.
 
-Fourteen additional applied migration sources were restored with hashes
-verified against the database ledger.
+Fifteen additional applied migration sources were restored with hashes
+verified against the database ledger, including
+`20261129241000_product_price_legacy_active_guards.sql`.
 
 The latest read-only `db:status` preflight against Hope ERP Development still
 fails safely: the applied source for
@@ -162,6 +163,7 @@ Added:
 
 - `db/migrations/009_s2_dba_02_price_as_of.sql` (restored unchanged)
 - `db/migrations/010_s2_dba_03_validation_constraints.sql` (restored unchanged)
+- `db/migrations/20261129241000_product_price_legacy_active_guards.sql` (restored unchanged)
 - `db/migrations/20261203235900_customer_manual_number_replacement.sql`
 - `db/migrations/20261204000000_s2_dba_04_child_delete_checks.sql`
 - `db/migrations/20261204010000_product_soft_delete_replacement.sql`

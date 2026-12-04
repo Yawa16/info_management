@@ -62,9 +62,9 @@ The Task 4 feature branch carries the exact S2-DBA-02 and S2-DBA-03 migration
 files (`009` and `010`) from their separate feature line because both
 filenames are already recorded in the shared development database. They are
 included unchanged so the migration runner can verify the existing ledger;
-do not bypass missing-file or checksum checks. Fourteen other applied
+do not bypass missing-file or checksum checks. Fifteen other applied
 migration sources were restored with hashes verified against the database
-ledger.
+ledger, including `20261129241000_product_price_legacy_active_guards.sql`.
 
 The latest read-only migration preflight against Hope ERP Development is
 blocked by two unresolved historical sources: the applied
