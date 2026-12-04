@@ -64,6 +64,138 @@ setting is trusted only because the private backend sets it after
 authentication. Never let a browser choose the view role or transaction
 identity.
 
+## S2-DBA-04 delete and restore rules
+
+The approved rules are enforced by migration
+`20261204000000_s2_dba_04_child_delete_checks.sql`. They apply to direct SQL status
+updates as well as backend RPCs, so hiding a Delete/Restore button is not a
+security control.
+
+| Rule | Decision | Database behavior |
+| --- | --- | --- |
+| R1: Customer has Active SALES | Block delete | Raises SQLSTATE `P0401`; the message includes the active-sale count. |
+| R2: Customer has only Inactive SALES or no SALES | Allow delete | The Customer status changes only; linked history remains. |
+| R3: Product has Active SALESDETAIL lines | Block delete | Raises SQLSTATE `P0402`; the message includes the active-line count. |
+| R4: Product has only PRICEHIST rows | Allow delete | Price rows and their statuses are unchanged. Restoring the Product changes only Product status; it does not restore or cascade to prices. |
+| R5: Child restore has an inactive parent | Block restore | SALES requires an Active Customer; SALESDETAIL requires an Active SALES row and Product; PRICEHIST requires an Active Product; PAYMENT requires an Active SALES row. Restoring a parent never restores children automatically. |
+| R6: Physical DELETE or TRUNCATE | Block | Customer, Product, PRICEHIST, SALES, SALESDETAIL, and PAYMENT are protected by database triggers. |
+
+`count_customer_children(p_cust_no)` returns the number of Active SALES that
+block a Customer delete. `count_product_children(p_prod_code)` returns one row
+with `active_salesdetail_lines` (blocking) and `active_price_rows`
+(non-blocking, preserved history). Both helpers are read-only, require the
+matching delete right, and are intended for the backend/UI confirmation flow;
+the status-transition triggers remain authoritative.
+
+The backend should map `P0401` and `P0402` to friendly delete messages and
+`P0403` to a restore message. The helper counts are advisory: the database
+checks the same rules again during the write to cover changes between the
+confirmation dialog and the request. The triggers use the existing
+transaction-local `app.current_user` audit context; successful transitions
+continue to write `DELETED`/`RESTORED` stamps and audit-log rows.
+
+### Verification
+
+After the migration is applied to a development database, run:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
+```
+
+The script prints PASS/FAIL for the C-004 delete/restore, C-001 and P-001
+blocking checks, the price-only Product rule, all four child-restore
+relationships, physical DELETE/TRUNCATE protection, helper counts, audit
+identity, and unchanged sale totals. It runs in one transaction, rolls back
+all fixtures and audit entries, and exits non-zero if any assertion fails.
+Expected guide totals are T-001 `234.50`, T-002 `140.00`, T-003 `510.00`,
+and Active-sales total `884.50`.
+
+### Guide gap and server responsibility
+
+The guide’s User views may show Delete buttons, but the server must refuse a
+delete when R1 or R3 applies and must refuse any restore disallowed by R5.
+The UI helper counts may improve the confirmation message but cannot
+authorize or guarantee the write. Physical deletes must not be exposed as an
+application operation.
+
+### Migration-history prerequisite
+
+This feature branch is based on the audited DB-Admin line. It carries the
+exact S2-DBA-02 and S2-DBA-03 migration files (`009` and `010`) from their
+separate feature line because both filenames are already recorded in the
+shared development database. The files are included unchanged so the
+migration runner can verify the existing ledger; do not bypass checksum or
+missing-file checks, and do not manually alter `schema_migrations`.
+
+Fourteen additional applied migration sources were restored with hashes
+verified against the database ledger.
+
+The latest read-only `db:status` preflight against Hope ERP Development still
+fails safely: the applied source for
+`20261123100000_product_soft_delete.sql` has a checksum mismatch, and the
+applied file `20261129250000_customer_manual_number.sql` is missing locally.
+The exact historical sources could not be recovered from the available
+repository refs or the database. A separate forward-only migration,
+`20261203235900_customer_manual_number_replacement.sql`, reasserts the live
+customer form functions and validates caller-supplied numbers on create and
+edit. It does not replace the missing historical file in the ledger, and is
+also unapplied. Migrations `007_customer_product_access.sql` and
+`008_customer_product_active_views.sql` are pending in that database.
+The forward-only Product replacement
+`20261204010000_product_soft_delete_replacement.sql` reasserts the live
+`soft_delete_product` and `restore_product` RPC behavior without modifying
+the mismatched historical ledger checksum. It is also unapplied.
+The runner remains blocked; do not run `db:migrate` or execute either new
+migration through the SQL Editor until the historical mismatch/missing-source
+issue is reconciled and the pending migrations are reviewed.
+
+The customer-number replacement verifier is rollback-only and should be run
+with `psql -v ON_ERROR_STOP=1` after its migration is approved and applied:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_customer_manual_number_replacement.sql
+```
+
+### Task 4 files and commands
+
+Added:
+
+- `db/migrations/009_s2_dba_02_price_as_of.sql` (restored unchanged)
+- `db/migrations/010_s2_dba_03_validation_constraints.sql` (restored unchanged)
+- `db/migrations/20261203235900_customer_manual_number_replacement.sql`
+- `db/migrations/20261204000000_s2_dba_04_child_delete_checks.sql`
+- `db/migrations/20261204010000_product_soft_delete_replacement.sql`
+- `db/verification/verify_customer_manual_number_replacement.sql`
+- `db/verification/verify_s2_dba_04.sql`
+
+Updated:
+
+- `db/sprint2-customer-product-access.md`
+- `db/README.md`
+
+After the migration-history preflight is resolved and `db:status` succeeds,
+apply and verify only against the approved development database:
+
+```powershell
+npm.cmd run db:status
+npm.cmd run db:migrate
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
+```
+
+Do not run these commands against the current shared development database
+until the prerequisite above is resolved.
+
+Migration changes are forward-only. For a disposable development database,
+use the guarded `db:reset` workflow and rerun all migrations; never run reset
+or manually reverse this migration on the shared database. The verification
+script explicitly rolls back its changes.
+
+Suggested commit:
+
+```text
+feat(db): enforce customer and product child delete rules
+```
+
 ## Files and commands
 
 Files created/changed:
@@ -148,22 +280,12 @@ ends with `ROLLBACK` and leaves no fixtures.
 
 ## Current environment validation status
 
-The configured development database has migrations 001-004 applied,
-migrations 005-006 with checksum mismatches, and migration 007 pending. The
-migration runner correctly refuses to continue when an already-applied
-migration's checksum differs. Do not edit or bypass migrations 005-006 to
-force this migration through. Resolve the pre-existing migration-history
-drift with the DB Admin or verify against a clean development database built
-from the canonical migrations.
-
-The configured database also does not currently contain the guide Product
-keys `P-001` through `P-005` (its product table contains legacy records under
-different keys), so the guide-price and sales-total assertions cannot pass
-there. The guarded verifier applies 007 and its assertions in a transaction,
-then rolls everything back; it does not repair migration history or persist
-schema/data changes. Record actual runtime output after the database has the
-guide seed and required test identities. Until then, the PASS lines above are
-expected output only, not a claim of runtime verification.
+A read-only `db:status` check confirms migrations `009` and `010` and the
+restored historical sources match the Hope ERP Development ledger, but the
+two unresolved files and pending migrations described above still block the
+migration runner. The S2-DBA-04 migration has not been applied, and its
+rollback-only verification has not been run. Do not edit or bypass an applied
+checksum or missing-file check.
 
 Suggested commit message:
 
