@@ -47,6 +47,15 @@ BEGIN
   END IF;
 
   PERFORM public.restore_product(manager, product_code);
+  IF NOT EXISTS (
+    SELECT 1 FROM public.pricehist
+    WHERE prodcode = product_code
+      AND effdate = current_date
+      AND unitprice = 12.34
+      AND NOT is_deleted
+  ) THEN
+    RAISE EXCEPTION 'Restore changed or removed price history.';
+  END IF;
   SELECT stamp INTO current_stamp FROM public.product
   WHERE prod_code = product_code AND status = 'Active' AND NOT is_deleted;
   IF current_stamp IS NULL OR current_stamp NOT LIKE ('RESTORED ' || manager::text || ' %') THEN
