@@ -4,7 +4,28 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import type { ApprovalState, CreateUserState } from "./users-types";
+export type ApprovalState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
+
+export const initialApprovalState: ApprovalState = {
+  status: "idle",
+  message: "",
+};
+
+export type CreateUserState = {
+  status: "idle" | "error" | "success";
+  message: string;
+  fieldErrors?: Partial<
+    Record<"firstName" | "lastName" | "email" | "temporaryPassword", string>
+  >;
+};
+
+export const initialCreateUserState: CreateUserState = {
+  status: "idle",
+  message: "",
+};
 
 function getFormValue(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -105,7 +126,7 @@ export async function createUserWithTemporaryPassword(
 
   if (
     !actorResult.data ||
-    !["active", "approved"].includes(actorResult.data.approval_status) ||
+    actorResult.data.approval_status !== "approved" ||
     actorResult.data.is_blocked ||
     !["admin", "superadmin"].includes(actorResult.data.role)
   ) {
@@ -166,7 +187,7 @@ export async function createUserWithTemporaryPassword(
       last_name: lastName,
       email,
       role: "user",
-      approval_status: "pending",
+      approval_status: "approved",
       must_change_password: true,
       is_blocked: false,
     });
@@ -233,7 +254,7 @@ export async function createUserWithTemporaryPassword(
   return {
     status: "success",
     message:
-      "User created and is waiting for Superadmin approval. They must set a new password after their first sign-in.",
+      "User created. Share the temporary password with them securely; they must set a new password at first sign-in.",
   };
 }
 

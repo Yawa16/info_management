@@ -60,6 +60,7 @@ test("non-managers cannot choose a status and search syntax is escaped", async (
   assert.ok(filter.includes('a\\",status.eq.Inactive\\%\\_\\\\'));
   assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
 });
+
 test("the latest effective active price is attached to each product", async () => {
   const requests = [];
   const client = createClient("https://example.supabase.co", "test-key", {
