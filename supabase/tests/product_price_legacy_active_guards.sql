@@ -68,6 +68,24 @@ BEGIN
   ON CONFLICT (user_id, right_id) DO NOTHING;
   PERFORM set_config('app.current_user', actor_id::text, true);
 
+  rejected := false;
+  BEGIN
+    PERFORM public.add_product_price(actor_id, product_code, CURRENT_DATE, 0);
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid unit price.' THEN RAISE; END IF;
+    rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Add RPC accepted a zero price.'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.edit_product_price(actor_id, product_code, effective_date, effective_date, 0);
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid unit price.' THEN RAISE; END IF;
+    rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Edit RPC accepted a zero price.'; END IF;
+
   UPDATE public.product SET status = 'Inactive' WHERE prod_code = product_code;
   rejected := false;
   BEGIN

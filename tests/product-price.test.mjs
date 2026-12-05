@@ -242,3 +242,28 @@ test("legacy and Sprint 2 product codes are accepted for Price actions", async (
   assert.equal((await exports.deleteProductPrice("AD0001", "2026-11-28")).status, "success");
   assert.equal((await exports.addProductPrice("P-007", form("2026-11-28", "123.45"))).status, "success");
 });
+
+test("add and edit price reject zero in the server action and forms", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async () => {
+        calls.push("rpc");
+        return { error: null };
+      },
+    }) },
+  });
+
+  assert.match((await exports.addProductPrice("AD0001", form("2026-11-28", "0"))).message, /greater than 0/i);
+  assert.match((await exports.editProductPrice("AD0001", "2026-11-28", form("2026-11-28", "0"))).message, /greater than 0/i);
+  assert.deepEqual(calls, []);
+  for (const component of ["ProductPriceForm.tsx", "ProductPriceEditForm.tsx"]) {
+    const source = fs.readFileSync(new URL(`../components/${component}`, import.meta.url), "utf8");
+    assert.match(source, /min="0\.01"/);
+  }
+});
