@@ -81,7 +81,13 @@ test("invalid effective dates and prices are rejected", async () => {
 
   assert.match((await exports.addProductPrice("P-001", form("2026-02-30", "10"))).message, /effective date/i);
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "-1"))).message, /unit price/i);
+  assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "0"))).message, /greater than 0/i);
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
+});
+
+test("price input prevents zero in the browser", () => {
+  const source = fs.readFileSync(new URL("../components/ProductPriceForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
 });
 
 test("environment example keeps Supabase credentials as placeholders", () => {

@@ -33,8 +33,8 @@ export async function addProductPrice(
     return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   const effective = new Date(`${effectiveDate}T00:00:00Z`);
