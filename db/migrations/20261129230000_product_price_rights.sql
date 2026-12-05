@@ -25,7 +25,6 @@ ON CONFLICT (code) DO UPDATE
 SET module_id = EXCLUDED.module_id,
     action = EXCLUDED.action,
     label = EXCLUDED.label,
-    sort_order = EXCLUDED.sort_order,
-    status = 'Active';
+  sort_order = EXCLUDED.sort_order;
 
 NOTIFY pgrst, 'reload schema';

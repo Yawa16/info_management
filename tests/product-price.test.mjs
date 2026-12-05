@@ -202,6 +202,16 @@ test("Add, Edit, and Delete Price map to their exact Product right codes", () =>
   assert.equal(canAccessModule(user, "products", "price_edit"), true);
   assert.equal(canAccessModule(user, "products", "price_delete"), true);
 
+
+test("Product Price rights migration does not reactivate an existing disabled right", () => {
+  const source = fs.readFileSync(
+    new URL("../db/migrations/20261129230000_product_price_rights.sql", import.meta.url),
+    "utf8",
+  );
+  const conflictUpdate = source.slice(source.indexOf("ON CONFLICT (code) DO UPDATE"));
+  assert.match(conflictUpdate, /DO UPDATE\s+SET/);
+  assert.doesNotMatch(conflictUpdate, /status\s*=\s*'Active'/i);
+});
   assert.equal(
     canAccessModule({ ...user, rightCodes: [] }, "products", "price_add"),
     false,
