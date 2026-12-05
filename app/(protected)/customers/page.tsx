@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CustomerForm from "@/components/CustomerForm";
+import CustomerProductPriceForm from "@/components/CustomerProductPriceForm";
 import ListSearch from "@/components/ListSearch";
 import CustomerStatusButton from "@/components/CustomerStatusButton";
 import { requireRight } from "@/lib/auth/permissions";
@@ -22,10 +23,31 @@ function customerUrl(search: string, status: CustomerStatusFilter, page?: number
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { snapshot } = await requireRight("customers");
   const isManager = isManagerRole(snapshot.role);
+  const canAdd = canAccessModule(snapshot, "customers", "add");
+  const canEdit = canAccessModule(snapshot, "customers", "edit");
+  const canDelete = canAccessModule(snapshot, "customers", "delete");
+  const canAddPrice = canAccessModule(snapshot, "customers", "price_add");
   const options = customerListOptions(isManager, await searchParams);
   let result;
+  let priceProducts: { prod_code: string; description: string | null }[] = [];
   try {
-    result = await loadCustomers(createSupabaseAdminClient(), isManager, options);
+    const client = createSupabaseAdminClient();
+    result = await loadCustomers(client, isManager, options);
+    if (canAddPrice) {
+      const { data, error } = await client
+        .from("product")
+        .select("prod_code,description")
+        .eq("status", "Active")
+        .order("prod_code");
+      if (error) {
+        console.error("Unable to load products for customer pricing.", {
+          code: error.code,
+          message: error.message,
+        });
+        throw new Error("Unable to load products for customer pricing.");
+      }
+      priceProducts = data ?? [];
+    }
   } catch (error) {
     console.error("Customer page failed to load.", error);
     return (
@@ -37,10 +59,6 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       </main>
     );
   }
-
-  const canAdd = canAccessModule(snapshot, "customers", "add");
-  const canEdit = canAccessModule(snapshot, "customers", "edit");
-  const canDelete = canAccessModule(snapshot, "customers", "delete");
 
   return (
     <main className="container customer-page">
@@ -74,7 +92,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <th scope="col">Cust No</th><th scope="col">Customer Name</th>
                 <th scope="col">Address</th><th scope="col">Pay Terms</th>
                 {isManager && <><th scope="col">Status</th><th scope="col">Stamp</th></>}
-                {(canEdit || canDelete || isManager) && <th scope="col">Actions</th>}
+                {(canEdit || canDelete || canAddPrice || isManager) && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -88,8 +106,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                       <td>{customer.stamp}</td>
                     </>
                   )}
-                  {(canEdit || canDelete || isManager) && (
+                  {(canEdit || canDelete || canAddPrice || isManager) && (
                     <td className="customer-actions">
+                      {customer.status !== "Inactive" && canAddPrice && (
+                        <CustomerProductPriceForm
+                          customerNumber={customer.cust_no}
+                          customerName={customer.cust_name}
+                          products={priceProducts}
+                        />
+                      )}
                       {customer.status !== "Inactive" && canEdit && <CustomerForm customer={customer} />}
                       {customer.status !== "Inactive" && canDelete && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="delete" />}
                       {customer.status === "Inactive" && isManager && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="restore" />}
