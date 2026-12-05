@@ -99,12 +99,16 @@ The DB Admin must review and apply the migrations in order:
 `db/migrations/20261130110000_customer_product_price_add.sql`, then
 `db/migrations/20261130120000_customer_product_price_edit.sql`, then
 `db/migrations/20261130130000_customer_product_price_delete.sql`, to the
-approved development project before using Customer price actions. Do not apply
-them to a shared project without DB Admin approval. Run
+approved development project before using Customer price actions. Apply
+`db/migrations/20261130140000_product_price_rights_consistency.sql` afterward
+to align Product RPC checks for active rights and active price records. Do not
+apply these migrations to a shared project without DB Admin approval. Run
 `supabase/tests/customer_product_price_rights.sql` and
 `supabase/tests/customer_product_price_edit_rights.sql` and
 `supabase/tests/customer_product_price_delete_rights.sql` on an approved test
-database after applying the migrations; the tests roll back all changes.
+database after applying the Customer migrations. Run
+`supabase/tests/product_price_rights.sql` after the Product consistency
+migration; each test rolls back all changes.
 Run focused application tests with
 `node --test tests\customer-price.test.mjs`.
 
