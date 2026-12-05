@@ -12,12 +12,16 @@ export type ProductDeleteResult = { status: "success" } | { status: "error"; mes
 export type ProductRestoreResult = ProductDeleteResult;
 export type ProductPriceResult = { status: "success" } | { status: "error"; message: string };
 
+function isValidProductCode(productCode: string) {
+  return /^P-[0-9]{1,8}$/i.test(productCode) || /^[A-Z]{2}[0-9]{4}$/i.test(productCode);
+}
+
 export async function deleteProductPrice(
   productCode: string,
   effectiveDate: string,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
@@ -54,7 +58,7 @@ export async function editProductPrice(
   formData: FormData,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!(await hasRight(user.id, "products", "price_edit"))) {
@@ -70,8 +74,8 @@ export async function editProductPrice(
     return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   for (const date of [originalEffectiveDate, effectiveDate]) {
@@ -110,7 +114,7 @@ export async function addProductPrice(
   formData: FormData,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!(await hasRight(user.id, "products", "price_add"))) {
@@ -126,8 +130,8 @@ export async function addProductPrice(
     return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   const effective = new Date(`${effectiveDate}T00:00:00Z`);
