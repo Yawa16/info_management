@@ -127,3 +127,27 @@ test("authorized edit passes original date, new date and price to edit_product_p
   assert.equal(calls[0].args.p_unit_price, 130.25);
   assert.deepEqual(calls.at(-1), { revalidate: "/products" });
 });
+
+test("edit price rejects zero in the server action and browser form", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async () => {
+        calls.push("rpc");
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-29", form("2026-11-29", "0"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /greater than 0/i);
+  assert.deepEqual(calls, []);
+  const source = fs.readFileSync(new URL("../components/ProductPriceEditForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});

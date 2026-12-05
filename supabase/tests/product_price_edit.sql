@@ -44,6 +44,17 @@ BEGIN
     RAISE EXCEPTION 'Test requires an active product with an active price row.';
   END IF;
 
+  product_rejected := false;
+  BEGIN
+    PERFORM public.edit_product_price(actor_id, product_code, effective_date, effective_date, 0);
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid unit price.' THEN RAISE; END IF;
+    product_rejected := true;
+  END;
+  IF NOT product_rejected THEN
+    RAISE EXCEPTION 'Edit RPC accepted a zero price.';
+  END IF;
+
   PERFORM set_config('app.current_user', actor_id::text, true);
   UPDATE public.product SET status = 'Inactive' WHERE prod_code = product_code;
   product_rejected := false;
