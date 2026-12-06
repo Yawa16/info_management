@@ -83,10 +83,13 @@ function migrationFiles(directory) {
   return filenames.map((filename) => {
     const filePath = path.join(directory, filename);
     const contents = fs.readFileSync(filePath, "utf8");
+    const lfContents = contents.replace(/\r\n/g, "\n");
+    const crlfContents = lfContents.replace(/\n/g, "\r\n");
     return {
       filename,
       contents,
-      checksum: crypto.createHash("sha256").update(contents, "utf8").digest("hex"),
+      checksum: crypto.createHash("sha256").update(lfContents, "utf8").digest("hex"),
+      crlfChecksum: crypto.createHash("sha256").update(crlfContents, "utf8").digest("hex"),
     };
   });
 }
