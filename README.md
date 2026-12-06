@@ -98,9 +98,12 @@ authenticated actor.
 
 The DB Admin must review and apply the migrations in order:
 `db/migrations/20261130110000_customer_product_price_add.sql`, then
-`db/migrations/20261130120000_customer_product_price_edit.sql`, to the approved
-development project before using Customer price actions. Do not apply them to
-a shared project without DB Admin approval. Run
+`db/migrations/20261130120000_customer_product_price_edit.sql`, then
+`db/migrations/20261206231500_customer_product_price_edit_positive.sql`, to
+the approved development project before using Customer price actions. The last
+migration updates an already-deployed Edit RPC to reject zero prices before
+the table constraint is reached. Do not apply them to a shared project without
+DB Admin approval. Run
 `supabase/tests/customer_product_price_rights.sql` and
 `supabase/tests/customer_product_price_edit_rights.sql` on an approved test
 database after applying the migrations; the tests roll back all changes.
