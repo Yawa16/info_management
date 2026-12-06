@@ -86,6 +86,22 @@ test("invalid Customer, Product, date, and price values never reach the RPC", as
   }
 });
 
+test("zero Customer prices are rejected before reaching the RPC", async () => {
+  for (const price of ["0", "0.00"]) {
+    const { addCustomerProductPrice, calls } = loadAction(true);
+    const result = await addCustomerProductPrice("C-001", form("P-001", "2026-11-29", price));
+
+    assert.equal(result.status, "error");
+    assert.match(result.message, /greater than 0/i);
+    assert.equal(calls.some((call) => call.name), false);
+  }
+});
+
+test("Customer Add Price form sets one cent as its minimum", () => {
+  const source = fs.readFileSync(new URL("../components/CustomerProductPriceForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});
+
 test("customer price right is separate from Customer Add", () => {
   const source = fs.readFileSync(new URL("../lib/auth/rights-check.ts", import.meta.url), "utf8");
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;

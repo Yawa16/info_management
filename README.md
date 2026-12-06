@@ -89,9 +89,10 @@ the migration; it rolls back its changes. Run focused application tests with
 The Customer list can add an effective-dated price for a Customer + Product
 pair when the user has `CUSTOMER_PRICE_ADD`. The server action checks that
 exact right, and the service-role-only `add_customer_product_price` RPC checks
-it again for regular Users. Price records are stored in
-`customer_product_pricehist`, which has RLS enabled, no direct client access,
-and audit stamps attributed to the authenticated actor.
+it again for regular Users. Unit prices must be greater than zero (minimum
+`0.01`) in the form, server action, RPC, and database constraint. Price records
+are stored in `customer_product_pricehist`, which has RLS enabled, no direct
+client access, and audit stamps attributed to the authenticated actor.
 
 The DB Admin must review and apply
 `db/migrations/20261130110000_customer_product_price_add.sql` to the approved

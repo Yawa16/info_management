@@ -42,8 +42,8 @@ export async function addCustomerProductPrice(
     return { status: "error", message: "A valid effective date is required." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   const { error } = await createSupabaseAdminClient().rpc("add_customer_product_price", {
