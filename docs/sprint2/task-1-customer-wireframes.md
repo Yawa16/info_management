@@ -9,6 +9,21 @@ they do not specify implementation code or brand styling.
 > adjacent Hope ERP UI/UX documentation where helpful. Confirm the open
 > questions below against the professor reference before implementation.
 
+## Source-of-truth relationship
+
+[PR #106](https://github.com/Yawa16/info_management/pull/106) is the
+canonical PR for the baseline S2-UIX-01 customer wireframe in
+`docs/sprint-2-customer-wireframes.md`. This document is a detailed companion
+for Task 1, not a competing baseline. The baseline document governs core fields,
+permissions, and behavior; any differences here remain provisional until
+approved. This Markdown file is the source for its visual HTML companion.
+
+The following are working assumptions, not approved implementation decisions:
+Customer No. is generated on Add; Customer Name and Payment Terms are
+required; Restore uses the Delete Customer permission; and a restore writes
+an EDITED stamp. Confirm each with the product owner/professor before
+implementation.
+
 ## Screen 1 — Admin / Superadmin customer list
 
 ```text
@@ -234,6 +249,8 @@ entered values after validation or server errors.
 
 Roles do not implicitly grant customer permissions. Hide actions the viewer
 cannot perform. Restore's exact permission mapping should be confirmed.
+Admin and Superadmin intentionally share the same screen structure and
+visibility rules; individual actions still depend on granted rights.
 
 ## Table and responsive behavior
 
