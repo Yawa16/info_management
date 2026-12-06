@@ -95,22 +95,25 @@ for regular Users. Price records are stored in `customer_product_pricehist`,
 which has RLS enabled, no direct client access, and audit stamps attributed to
 the authenticated actor.
 
-The DB Admin must review and apply the migrations in order:
-`db/migrations/20261130110000_customer_product_price_add.sql`, then
-`db/migrations/20261130120000_customer_product_price_edit.sql`, then
-`db/migrations/20261130130000_customer_product_price_delete.sql`, to the
-approved development project before using Customer price actions. Apply
-`db/migrations/20261130140000_product_price_rights_consistency.sql` afterward
-to align Product RPC checks for active rights and active price records. Do not
-apply these migrations to a shared project without DB Admin approval. Run
-`supabase/tests/customer_product_price_rights.sql` and
-`supabase/tests/customer_product_price_edit_rights.sql` and
-`supabase/tests/customer_product_price_delete_rights.sql` on an approved test
-database after applying the Customer migrations. Run
-`supabase/tests/product_price_rights.sql` after the Product consistency
-migration; each test rolls back all changes.
-Run focused application tests with
-`node --test tests\customer-price.test.mjs`.
+The DB Admin must review and apply these migrations in order to the approved
+development project before using the price actions:
+
+1. `db/migrations/20261130110000_customer_product_price_add.sql`
+2. `db/migrations/20261130120000_customer_product_price_edit.sql`
+3. `db/migrations/20261130130000_customer_product_price_delete.sql`
+4. `db/migrations/20261130140000_product_price_rights_consistency.sql`
+
+The final migration updates the existing Product price RPC checks. Do not apply
+these migrations to a shared project without DB Admin approval. After applying
+them, run the four SQL integration tests below on an approved test database;
+each script rolls back its changes:
+
+- `supabase/tests/customer_product_price_rights.sql`
+- `supabase/tests/customer_product_price_edit_rights.sql`
+- `supabase/tests/customer_product_price_delete_rights.sql`
+- `supabase/tests/product_price_rights.sql`
+
+Run the full application test suite with `node --test tests/*.test.mjs`.
 
 ### Customer delete and restore
 
