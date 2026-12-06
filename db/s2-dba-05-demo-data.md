@@ -36,11 +36,19 @@ No demo Customer or Product is referenced by Sales or SalesDetail.
 
 ## Demo reset
 
-The reset soft-deletes only:
+The reset soft-deletes only registered demo rows, additionally constrained to:
 
 - customers `C-006` through `C-025`;
 - products `P-008` through `P-027`;
-- price-history rows for those demo products.
+- price-history rows whose exact product/effective-date key is registered for
+  those demo products.
+
+The reset aborts before changing data if an active Sale references a registered
+demo Customer or an active SalesDetail row references a registered demo
+Product (including when its parent Sale is inactive). It holds locks on the
+affected catalogue and sales tables during the check and reset. Database
+triggers remain enabled, and registry entries are preserved so that a later
+idempotent seed can safely restore the demo data.
 
 Run:
 
@@ -56,8 +64,14 @@ RESET-DEMO postgres
 ```
 
 It is a soft reset: demo rows remain in history with `Inactive` status and are
-not physically deleted. It also clears the demo seed registry marker. Existing
-guide or legacy rows outside the reserved ranges are untouched.
+not physically deleted. Existing guide or legacy rows outside the registered
+demo ranges are untouched.
+
+Run the reset safety checks locally with:
+
+```powershell
+node --test db/scripts/reset-demo.test.js
+```
 
 ## Verification
 
@@ -66,6 +80,11 @@ After seeding, run:
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_05.sql
 ```
+
+On an approved development database, run `npm.cmd run db:seed-demo` twice and
+then the verification command above. Confirm the second run remains
+idempotent and that the verifier reports all checks as `PASS`. Do not run these
+commands against Production.
 
 The verifier expects:
 
