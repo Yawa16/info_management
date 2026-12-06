@@ -4,7 +4,9 @@ const { createClient, migrationFiles, repoRoot } = require("./lib");
 const seedsDirectory = path.join(repoRoot, "db", "seeds");
 
 async function main() {
-  const files = migrationFiles(seedsDirectory);
+  const files = migrationFiles(seedsDirectory).filter(
+    (file) => file.filename !== "003_seed_customer_product_demo.sql",
+  );
   if (files.length === 0) {
     console.log("No seed files found. Add idempotent SQL seeds when the schema is ready.");
     return;

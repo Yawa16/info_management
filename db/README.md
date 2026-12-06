@@ -63,6 +63,13 @@ forward-only replacement for the mismatched Product soft-delete source.
 It reasserts the live Product delete/restore RPC behavior and does not change
 or rewrite the old migration ledger checksum.
 
+`003_seed_customer_product_demo.sql` provides the optional S2-DBA-05 Customer,
+Product, and Price History demo rows. It is excluded from generic
+`npm run db:seed` and runs only through `npm run db:seed-demo` with the
+development guard. `npm run db:reset-demo` soft-deletes only the reserved demo
+ranges and requires exact interactive confirmation. Verification and screenshot
+queries are documented in `db/s2-dba-05-demo-data.md`.
+
 The Task 4 feature branch carries the exact S2-DBA-02 and S2-DBA-03 migration
 files (`009` and `010`) from their separate feature line because both
 filenames are already recorded in the shared development database. They are
@@ -358,6 +365,8 @@ filenames and 64-character SHA-256 checksums.
 | `npm run db:seed-team` | Creates missing Supabase Auth and Superadmin profiles from ignored `db/seeds/team.csv` |
 | `npm run db:issue-setup-links` | Rotates and prints one-time setup links for eligible accounts |
 | `npm run db:seed-dev` | Adds fake Admin/User accounts only after strict development-target checks |
+| `npm run db:seed-demo` | Adds idempotent S2-DBA-05 demo Customer, Product, and Price History rows only after development-target checks |
+| `npm run db:reset-demo` | Soft-deletes only S2-DBA-05 demo rows after exact interactive confirmation |
 | `npm run db:check-sql-secrets` | Checks staged SQL for encoded password hashes or password assignments |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
 
