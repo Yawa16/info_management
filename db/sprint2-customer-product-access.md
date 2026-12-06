@@ -148,22 +148,26 @@ ends with `ROLLBACK` and leaves no fixtures.
 
 ## Current environment validation status
 
-The configured development database has migrations 001-004 applied,
-migrations 005-006 with checksum mismatches, and migration 007 pending. The
-migration runner correctly refuses to continue when an already-applied
-migration's checksum differs. Do not edit or bypass migrations 005-006 to
-force this migration through. Resolve the pre-existing migration-history
-drift with the DB Admin or verify against a clean development database built
-from the canonical migrations.
+Read-only status checks found migrations 007 and 008 already recorded on the
+configured development database. The status command still reports historical
+checksum mismatches, including migrations 003, 004, and
+`20261123100000_product_soft_delete.sql`, as well as applied migration sources
+that are absent from this Task 1-only checkout. Do not edit or bypass applied
+migration records to force this branch through. Resolve the pre-existing
+migration-history drift with the DB Admin or verify against a clean development
+database built from the canonical migrations. The dated compatibility
+migrations also require the audit helper that defines
+`public.audit_record_change`; that prerequisite is not included in this
+Task 1-only change set.
 
-The configured database also does not currently contain the guide Product
-keys `P-001` through `P-005` (its product table contains legacy records under
-different keys), so the guide-price and sales-total assertions cannot pass
-there. The guarded verifier applies 007 and its assertions in a transaction,
-then rolls everything back; it does not repair migration history or persist
-schema/data changes. Record actual runtime output after the database has the
-guide seed and required test identities. Until then, the PASS lines above are
-expected output only, not a claim of runtime verification.
+The configured database has only 2 of the 5 guide Customer keys and 2 of the 5
+guide Product keys, no `T-001` through `T-003` transactions, and 124 active
+sales. The rollback-only verifier explicitly skips guide-specific view, price,
+and total assertions when those fixtures are incomplete; it does not claim the
+expected guide totals passed. Applicable RLS, view, access, soft-delete,
+physical `DELETE`, and `TRUNCATE` checks passed. Temporary verification writes
+were rolled back. No migrations were applied and no migration-ledger rows were
+changed during this validation.
 
 Suggested commit message:
 
