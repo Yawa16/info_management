@@ -55,3 +55,18 @@ acceptance/rejection, name and description validation, NULL and negative
 price/date rejection, zero-price acceptance, lookup table RLS, and the expected
 active lookup values. Run this rollback-only test on the development database,
 not production. Neither the test nor migration rewrites identifiers.
+
+The follow-up migration
+`migrations/20261206234000_s2_dba_03_lookup_schema_reload.sql` refreshes
+PostgREST's schema cache after migration 010. To verify that an authenticated
+Supabase user can read exactly the active lookup values, place a short-lived
+user access token in the ignored `.env.local` as `SUPABASE_TEST_ACCESS_TOKEN`
+and run:
+
+```powershell
+npm.cmd run db:verify-s2-dba-03-api
+```
+
+The check uses the anon API key with that user's bearer token, performs
+read-only requests to `pay_terms` and `unit_of_measure`, and never prints or
+persists the token. Remove the token from `.env.local` after verification.

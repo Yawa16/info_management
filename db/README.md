@@ -33,6 +33,12 @@ checks, and nonnegative price validation. See
 `db/s2-dba-03-lookup-validation.md` for the preflight and rollback-only
 verification commands; customer/product code-format checks are omitted to
 preserve existing legacy identifiers and references.
+The follow-up migration
+`20261206234000_s2_dba_03_lookup_schema_reload.sql` refreshes PostgREST's
+schema cache after migration 010. To check the authenticated API, set
+`DEV_SUPABASE_URL` and a short-lived authenticated user access token in the
+ignored `.env.local` file, then run `npm run db:verify-s2-dba-03-api`. The
+check is read-only and verifies only active lookup codes.
 `db/seeds/001_seed_hope_sample_data.sql` provides the same sample records for
 the repeatable seed command; it uses `ON CONFLICT DO NOTHING`.
 
