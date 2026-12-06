@@ -52,13 +52,13 @@ User rows must be filtered on the server. The browser is not the authorization b
 ## 4. Add Job and Edit Job modals
 
 ### Add Job
-- Job Code (required): text input with placeholder `J-001`.
+- Job Code (required): manually entered text input with placeholder `J-001`.
 - Hint: `Format: J-001. Required and unique.`
 - Job Description (required): text input with placeholder `Accountant`.
 - Actions: Cancel and Save Job.
 
 ### Edit Job
-- Job Code: read-only `J-001`.
+- Job Code: the code entered during creation, shown read-only (example: `J-001`).
 - Job Description: editable required field.
 - Actions: Cancel and Save Changes.
 
@@ -90,12 +90,12 @@ The view-only User view is active-records-only and contains no status tabs or St
 ## 6. Add Department and Edit Department modals
 
 ### Add Department
-- Department Code (required): placeholder `D-001`.
+- Department Code (required): manually entered text input with placeholder `D-001`.
 - Hint: `Format: D-001. Required and unique.`
 - Department Name (required): placeholder `Finance`.
 
 ### Edit Department
-- Department Code: read-only.
+- Department Code: the code entered during creation, shown read-only (example: `D-001`).
 - Department Name: editable required field.
 
 Duplicate Department Code wording: **“This Department Code is already in use. Enter a unique code.”**
@@ -204,16 +204,15 @@ Validate on blur and submit. Preserve entered values after errors. Recheck uniqu
 2. Should in-use records be blocked or allowed with warning when marking inactive?
 3. Should marking inactive require a reason or extra confirmation copy?
 4. Should Restore require Delete Job/Department or a separate Restore right?
-5. Are Job/Department codes manually entered or system-generated?
-6. Are codes case-insensitive and trimmed before uniqueness checks?
-7. How many employee usage links should an in-use warning show?
-8. Should “View employee usage” open a list or navigate to Employees?
-9. Are status counts visible regardless of individual row mutation rights?
+5. Are codes case-insensitive and trimmed before uniqueness checks?
+6. How many employee usage links should an in-use warning show?
+7. Should “View employee usage” open a list or navigate to Employees?
+8. Are status counts visible regardless of individual row mutation rights?
 
 ## Assumptions
 
 - Existing employee job-history records remain intact after a Job or Department becomes inactive.
 - Inactive values are excluded from future selection dropdowns.
 - Restore maps to the Delete right for Sprint 3 unless a separate Restore right is approved.
-- Job/Department codes are manually entered in the Add flow and read-only in Edit.
+- Job and Department codes are manually entered in Add and read-only in Edit.
 - Tab choice is remembered within the session or URL as an implementation preference, pending confirmation.

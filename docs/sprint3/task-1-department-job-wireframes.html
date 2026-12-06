@@ -204,7 +204,7 @@
           <div class="modal" role="dialog" aria-modal="true" aria-label="Edit Job">
             <div class="modal-header"><strong>Edit Job</strong><button class="link-button" aria-label="Close">Close</button></div>
             <div class="modal-body">
-              <div class="field"><label>Job Code</label><input value="J-001" readonly><span class="hint">Generated code; read-only during Edit.</span></div>
+              <div class="field"><label>Job Code</label><input value="J-001" readonly><span class="hint">Entered when the job was created; read-only during Edit.</span></div>
               <div class="field"><label>Job Description <span aria-label="required">*</span></label><input value="Accountant"><span class="hint">Required.</span><div class="error">Enter a unique job description, or use a name that is not already in use.</div></div>
             </div>
             <div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></div>
@@ -256,7 +256,7 @@
           <div class="field"><label>Department Name *</label><input placeholder="Finance"><span class="hint">Required.</span></div>
         </div><div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Department</button></div></div></div>
         <div class="modal-stage"><div class="modal"><div class="modal-header"><strong>Edit Department</strong><button class="link-button">Close</button></div><div class="modal-body">
-          <div class="field"><label>Department Code</label><input value="D-001" readonly><span class="hint">Read-only during Edit.</span></div>
+          <div class="field"><label>Department Code</label><input value="D-001" readonly><span class="hint">Entered when the department was created; read-only during Edit.</span></div>
           <div class="field"><label>Department Name *</label><input value="Finance"><span class="hint">Required.</span></div>
         </div><div class="modal-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></div></div></div>
       </div>
@@ -352,8 +352,8 @@
       <div class="note-box"><h3>Mark inactive while in use</h3><div class="warning"><strong>Cannot mark J-001 - Accountant inactive?</strong><br>This job is currently used by 3 employee records.<br>Mark inactive may affect future selections. Existing history remains unchanged.<br><button class="button">Cancel</button> <button class="button">Mark inactive anyway</button> <button class="button">View employee usage</button></div>
         <p><b>Assumption:</b> existing job history stays intact; the record is excluded from future job choices. The actual blocking rule is an open question.</p>
       </div>
-      <div class="note-box"><h3>Job code guidance</h3><ul><li>Label: Job Code *</li><li>Hint: Format J-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Job Code is already in use. Enter a unique code.”</li></ul></div>
-      <div class="note-box"><h3>Department code guidance</h3><ul><li>Label: Department Code *</li><li>Hint: Format D-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Department Code is already in use. Enter a unique code.”</li></ul></div>
+      <div class="note-box"><h3>Job code guidance</h3><ul><li>Manually entered in Add; read-only in Edit.</li><li>Label: Job Code *</li><li>Hint: Format J-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Job Code is already in use. Enter a unique code.”</li></ul></div>
+      <div class="note-box"><h3>Department code guidance</h3><ul><li>Manually entered in Add; read-only in Edit.</li><li>Label: Department Code *</li><li>Hint: Format D-001.</li><li>Required; uniqueness checked locally and on server.</li><li>Duplicate: “This Department Code is already in use. Enter a unique code.”</li></ul></div>
     </div>
   </section>
 
@@ -389,7 +389,6 @@
       <li>Assumption: in-use records should remain usable in existing employee history and be hidden from future dropdown choices. Confirm whether marking inactive should be blocked or allowed with warning.</li>
       <li>Does “Mark inactive” require an optional reason or confirmation text?</li>
       <li>Should Restore require Delete Job/Department right, or a separate Restore right?</li>
-      <li>Should Department/Job codes be manually entered or system-generated?</li>
       <li>Are codes case-insensitive and trimmed before uniqueness checks?</li>
       <li>How many employee usage links should the warning show, and should “View employee usage” open a list or navigate to Employee records?</li>
       <li>Are Active, Inactive, and All tab counts visible to all Admin/Superadmin users regardless of row rights?</li>
