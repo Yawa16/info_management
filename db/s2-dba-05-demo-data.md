@@ -86,6 +86,23 @@ then the verification command above. Confirm the second run remains
 idempotent and that the verifier reports all checks as `PASS`. Do not run these
 commands against Production.
 
+### Development verification run
+
+On 2026-12-06, the guarded demo seed was run twice against the approved
+development database; both runs completed successfully. The verification
+script's checks passed and its transaction rolled back:
+
+- 20 demo customers (18 Active, 2 Inactive) and 20 demo products (18 Active,
+  2 Inactive).
+- 39 demo price-history rows, including one inactive price; P-024's future
+  price was excluded from today's price, and P-027 has no price history.
+- 17 active demo products have a current price today.
+- No demo Sales or SalesDetail rows were added.
+- The active-sales total matched the pre-seed snapshot.
+
+The verifier reported that T-001, T-002, and T-003 are absent from this legacy
+development database, so their guide totals could not be asserted in this run.
+
 The verifier expects:
 
 | Check | Expected |
