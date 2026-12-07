@@ -65,6 +65,9 @@ After both migrations, run `supabase/tests/department_crud.sql`; it exercises
 authorization and create/edit/deactivate/restore behavior in a transaction
 that rolls back its changes. Run `supabase/tests/app_user_compatibility.sql` to
 verify account and permission synchronization; it also rolls back its changes.
+The rollback-only Department and compatibility tests use an active User when
+one exists; otherwise they temporarily treat an active Superadmin as the User
+test account inside their transaction. That role change is not persisted.
 Run the focused application tests with
 `npm run test:departments`.
 ## Customer list
