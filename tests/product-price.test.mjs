@@ -81,6 +81,7 @@ test("invalid effective dates and prices are rejected", async () => {
 
   assert.match((await exports.addProductPrice("P-001", form("2026-02-30", "10"))).message, /effective date/i);
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "-1"))).message, /unit price/i);
+  assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "0"))).message, /greater than 0/i);
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
 });
 
@@ -168,4 +169,40 @@ test("authorized delete passes the product and effective date to delete_product_
   assert.equal(calls[0].args.p_prod_code, "P-001");
   assert.equal(calls[0].args.p_eff_date, "2026-11-29");
   assert.deepEqual(calls.at(-1), { revalidate: "/products" });
+});
+
+test("edit price rejects zero in the server action and browser form", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async () => {
+        calls.push("rpc");
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-29", form("2026-11-29", "0"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /greater than 0/i);
+  assert.deepEqual(calls, []);
+  const source = fs.readFileSync(new URL("../components/ProductPriceEditForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});
+
+test("price input prevents zero in the browser", () => {
+  const source = fs.readFileSync(new URL("../components/ProductPriceForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});
+
+test("environment example keeps Supabase credentials as placeholders", () => {
+  const source = fs.readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_URL=https:\/\/your-project-ref\.supabase\.co/);
+  assert.match(source, /NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key/);
+  assert.doesNotMatch(source, /https:\/\/[a-z0-9]+\.supabase\.co/);
 });
