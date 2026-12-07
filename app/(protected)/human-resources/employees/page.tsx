@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EmployeeForm from "@/components/EmployeeForm";
+import EmployeeStatusButton from "@/components/EmployeeStatusButton";
 import ListSearch from "@/components/ListSearch";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
@@ -43,6 +44,7 @@ export default async function EmployeesPage({
   const isManager = isManagerRole(snapshot.role);
   const canAdd = canAccessModule(snapshot, "human-resources", "employee_add");
   const canEdit = canAccessModule(snapshot, "human-resources", "employee_edit");
+  const canDelete = canAccessModule(snapshot, "human-resources", "employee_delete");
   const options = employeeListOptions(isManager, await searchParams);
   let result: Awaited<ReturnType<typeof loadEmployees>> | null = null;
   let formOptions: EmployeeFormOptions | null = null;
@@ -127,7 +129,7 @@ export default async function EmployeesPage({
                     <th scope="col">Stamp</th>
                   </>
                 )}
-                {canEdit && <th scope="col">Actions</th>}
+                {(canEdit || canDelete || isManager) && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -157,9 +159,10 @@ export default async function EmployeesPage({
                       <td>{employee.stamp}</td>
                     </>
                   )}
-                  {canEdit && (
+                  {(canEdit || canDelete || isManager) && (
                     <td className="customer-actions">
                       {employee.status !== "Inactive" && formOptions
+                        && canEdit
                         && formOptions.jobs.length > 0 && formOptions.departments.length > 0 && (
                         <EmployeeForm
                           employee={{
@@ -167,6 +170,20 @@ export default async function EmployeesPage({
                             assignment: assignments.get(employee.emp_no) ?? null,
                           }}
                           options={formOptions}
+                        />
+                      )}
+                      {employee.status !== "Inactive" && canDelete && (
+                        <EmployeeStatusButton
+                          employeeNo={employee.emp_no}
+                          employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ") || null}
+                          operation="delete"
+                        />
+                      )}
+                      {employee.status === "Inactive" && isManager && (
+                        <EmployeeStatusButton
+                          employeeNo={employee.emp_no}
+                          employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ") || null}
+                          operation="restore"
                         />
                       )}
                     </td>

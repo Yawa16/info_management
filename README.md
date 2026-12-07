@@ -272,7 +272,34 @@ and apply it only to an approved target database after confirming the
 Department, Job, and Employee schemas. Run
 `supabase/tests/employee_form.sql` on an approved test database after applying
 the migration; it rolls back all fixture and permission changes. The migration
-has not been applied to Supabase.
+was applied to Hope ERP Development/main on 2026-12-08; checksum
+`d4815594a9815e512b24f363c33ff66d5b394be181c4ae7ca29cc308f63a4292` is recorded
+in `public.schema_migrations`. The rollback-only test passed there; do not
+rerun the migration on that project.
+
+### Employee soft delete and restore
+
+Users with `HR_EMPLOYEE_DELETE` can soft-delete an active employee. Deletion
+marks the employee record inactive without physically deleting it or changing
+its separation date, related records, or JobHistory. Admins and Superadmins
+can restore inactive employees. Both operations are checked in the server
+action and in service-role-only RPCs; the database audit triggers write the
+latest-action stamp. Separation dates remain editable independently through
+the Employee form and must be on or after the hire date.
+The migration removes the Employee-only active-child soft-delete guard so
+related records remain attached; the hard-delete blocker remains in place.
+
+The migration
+`db/migrations/20261208001800_employee_delete_restore.sql` was applied to
+Hope ERP Development/main on 2026-12-08; checksum
+`1d3828449b4a13faec925ab2d6eb1f658f0768dbbbd6a35e53186b6c0156122f` is recorded
+in `public.schema_migrations`. The rollback-only test passed there and the
+employee RPCs, RLS, and hard-delete blocker were verified. Do not rerun this
+migration on that project. For another approved test database, confirm the
+Employee schema and existing `HR_EMPLOYEE_DELETE` right before applying it;
+`supabase/tests/employee_delete_restore.sql` rolls back its fixture and
+permission changes. Run the focused application tests with
+`npm run test:employees`.
 
 ## Supabase scaffold
 
