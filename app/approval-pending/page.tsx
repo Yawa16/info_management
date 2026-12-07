@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
 import AuthLayout from "@/components/AuthLayout";
 import ApprovalPendingStatus from "@/components/ApprovalPendingStatus";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 async function redirectAfterSignOut(notice: string): Promise<never> {
@@ -25,7 +28,7 @@ export default async function ApprovalPendingPage() {
 
   const access = await getProfileAccess(user.id);
   if (access.status === "approved") {
-    if (access.mustChangePassword) {
+    if (requiresPasswordSetup(access)) {
       return redirectAfterSignOut("password-setup");
     }
     redirect("/dashboard");

@@ -355,9 +355,10 @@ a cryptographically random initial Supabase Auth password, which is never
 shown or stored by the application, and creates a pending regular User profile
 with `must_change_password = true`. If email confirmation is enabled, the user
 must follow the confirmation link first. The authenticated user then remains on
-`/approval-pending`, which checks approval status and opens `/set-password`
-after a Superadmin approves the account. After setting a password, the user is
-signed out and must sign in with their email and new password.
+`/approval-pending`, which checks approval status. After a Superadmin approves
+the account, the app emails the user a secure password setup link. After setting
+a password, the user is signed out and must sign in with their email and new
+password.
 
 Authentication and email-confirmation links return through `/auth/callback`.
 In the development Supabase project's Authentication → URL Configuration, set
@@ -420,9 +421,11 @@ profiles RLS enabled and adds role-scoped policies for User Management.
 Login uses Supabase Auth, which stores password hashes; the application never
 hashes or stores passwords itself. After authentication, the server checks the
 profile. Pending, rejected, and blocked accounts are signed out and shown an appropriate
-message. Active accounts with `must_change_password = true` are redirected
-to `/set-password` while signed in. After the password is changed, the server
-clears that profile flag. Forgot Password remains a separate email-reset flow.
+message. Active non-Superadmin accounts with `must_change_password = true` are
+signed out and shown instructions to use the secure password setup email link.
+After the password is changed, the server clears that profile flag.
+Superadmin sign-in is not blocked by this regular-user setup flag. Forgot
+Password remains an email-reset flow.
 Admin-created temporary accounts must have this flag set to `true` by the
 trusted server-side account creation flow. The `/users` page provides an
 Admin/Superadmin-only form to create regular User accounts with temporary

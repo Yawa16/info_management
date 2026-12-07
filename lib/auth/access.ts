@@ -83,6 +83,14 @@ export async function getProfileAccess(userId: string): Promise<ProfileAccess> {
   };
 }
 
+export function requiresPasswordSetup(access: ProfileAccess) {
+  return (
+    access.status === "approved" &&
+    access.role !== "superadmin" &&
+    access.mustChangePassword
+  );
+}
+
 async function redirectAfterAccessFailure(
   status: "pending" | "blocked" | "rejected" | "unavailable",
 ): Promise<never> {
@@ -131,7 +139,7 @@ export async function redirectSignedInUser() {
     return await redirectAfterAccessFailure("unavailable");
   }
 
-  if (access.mustChangePassword) {
+  if (requiresPasswordSetup(access)) {
     return redirectAfterPasswordSetupRequired();
   }
 
@@ -176,7 +184,7 @@ export async function requireApprovedUser() {
     return await redirectAfterAccessFailure("unavailable");
   }
 
-  if (access.mustChangePassword) {
+  if (requiresPasswordSetup(access)) {
     return redirectAfterPasswordSetupRequired();
   }
 

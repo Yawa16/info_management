@@ -31,7 +31,7 @@ function loadAction(relativePath, dependencies) {
   return exports;
 }
 
-function loginHarness(mustChangePassword) {
+function loginHarness(mustChangePassword, role = "user") {
   const calls = [];
   const supabase = {
     auth: {
@@ -54,9 +54,13 @@ function loginHarness(mustChangePassword) {
     "@/lib/auth/access": {
       getProfileAccess: async () => ({
         status: "approved",
-        role: "user",
+        role,
         mustChangePassword,
       }),
+      requiresPasswordSetup: (access) =>
+        access.status === "approved" &&
+        access.role !== "superadmin" &&
+        access.mustChangePassword,
     },
     "@/lib/supabase/admin": {
       createSupabaseAdminClient: () => ({}),
@@ -96,6 +100,41 @@ test("approved users who have completed setup still go to the dashboard", async 
     /redirect:\/dashboard/,
   );
   assert.deepEqual(harness.calls, []);
+});
+
+test("superadmins with a legacy setup flag can sign in with their existing password", async () => {
+  const harness = loginHarness(true, "superadmin");
+  await assert.rejects(
+    harness.loginUser({ status: "idle", message: "" }, loginForm()),
+    /redirect:\/dashboard/,
+  );
+  assert.deepEqual(harness.calls, []);
+});
+
+test("the password setup gate only exempts Superadmins", () => {
+  const access = loadAction("../lib/auth/access.ts", {
+    "server-only": {},
+    "next/headers": { cookies: async () => ({ getAll: () => [] }) },
+    "next/navigation": { redirect() {} },
+    "@/lib/supabase/admin": { createSupabaseAdminClient() {} },
+    "@/lib/supabase/server": { createSupabaseServerClient: async () => ({}) },
+  });
+
+  assert.equal(access.requiresPasswordSetup({
+    status: "approved",
+    role: "user",
+    mustChangePassword: true,
+  }), true);
+  assert.equal(access.requiresPasswordSetup({
+    status: "approved",
+    role: "superadmin",
+    mustChangePassword: true,
+  }), false);
+  assert.equal(access.requiresPasswordSetup({
+    status: "approved",
+    role: "admin",
+    mustChangePassword: true,
+  }), true);
 });
 
 test("password setup from the approval email clears the first-login flag", async () => {
@@ -145,6 +184,10 @@ test("password setup from the approval email clears the first-login flag", async
         role: "user",
         mustChangePassword: true,
       }),
+      requiresPasswordSetup: (access) =>
+        access.status === "approved" &&
+        access.role !== "superadmin" &&
+        access.mustChangePassword,
     },
     "@/lib/supabase/admin": {
       createSupabaseAdminClient: () => adminClient,

@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { getSiteUrl } from "@/lib/site-url";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -240,7 +243,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (access.mustChangePassword) {
+    if (requiresPasswordSetup(access)) {
       await signOutBeforePasswordSetup(supabase, data.user.id);
       return NextResponse.redirect(
         new URL("/login?notice=password-setup", siteOrigin),

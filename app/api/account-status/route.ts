@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -33,7 +36,7 @@ export async function GET() {
     }
 
     if (access.status === "approved") {
-      if (access.mustChangePassword) {
+      if (requiresPasswordSetup(access)) {
         const { error: signOutError } = await supabase.auth.signOut();
         if (signOutError) {
           console.error("Unable to sign out approved user before password setup.", {

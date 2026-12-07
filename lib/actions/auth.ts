@@ -2,7 +2,10 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -159,7 +162,7 @@ export async function loginUser(
     };
   }
 
-  if (access.mustChangePassword) {
+  if (requiresPasswordSetup(access)) {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) {
       console.error("Unable to end first-login session before password setup.", {
@@ -295,7 +298,7 @@ export async function updatePassword(
   }
 
   let adminClient: ReturnType<typeof createSupabaseAdminClient> | undefined;
-  if (access.mustChangePassword) {
+  if (requiresPasswordSetup(access)) {
     try {
       adminClient = createSupabaseAdminClient();
     } catch (error) {
