@@ -230,6 +230,24 @@ privileges, and Product RLS. Its fixture changes were rolled back; a follow-up
 query confirmed no test products remain. Run `npm run test:product-restore`
 for the focused server-action tests.
 
+## Job list and CRUD
+
+The `/human-resources/jobs` page searches Job Code and Job Description. Users
+need the `HR_JOB_READ` right to view active jobs; Job Add, Edit, and Delete are
+checked by the server actions and their service-role-only database functions.
+Only Admins and Superadmins can view inactive jobs, status, and the latest
+stamp or restore a job. Delete changes status to Inactive and preserves the
+record. Job RLS remains enabled with no direct-client access policies; trusted
+server operations use the service-role client after authorization.
+
+The additive migration
+`db/migrations/20261208001400_job_management.sql` seeds the missing Job Read
+right and adds the create/edit and status RPCs. It has not been applied to a
+shared Supabase project. Have the DB Admin review and approve it before applying,
+then run `supabase/tests/job_crud.sql` on an approved test database; the test
+rolls back all Job and rights changes. Run the focused application tests with
+`npm run test:jobs`.
+
 ## Supabase scaffold
 
 The reusable Supabase clients are in `lib/supabase/client.ts` for browser
