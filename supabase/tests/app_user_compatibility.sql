@@ -7,6 +7,7 @@ DECLARE
   manager_auth_id uuid;
   regular_auth_id uuid;
   regular_internal_id bigint;
+  regular_role_id bigint;
   right_to_test bigint;
 BEGIN
   IF NOT EXISTS (
@@ -87,6 +88,34 @@ BEGIN
      AND app_user.approval_status = 'approved'
      AND app_user.is_blocked = false
    LIMIT 1;
+  IF regular_auth_id IS NULL THEN
+    SELECT id INTO regular_role_id
+      FROM public.role
+     WHERE name = 'User'
+       AND status = 'Active';
+    IF regular_role_id IS NULL THEN
+      RAISE EXCEPTION 'Test requires an active User role.';
+    END IF;
+
+    SELECT app_user.auth_user_id, app_user.id
+      INTO regular_auth_id, regular_internal_id
+      FROM public.app_user AS app_user
+      JOIN public.role AS role ON role.id = app_user.role_id
+     WHERE role.name = 'Superadmin'
+       AND role.status = 'Active'
+       AND app_user.status = 'Active'
+       AND app_user.approval_status = 'approved'
+       AND app_user.is_blocked = false
+     LIMIT 1;
+    IF regular_auth_id IS NULL THEN
+      RAISE EXCEPTION
+        'Test requires an active User or Superadmin account for the rollback-only User checks.';
+    END IF;
+
+    UPDATE public.app_user
+       SET role_id = regular_role_id
+     WHERE id = regular_internal_id;
+  END IF;
   SELECT id
     INTO right_to_test
     FROM public.rights
@@ -95,7 +124,8 @@ BEGIN
    LIMIT 1;
 
   IF manager_auth_id IS NULL OR regular_auth_id IS NULL OR right_to_test IS NULL THEN
-    RAISE EXCEPTION 'Test requires an active Admin, User, and catalogue right.';
+    RAISE EXCEPTION
+      'Test requires an active Admin, a rollback-only User test account, and a catalogue right.';
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', manager_auth_id::text, true);

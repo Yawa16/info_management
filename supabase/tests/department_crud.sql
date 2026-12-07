@@ -7,6 +7,7 @@ DECLARE
   manager_internal_id bigint;
   regular_auth_id uuid;
   regular_internal_id bigint;
+  regular_role_id bigint;
   add_right bigint;
   edit_right bigint;
   delete_right bigint;
@@ -34,13 +35,42 @@ BEGIN
      AND app_user.approval_status = 'approved'
      AND app_user.is_blocked = false
    LIMIT 1;
+  IF regular_auth_id IS NULL THEN
+    SELECT id INTO regular_role_id
+      FROM public.role
+     WHERE name = 'User'
+       AND status = 'Active';
+    IF regular_role_id IS NULL THEN
+      RAISE EXCEPTION 'Test requires an active User role.';
+    END IF;
+
+    SELECT app_user.auth_user_id, app_user.id
+      INTO regular_auth_id, regular_internal_id
+      FROM public.app_user AS app_user
+      JOIN public.role AS role ON role.id = app_user.role_id
+     WHERE role.name = 'Superadmin'
+       AND role.status = 'Active'
+       AND app_user.status = 'Active'
+       AND app_user.approval_status = 'approved'
+       AND app_user.is_blocked = false
+     LIMIT 1;
+    IF regular_auth_id IS NULL THEN
+      RAISE EXCEPTION
+        'Test requires an active User or Superadmin account for the rollback-only User authorization checks.';
+    END IF;
+
+    UPDATE public.app_user
+       SET role_id = regular_role_id
+     WHERE id = regular_internal_id;
+  END IF;
   SELECT id INTO add_right FROM public.rights WHERE code = 'HR_DEPARTMENT_ADD';
   SELECT id INTO edit_right FROM public.rights WHERE code = 'HR_DEPARTMENT_EDIT';
   SELECT id INTO delete_right FROM public.rights WHERE code = 'HR_DEPARTMENT_DELETE';
 
   IF manager_auth_id IS NULL OR regular_auth_id IS NULL
     OR add_right IS NULL OR edit_right IS NULL OR delete_right IS NULL THEN
-    RAISE EXCEPTION 'Test requires an active Admin, User, and all Department rights.';
+    RAISE EXCEPTION
+      'Test requires an active Admin, a rollback-only User test account, and all Department rights.';
   END IF;
 
   SELECT lpad(number::text, 3, '0')
@@ -89,7 +119,7 @@ BEGIN
    WHERE deptcode = department_code
      AND is_deleted = false;
   IF current_stamp IS NULL
-    OR current_stamp NOT LIKE ('CREATED ' || regular_auth_id::text || ' %') THEN
+    OR current_stamp NOT LIKE ('CREATED ' || public.audit_user() || ' %') THEN
     RAISE EXCEPTION 'Department creation or audit stamp was incorrect.';
   END IF;
 
@@ -148,7 +178,7 @@ BEGIN
    WHERE deptcode = department_code
      AND is_deleted = true;
   IF current_stamp IS NULL
-    OR current_stamp NOT LIKE ('DELETED ' || regular_auth_id::text || ' %') THEN
+    OR current_stamp NOT LIKE ('DELETED ' || public.audit_user() || ' %') THEN
     RAISE EXCEPTION 'Department soft deletion or audit stamp was incorrect.';
   END IF;
 
@@ -173,7 +203,7 @@ BEGIN
    WHERE deptcode = department_code
      AND is_deleted = false;
   IF current_stamp IS NULL
-    OR current_stamp NOT LIKE ('RESTORED ' || manager_auth_id::text || ' %') THEN
+    OR current_stamp NOT LIKE ('RESTORED ' || public.audit_user() || ' %') THEN
     RAISE EXCEPTION 'Department restore or audit stamp was incorrect.';
   END IF;
 
