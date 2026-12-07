@@ -10,7 +10,7 @@
 
 ## Purpose and recommendation
 
-`JobTimeline` is a reusable chronological component for an employee's job history. Use the **vertical, newest-first timeline** as the default in the Task 2 employee profile and the standalone Job History screen. It gives each entry enough space for effective dates, job, department, salary (when authorized), change summaries, duration, and optional Admin metadata/actions.
+`JobTimeline` is a reusable chronological component for an employee's job history. Use the **vertical timeline** as the default in the Task 2 employee profile and the standalone Job History screen. Render Scheduled future assignments first by earliest effective date, the Current assignment next, and Past assignments newest first. It gives each entry enough space for effective dates, job, department, salary (when authorized), change summaries, duration, and optional Admin metadata/actions.
 
 The horizontal variant is optional, recommended only as a short overview for wide screens. It must not be the only way to reach history because it compresses details and creates horizontal navigation.
 
@@ -47,11 +47,17 @@ Each entry includes:
 
 ## 2. Default vertical timeline
 
-- Newest effective date first.
-- The current assignment is first and clearly marked with a filled marker **and** `Current` badge.
+- Render three separate sections in this order:
+  1. **Scheduled future assignments**, ordered by earliest effective date first.
+  2. **Current assignment**, clearly marked with a filled marker **and** `Current` badge.
+  3. **Past assignments**, ordered by newest effective date first.
+- Scheduled entries appear before the current and past sections and are visibly labelled `Scheduled`.
+- Use the earliest effective date first within Scheduled, so a record taking effect soonest appears closest to the Current section.
+- Past assignments use newest effective date first and never include future-dated or current records.
+- The current assignment is derived only from the server's effective-date/state result for the viewing date; it is never inferred from list position or a client-provided flag.
 - Example current announcement: “Current. HR Manager, Human Resources, from 1 March 2026.”
 - Past entries show the date range ending immediately before the next assignment, per approved date semantics.
-- Future-dated records are labelled `Scheduled` and must not be marked Current before their effective date.
+- Future-dated records are labelled `Scheduled` and must not be marked `Current` before their effective date.
 - The sample employee is Maya Chen (E-001), aligned with Task 2. Sample current assignment: HR Manager / Human Resources / PHP 92,000.00 per month.
 
 ## 3. Variants
@@ -219,19 +225,29 @@ type JobTimelineEntry = {
     currency: string;
     cadence: 'hour' | 'month' | 'year';
   };
-  status: 'active' | 'inactive';
+  status: 'scheduled' | 'active' | 'inactive';
   stamp?: {
     verb: 'created' | 'edited' | 'deactivated';
     actor: string;
     at: string;
   };
   changeSummary?: string;
-  isCurrent?: boolean;
+  isCurrent?: boolean; // server-derived; true only for the active record in effect
+  isScheduled?: boolean; // server-derived; true only when effectiveDate is after asOfDate
   durationLabel?: string;
 };
 ```
 
-Default-deny missing permission values. UI gating does not replace server-side authorization. `isCurrent` should be derived authoritatively from effective dates and status; a client-provided flag must not be trusted blindly.
+Default-deny missing permission values. UI gating does not replace server-side authorization.
+
+The component receives the complete authorized entry set and an API-provided `asOfDate` (or server derives the same date in one consistent timezone). Server classification is authoritative:
+
+- `scheduled`: `status === 'scheduled'` or `effectiveDate > asOfDate`;
+- `current`: `status === 'active'`, `effectiveDate <= asOfDate`, and no end date (or `asOfDate` is within the approved inclusive range);
+- `past`: an active or inactive non-current record with `effectiveDate <= asOfDate`;
+- `inactive`: retained in the Past section only when the viewer is permitted to see inactive history.
+
+Never let a client-only `isCurrent` or `isScheduled` flag establish status. Render Scheduled first, then Current, then Past. Scheduled records use ascending effective date; Past records use descending effective date.
 
 ## Do and Don't
 
@@ -239,7 +255,7 @@ Default-deny missing permission values. UI gating does not replace server-side a
 
 - Show a visible Current label.
 - Explain changes in text with before/after values.
-- Keep newest-first order and explicit date ranges.
+- Keep the Scheduled → Current → Past section order and explicit date ranges.
 - Keep permitted inactive history auditable for Admin views.
 - Omit sensitive salary data from unauthorized responses and UI.
 
@@ -257,7 +273,6 @@ Default-deny missing permission values. UI gating does not replace server-side a
 1. Confirm the explicitly requested Sprint 3 palette supersedes the Evergreen tokens in the Sprint 2 HTML mockup.
 2. Confirm authoritative currency and salary cadence; PHP/month is illustrative.
 3. For authorized salary viewers, show exact before/after values, delta only, or both?
-4. What is the current assignment rule for overlapping, inactive, or future-dated entries?
 5. Are end dates inclusive? Should duration round down to calendar months?
 6. Should gap/overlap warnings block save, require acknowledgement, or remain informational?
 7. Does Restore use the Mark inactive permission or a separate permission?

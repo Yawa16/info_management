@@ -148,10 +148,23 @@
   </section>
 
   <section>
-    <div class="section-head"><div><h2>2. Default vertical timeline - newest first</h2><p class="caption">Current assignment remains first even when an earlier entry has a future effective date; scheduled future records are labelled separately and do not become Current early.</p></div></div>
+    <div class="section-head"><div><h2>2. Default vertical timeline - scheduled, current, past</h2><p class="caption">Scheduled future assignments come first by earliest effective date, followed by the Current assignment, then Past assignments newest first.</p></div></div>
     <div class="panel">
       <div class="entry-top" style="margin-bottom:16px"><div><h3>Job Timeline</h3><p class="caption" style="margin:3px 0 0">Maya Chen · E-001 · Human Resources profile</p></div><button class="button primary">+ Add job history</button></div>
-      <ol class="timeline" aria-label="Maya Chen job history, newest first">
+      <h3 style="margin:8px 0 12px">Scheduled future assignments</h3>
+      <p class="caption" style="margin:0 0 10px">Earliest effective date first. These records must never be labelled Current before their effective date.</p>
+      <ol class="timeline" aria-label="Maya Chen scheduled future assignments, earliest effective date first">
+        <li class="entry">
+          <div class="marker"></div><article class="entry-card">
+            <div class="entry-main"><div class="entry-top"><div><div class="date">15 Apr 2026 — 30 Apr 2026</div><div class="title-line"><h3>HR Director</h3><span class="tag warning">Scheduled</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+              <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 105,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Effective</span><span class="meta-value">15 Apr 2026</span></div></div>
+              <div class="changes"><strong>What changed:</strong> Scheduled job change from HR Manager to HR Director.</div>
+            </div><div class="entry-foot"><span class="stamp">CREATED · Alex Rivera · 8 Mar 2026, 10:12</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div>
+          </article>
+        </li>
+      </ol>
+      <h3 style="margin:18px 0 12px">Current assignment</h3>
+      <ol class="timeline" aria-label="Maya Chen current assignment">
         <li class="entry current">
           <div class="marker"></div><article class="entry-card">
             <div class="entry-main"><div class="entry-top"><div><div class="date">1 Mar 2026 — Present</div><div class="title-line"><h3>HR Manager</h3><span class="tag current">Current</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
@@ -161,6 +174,10 @@
             </div><div class="entry-foot"><span class="stamp">EDITED · Alex Rivera · 1 Mar 2026, 10:12</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div>
           </article>
         </li>
+      </ol>
+      <h3 style="margin:18px 0 12px">Past assignments</h3>
+      <p class="caption" style="margin:0 0 10px">Newest effective date first.</p>
+      <ol class="timeline" aria-label="Maya Chen past assignments, newest effective date first">
         <li class="entry">
           <div class="marker"></div><article class="entry-card"><div class="entry-main"><div class="entry-top"><div><div class="date">1 Jul 2023 — 28 Feb 2026</div><div class="title-line"><h3>HR Manager</h3></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
             <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 85,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">2 yrs 8 mos</span></div></div>
@@ -195,6 +212,7 @@
       <tr><td>Job change, same department</td><td><span class="tag neutral">Job change</span></td><td>Job: HR Generalist → HR Manager. Department unchanged: Human Resources.</td><td>“Job changed from HR Generalist to HR Manager. Department remains Human Resources.”</td></tr>
       <tr><td>Department transfer</td><td><span class="tag neutral">Department transfer</span></td><td>Department: Finance → Human Resources. Job remains Accountant.</td><td>“Transferred from Finance to Human Resources. Job remains Accountant.”</td></tr>
       <tr><td>Salary change only</td><td><span class="tag neutral">Salary change</span></td><td>Salary: increased by PHP 7,000.00, from PHP 85,000.00 to PHP 92,000.00 per month.</td><td>“Salary increased by PHP 7,000.00 per month.” Only announce amounts to salary-authorized viewers.</td></tr>
+      <tr><td>Scheduled future assignment</td><td><span class="tag warning">Scheduled</span></td><td>Scheduled job change: HR Manager to HR Director, effective 15 April 2026.</td><td>“Scheduled. HR Director, Human Resources, effective 15 April 2026.”</td></tr>
       <tr><td>Ended / separated</td><td><span class="tag warning">Ended</span></td><td>Assignment ended 30 November 2026 following separation.</td><td>“Ended. Sales Associate, Sales, from 20 January 2022 to 30 November 2026.”</td></tr>
     </tbody></table></div></div>
   </section>
@@ -244,12 +262,12 @@
   <section>
     <div class="section-head"><div><h2>10. Accessibility, formatting, props, and design rules</h2></div></div>
     <div class="grid2">
-      <div class="panel"><h3>Accessibility and reading order</h3><ul><li>Represent entries as <code>&lt;ol&gt;</code> with <code>&lt;li&gt;</code> items, newest first.</li><li>Each item’s accessible sentence starts with current/state, then role, department, and date range: “Current. HR Manager, Human Resources, from 1 March 2026.”</li><li>Current remains a visible text badge; marker fill is supplemental.</li><li>Keyboard order: Add (if allowed), entry heading/details toggle, Edit, Mark inactive/Restore, Show earlier history.</li><li>Use semantic headings and buttons, clear labels, <code>aria-expanded</code>, and polite status announcements.</li><li>Text contrast is at least 4.5:1; status labels use dark text on light tint. Minimum 40px interactive targets.</li><li>Restricted Salary must not be sent to unauthorized clients; show `Salary: Restricted` only if policy permits that disclosure, otherwise omit the row.</li></ul></div>
+      <div class="panel"><h3>Accessibility and reading order</h3><ul><li>Render separate labeled lists: Scheduled earliest first, then Current, then Past newest first. Represent entries with <code>&lt;ol&gt;</code> and <code>&lt;li&gt;</code>.</li><li>Each item’s accessible sentence starts with current/state, then role, department, and date range: “Current. HR Manager, Human Resources, from 1 March 2026.”</li><li>Current remains a visible text badge; marker fill is supplemental.</li><li>Keyboard order: Add (if allowed), entry heading/details toggle, Edit, Mark inactive/Restore, Show earlier history.</li><li>Use semantic headings and buttons, clear labels, <code>aria-expanded</code>, and polite status announcements.</li><li>Text contrast is at least 4.5:1; status labels use dark text on light tint. Minimum 40px interactive targets.</li><li>Restricted Salary must not be sent to unauthorized clients; show `Salary: Restricted` only if policy permits that disclosure, otherwise omit the row.</li></ul></div>
       <div class="panel"><h3>Date and money format</h3><ul><li>Date: `D MMM YYYY`, e.g. `1 Mar 2026`; range `1 Mar 2026 — Present`.</li><li>Use a consistent viewer timezone for stamps; show time for audit ordering.</li><li>Currency: `PHP 92,000.00 / month`; currency code + thousands separators + exactly 2 decimals.</li><li>Use tabular numerals for amounts. Do not infer the currency if the employee record lacks one; display `Currency not set` and flag the data question.</li><li>Salary hidden without Salary view permission; no placeholder amount, zero, or screen-reader-only exposure.</li></ul></div>
     </div>
     <div class="panel" style="margin-top:16px"><h3>Developer props spec</h3><p class="caption">Illustrative framework-neutral contract; authorization is enforced server-side and actions are also hidden/disabled in the UI when not allowed.</p>
       <div style="overflow-x:auto"><table class="sample-table"><thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead><tbody>
-        <tr><td><code>entries</code></td><td><code>JobTimelineEntry[]</code></td><td>Complete authorized entries; component sorts newest-first by effective date unless API guarantees order.</td></tr><tr><td><code>role</code></td><td><code>'superadmin' | 'admin' | 'user'</code></td><td>Role context; does not replace permission checks.</td></tr><tr><td><code>permissions</code></td><td><code>{ viewSalary, viewStamp, viewStatus, add, edit, deactivate, restore }</code></td><td>Boolean capability map; default deny when absent.</td></tr><tr><td><code>onAdd</code></td><td><code>() =&gt; void</code></td><td>Open form with current employee context.</td></tr><tr><td><code>onEdit</code></td><td><code>(entry) =&gt; void</code></td><td>Open edit form for entry.</td></tr><tr><td><code>onDeactivate</code></td><td><code>(entry) =&gt; void</code></td><td>Begin explicit soft-delete confirmation.</td></tr><tr><td><code>onRestore</code></td><td><code>(entry) =&gt; void</code></td><td>Restore an inactive entry.</td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td>Shows skeleton and announces loading.</td></tr><tr><td><code>error</code></td><td><code>string | null</code></td><td>Shows an actionable error state and Retry callback (recommended <code>onRetry</code>).</td></tr><tr><td><code>variant</code></td><td><code>'vertical' | 'compact' | 'horizontal'</code></td><td>Default vertical; horizontal is overview-only.</td></tr><tr><td><code>employee</code></td><td><code>{ id, employeeNo, firstName, lastName }</code></td><td>Identity/context for labelled title and Add form.</td></tr><tr><td><code>onRetry</code></td><td><code>() =&gt; void</code></td><td>Retry loading after error.</td></tr>
+        <tr><td><code>entries</code></td><td><code>JobTimelineEntry[]</code></td><td>Complete authorized entries; server classification determines Scheduled, Current, and Past sections.</td></tr><tr><td><code>role</code></td><td><code>'superadmin' | 'admin' | 'user'</code></td><td>Role context; does not replace permission checks.</td></tr><tr><td><code>permissions</code></td><td><code>{ viewSalary, viewStamp, viewStatus, add, edit, deactivate, restore }</code></td><td>Boolean capability map; default deny when absent.</td></tr><tr><td><code>onAdd</code></td><td><code>() =&gt; void</code></td><td>Open form with current employee context.</td></tr><tr><td><code>onEdit</code></td><td><code>(entry) =&gt; void</code></td><td>Open edit form for entry.</td></tr><tr><td><code>onDeactivate</code></td><td><code>(entry) =&gt; void</code></td><td>Begin explicit soft-delete confirmation.</td></tr><tr><td><code>onRestore</code></td><td><code>(entry) =&gt; void</code></td><td>Restore an inactive entry.</td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td>Shows skeleton and announces loading.</td></tr><tr><td><code>error</code></td><td><code>string | null</code></td><td>Shows an actionable error state and Retry callback (recommended <code>onRetry</code>).</td></tr><tr><td><code>variant</code></td><td><code>'vertical' | 'compact' | 'horizontal'</code></td><td>Default vertical; horizontal is overview-only.</td></tr><tr><td><code>employee</code></td><td><code>{ id, employeeNo, firstName, lastName }</code></td><td>Identity/context for labelled title and Add form.</td></tr><tr><td><code>onRetry</code></td><td><code>() =&gt; void</code></td><td>Retry loading after error.</td></tr>
       </tbody></table></div>
       <h3 style="margin-top:18px">Data shape</h3>
       <pre style="overflow:auto;padding:14px;border-radius:8px;background:#f8fafc;border:1px solid var(--border)"><code>type JobTimelineEntry = {
@@ -259,10 +277,11 @@
   job: { id: string; code: string; title: string };
   department: { id: string; code: string; name: string };
   salary?: { amount: number; currency: string; cadence: 'hour' | 'month' | 'year' };
-  status: 'active' | 'inactive';
+  status: 'scheduled' | 'active' | 'inactive';
   stamp?: { verb: 'created' | 'edited' | 'deactivated'; actor: string; at: string };
   changeSummary?: string;       // explicit text, permission-filtered
-  isCurrent?: boolean;          // derived authoritatively from effective dates/state
+  isCurrent?: boolean;          // server-derived; never trusts client position
+  isScheduled?: boolean;        // server-derived from effectiveDate/asOfDate
   durationLabel?: string;       // optional server value; otherwise derived
 };</code></pre>
     </div>
@@ -271,7 +290,7 @@
   <section>
     <div class="section-head"><div><h2>Do and Don't</h2></div></div>
     <div class="rule-grid">
-      <div class="panel do"><h3>Do</h3><ul><li>Show “Current” as visible text and expose it first to screen readers.</li><li>Describe transitions: “Job: Accountant to Senior Accountant.”</li><li>Pair arrows with words and before/after values.</li><li>Use newest-first order and clear date ranges.</li><li>Keep inactive history auditable for permitted Admin views.</li><li>Omit salary for unauthorized viewers, including assistive output.</li></ul></div>
+      <div class="panel do"><h3>Do</h3><ul><li>Show “Current” as visible text and expose it in the dedicated Current section.</li><li>Describe transitions: “Job: Accountant to Senior Accountant.”</li><li>Pair arrows with words and before/after values.</li><li>Use Scheduled → Current → Past order and clear date ranges.</li><li>Keep inactive history auditable for permitted Admin views.</li><li>Omit salary for unauthorized viewers, including assistive output.</li></ul></div>
       <div class="panel dont"><h3>Don't</h3><ul><li>Don't rely on blue/green/red marker color to convey state or change.</li><li>Don't display a filled current dot without the Current badge.</li><li>Don't use salary color/position as the only change cue.</li><li>Don't show Stamp or inactive history to a regular User.</li><li>Don't make row actions appear only on hover.</li><li>Don't silently correct gaps, overlaps, or invalid date ranges.</li></ul></div>
     </div>
   </section>
@@ -282,7 +301,6 @@
       <li>Confirm that the explicit Task 3 palette (#1e40bf, #0ea5e9, #10b981, #ef4444, #f59e0b, #e2e8f0) overrides the Evergreen color tokens shown in the Sprint 2 HTML mockup.</li>
       <li>Which currency and salary cadence are authoritative? The examples use PHP / month as illustrative.</li>
       <li>Should salary changes be shown to an authorized salary viewer as exact values, delta only, or both?</li>
-      <li>What is the exact current-assignment rule when dates overlap, records are inactive, or a future effective date exists?</li>
       <li>Are end dates inclusive, and should duration round down to whole calendar months?</li>
       <li>Should a gap or overlap warning block save, require acknowledgement, or remain informational?</li>
       <li>Does Restore use the same permission as Mark inactive, or a dedicated Restore permission?</li>
