@@ -31,6 +31,20 @@ async function signOutAfterGoogleProfileFailure(
   }
 }
 
+async function signOutBeforePasswordSetup(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  userId: string,
+) {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Unable to sign out before password setup.", {
+      code: error.code,
+      message: error.message,
+      userId,
+    });
+  }
+}
+
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
@@ -226,14 +240,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.redirect(
-      new URL(
-        access.mustChangePassword
-          ? "/set-password"
-          : nextPath,
-        siteOrigin,
-      ),
-    );
+    if (access.mustChangePassword) {
+      await signOutBeforePasswordSetup(supabase, data.user.id);
+      return NextResponse.redirect(
+        new URL("/login?notice=password-setup", siteOrigin),
+      );
+    }
+
+    return NextResponse.redirect(new URL(nextPath, siteOrigin));
   } catch (error) {
     console.error("Unable to complete email confirmation callback.", error);
     return NextResponse.redirect(new URL(errorPath, siteOrigin));
