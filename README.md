@@ -230,6 +230,28 @@ privileges, and Product RLS. Its fixture changes were rolled back; a follow-up
 query confirmed no test products remain. Run `npm run test:product-restore`
 for the focused server-action tests.
 
+## Employee list
+
+The `/human-resources/employees` page requires the `HR_EMPLOYEE_READ` right.
+Search covers employee number, name, and gender; results are paginated and show
+birth, hire, and separation dates as distinct fields. Regular Users are always
+restricted to Active records and do not receive record Status or Stamp fields.
+Admins and Superadmins can filter Active / Inactive / All records and see the
+latest-action stamp.
+
+The live legacy Employee schema stores record state in `is_deleted` and the
+separation date in `sepdate`; the checked-in normalized schema uses `status`
+and `sep_date`. The migration
+`db/migrations/20261208001600_employee_list.sql` enables Employee RLS and
+creates a normalized, service-role-only read view for either schema. It adds
+no direct-client policies. It was applied to the Hope ERP Development project
+on its `main` branch (labeled Production) on 2026-12-08; checksum
+`4b216e2e47964871cf87180770615cb520d0332d2dce2a8e19c02bbb093a67d2` is recorded
+in `public.schema_migrations`. Do not rerun it there. The
+`supabase/tests/employee_list_access.sql` check passed, verifying Employee RLS,
+no direct-access policies, the active Employee Read right, and restricted view
+grants. Run the focused application tests with `npm run test:employees`.
+
 ## Supabase scaffold
 
 The reusable Supabase clients are in `lib/supabase/client.ts` for browser
