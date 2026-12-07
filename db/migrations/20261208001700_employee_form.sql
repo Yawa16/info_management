@@ -143,7 +143,7 @@ BEGIN
                  ORDER BY history.eff_date DESC, history.job_code, history.dept_code
                ) AS assignment_rank
         FROM public.jobhistory AS history
-        WHERE history.status = 'Active'
+        WHERE history.status = ''Active''
       ) AS current_history
       WHERE assignment_rank = 1';
   END IF;
