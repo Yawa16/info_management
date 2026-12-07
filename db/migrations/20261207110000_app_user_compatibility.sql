@@ -10,18 +10,172 @@ BEGIN
     OR to_regprocedure('public.audit_record_change()') IS NULL THEN
     RAISE EXCEPTION 'The Production app_user, permission, and audit schema is required.';
   END IF;
-  IF EXISTS (
+  IF NOT EXISTS (
     SELECT 1
       FROM pg_class
      WHERE oid = to_regclass('public.profiles')
        AND relkind IN ('r', 'p')
-  ) OR EXISTS (
+  ) OR NOT EXISTS (
     SELECT 1
       FROM pg_class
      WHERE oid = to_regclass('public.user_rights')
        AND relkind IN ('r', 'p')
   ) THEN
-    RAISE EXCEPTION 'Compatibility views cannot replace existing profiles or user_rights tables.';
+    RAISE EXCEPTION
+      'Physical public.profiles and public.user_rights tables are required; this migration preserves them.';
+  END IF;
+  IF EXISTS (
+    SELECT required.table_name, required.column_name
+      FROM (VALUES
+        ('profiles', 'id'),
+        ('profiles', 'first_name'),
+        ('profiles', 'last_name'),
+        ('profiles', 'email'),
+        ('profiles', 'role'),
+        ('profiles', 'approval_status'),
+        ('profiles', 'created_at'),
+        ('profiles', 'is_blocked'),
+        ('profiles', 'must_change_password'),
+        ('user_rights', 'user_id'),
+        ('user_rights', 'right_id'),
+        ('user_rights', 'granted_by'),
+        ('user_rights', 'granted_at')
+      ) AS required(table_name, column_name)
+      LEFT JOIN information_schema.columns AS existing
+        ON existing.table_schema = 'public'
+       AND existing.table_name = required.table_name
+       AND existing.column_name = required.column_name
+     WHERE existing.column_name IS NULL
+  ) THEN
+    RAISE EXCEPTION
+      'The existing profile and user-rights tables do not have the columns required by this compatibility migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.profiles AS profile
+      JOIN public.app_user AS app_user
+        ON app_user.auth_user_id = profile.id
+      JOIN public.role AS role
+        ON role.id = app_user.role_id
+     WHERE btrim(profile.first_name) IS DISTINCT FROM btrim(app_user.first_name)
+        OR btrim(profile.last_name) IS DISTINCT FROM btrim(app_user.last_name)
+        OR lower(btrim(profile.email)) IS DISTINCT FROM lower(btrim(app_user.email))
+        OR profile.role IS DISTINCT FROM lower(role.name)
+        OR CASE
+             WHEN profile.approval_status IN ('active', 'approved') THEN 'approved'
+             ELSE 'pending'
+           END IS DISTINCT FROM app_user.approval_status
+        OR (profile.approval_status = 'rejected') IS DISTINCT FROM
+           (
+             app_user.approval_status = 'pending'
+             AND app_user.status = 'Inactive'
+           )
+        OR profile.is_blocked IS DISTINCT FROM (
+             app_user.is_blocked
+             OR (
+               app_user.status = 'Inactive'
+               AND app_user.approval_status = 'approved'
+             )
+           )
+        OR profile.must_change_password IS DISTINCT FROM app_user.must_set_password
+  ) THEN
+    RAISE EXCEPTION
+      'Matching profiles/app_user records disagree. Reconcile account fields and roles before applying this migration; no account values were overwritten.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.profiles AS profile
+      JOIN public.app_user AS app_user
+        ON lower(btrim(app_user.email)) = lower(btrim(profile.email))
+       AND app_user.auth_user_id <> profile.id
+  ) THEN
+    RAISE EXCEPTION
+      'A profile email belongs to a different app_user account. Resolve the duplicate email before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT lower(btrim(profile.email))
+      FROM public.profiles AS profile
+     GROUP BY lower(btrim(profile.email))
+    HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION
+      'Profile emails collide when normalized for app_user. Resolve duplicate emails before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.profiles AS profile
+      LEFT JOIN public.role AS role
+        ON lower(role.name) = profile.role
+     WHERE role.id IS NULL
+  ) THEN
+    RAISE EXCEPTION
+      'A profile role is missing from the Production role catalogue. Reconcile roles before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT lower(role.name)
+      FROM public.role AS role
+     GROUP BY lower(role.name)
+    HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION
+      'Production roles are ambiguous after case normalization. Reconcile the role catalogue before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.user_rights AS legacy
+      LEFT JOIN public.profiles AS grantor_profile
+        ON grantor_profile.id = legacy.granted_by
+      LEFT JOIN public.app_user AS grantor
+        ON grantor.auth_user_id = legacy.granted_by
+      LEFT JOIN public.role AS profile_role
+        ON lower(profile_role.name) = grantor_profile.role
+      LEFT JOIN public.role AS app_user_role
+        ON app_user_role.id = grantor.role_id
+     WHERE legacy.granted_by IS NULL
+        OR grantor_profile.id IS NULL
+        OR profile_role.id IS NULL
+        OR profile_role.status <> 'Active'
+        OR grantor_profile.role NOT IN ('admin', 'superadmin')
+        OR grantor_profile.approval_status NOT IN ('active', 'approved')
+        OR grantor_profile.is_blocked
+        OR grantor.id IS NOT NULL
+          AND (
+            grantor.status <> 'Active'
+            OR grantor.approval_status <> 'approved'
+            OR grantor.is_blocked
+            OR app_user_role.status <> 'Active'
+            OR app_user_role.name NOT IN ('Admin', 'Superadmin')
+          )
+  ) THEN
+    RAISE EXCEPTION
+      'A legacy rights grantor cannot be mapped to an active Admin or Superadmin. Reconcile the grant before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.app_user AS app_user
+      JOIN public.role AS role
+        ON role.id = app_user.role_id
+     WHERE NOT EXISTS (
+       SELECT 1
+         FROM public.profiles AS profile
+        WHERE profile.id = app_user.auth_user_id
+     )
+       AND (
+         length(btrim(app_user.first_name)) NOT BETWEEN 1 AND 80
+         OR length(btrim(app_user.last_name)) NOT BETWEEN 1 AND 80
+         OR length(btrim(app_user.email)) NOT BETWEEN 3 AND 254
+         OR lower(role.name) NOT IN ('user', 'admin', 'superadmin')
+       )
+  ) THEN
+    RAISE EXCEPTION
+      'An app_user account cannot be represented by the existing profiles schema. Reconcile the account fields before applying this migration.';
   END IF;
 END;
 $$;
@@ -54,76 +208,6 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE VIEW public.profiles
-WITH (security_barrier = true)
-AS
-SELECT app_user.auth_user_id AS id,
-       app_user.first_name,
-       app_user.last_name,
-       app_user.email,
-       lower(role.name) AS role,
-       CASE
-         WHEN app_user.approval_status = 'pending'
-           AND app_user.status = 'Inactive' THEN 'rejected'
-         ELSE app_user.approval_status
-       END AS approval_status,
-       auth_user.created_at,
-       (
-         app_user.is_blocked
-         OR (
-           app_user.status = 'Inactive'
-           AND app_user.approval_status = 'approved'
-         )
-       ) AS is_blocked,
-       app_user.must_set_password AS must_change_password
-  FROM public.app_user AS app_user
-  JOIN public.role AS role ON role.id = app_user.role_id
-  JOIN auth.users AS auth_user ON auth_user.id = app_user.auth_user_id
- WHERE auth.role() = 'service_role'
-    OR (
-      role.status = 'Active'
-      AND (
-        auth.uid() = app_user.auth_user_id
-        OR EXISTS (
-      SELECT 1
-        FROM public.app_user AS actor
-        JOIN public.role AS actor_role ON actor_role.id = actor.role_id
-       WHERE actor.auth_user_id = auth.uid()
-         AND actor.status = 'Active'
-         AND actor.approval_status = 'approved'
-         AND actor.is_blocked = false
-         AND actor_role.status = 'Active'
-         AND actor.auth_user_id <> app_user.auth_user_id
-         AND (
-           actor_role.name = 'Superadmin'
-           OR (
-             actor_role.name = 'Admin'
-             AND role.name IN ('Admin', 'User')
-           )
-         )
-        )
-      )
-    );
-
-CREATE OR REPLACE VIEW public.user_rights
-WITH (security_barrier = true)
-AS
-SELECT target.auth_user_id AS user_id,
-       permission.right_id,
-       grantor.auth_user_id AS granted_by,
-       permission.granted_at
-  FROM public.user_permission AS permission
-  JOIN public.app_user AS target ON target.id = permission.user_id
-  JOIN public.app_user AS grantor ON grantor.id = permission.granted_by
- WHERE permission.status = 'Active';
-
-REVOKE ALL ON public.profiles FROM PUBLIC, anon, authenticated, service_role;
-GRANT SELECT ON public.profiles TO authenticated, service_role;
-GRANT INSERT, UPDATE ON public.profiles TO service_role;
-GRANT UPDATE ON public.profiles TO authenticated;
-REVOKE ALL ON public.user_rights FROM PUBLIC, anon, authenticated, service_role;
-GRANT SELECT ON public.user_rights TO service_role;
-
 CREATE OR REPLACE FUNCTION public.profiles_compat_write()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -143,6 +227,10 @@ DECLARE
   next_approval_status text;
   next_status text;
 BEGIN
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'INSERT' THEN
     IF caller_role IS DISTINCT FROM 'service_role' THEN
       RAISE EXCEPTION 'Only the trusted server may create user profiles.'
@@ -378,10 +466,332 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.app_user_compat_sync_profile()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth
+AS $$
+DECLARE
+  role_name text;
+BEGIN
+  IF pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT lower(role.name)
+    INTO role_name
+    FROM public.role AS role
+   WHERE role.id = NEW.role_id;
+  IF role_name IS NULL OR role_name NOT IN ('user', 'admin', 'superadmin') THEN
+    RAISE EXCEPTION 'The app_user role cannot be represented by profiles.';
+  END IF;
+
+  INSERT INTO public.profiles (
+    id,
+    first_name,
+    last_name,
+    email,
+    role,
+    approval_status,
+    created_at,
+    is_blocked,
+    must_change_password
+  )
+  SELECT NEW.auth_user_id,
+         NEW.first_name,
+         NEW.last_name,
+         lower(btrim(NEW.email)),
+         role_name,
+         CASE
+           WHEN NEW.approval_status = 'pending'
+             AND NEW.status = 'Inactive' THEN 'rejected'
+           ELSE NEW.approval_status
+         END,
+         auth_user.created_at,
+         (
+           NEW.is_blocked
+           OR (
+             NEW.status = 'Inactive'
+             AND NEW.approval_status = 'approved'
+           )
+         ),
+         NEW.must_set_password
+    FROM auth.users AS auth_user
+   WHERE auth_user.id = NEW.auth_user_id
+  ON CONFLICT (id) DO UPDATE
+    SET first_name = EXCLUDED.first_name,
+        last_name = EXCLUDED.last_name,
+        email = EXCLUDED.email,
+        role = EXCLUDED.role,
+        approval_status = EXCLUDED.approval_status,
+        is_blocked = EXCLUDED.is_blocked,
+        must_change_password = EXCLUDED.must_change_password;
+  RETURN NEW;
+END;
+$$;
+
+DO $$
+BEGIN
+  PERFORM set_config('app.current_user', 'system', true);
+
+  INSERT INTO public.app_user (
+    auth_user_id,
+    first_name,
+    last_name,
+    email,
+    role_id,
+    is_blocked,
+    approval_status,
+    must_set_password,
+    status
+  )
+  SELECT profile.id,
+         btrim(profile.first_name),
+         btrim(profile.last_name),
+         lower(btrim(profile.email)),
+         role.id,
+         profile.is_blocked,
+         CASE
+           WHEN profile.approval_status IN ('active', 'approved') THEN 'approved'
+           ELSE 'pending'
+         END,
+         profile.must_change_password,
+         CASE
+           WHEN profile.approval_status = 'rejected' THEN 'Inactive'
+           ELSE 'Active'
+         END
+    FROM public.profiles AS profile
+    JOIN public.role AS role
+      ON lower(role.name) = profile.role
+   WHERE NOT EXISTS (
+     SELECT 1
+       FROM public.app_user AS existing
+      WHERE existing.auth_user_id = profile.id
+   );
+
+  INSERT INTO public.profiles (
+    id,
+    first_name,
+    last_name,
+    email,
+    role,
+    approval_status,
+    created_at,
+    is_blocked,
+    must_change_password
+  )
+  SELECT app_user.auth_user_id,
+         app_user.first_name,
+         app_user.last_name,
+         lower(btrim(app_user.email)),
+         lower(role.name),
+         CASE
+           WHEN app_user.approval_status = 'pending'
+             AND app_user.status = 'Inactive' THEN 'rejected'
+           ELSE app_user.approval_status
+         END,
+         auth_user.created_at,
+         (
+           app_user.is_blocked
+           OR (
+             app_user.status = 'Inactive'
+             AND app_user.approval_status = 'approved'
+           )
+         ),
+         app_user.must_set_password
+    FROM public.app_user AS app_user
+    JOIN public.role AS role ON role.id = app_user.role_id
+    JOIN auth.users AS auth_user ON auth_user.id = app_user.auth_user_id
+   WHERE NOT EXISTS (
+     SELECT 1
+       FROM public.profiles AS existing
+      WHERE existing.id = app_user.auth_user_id
+   );
+  IF EXISTS (
+    SELECT 1
+      FROM public.profiles AS profile
+      FULL JOIN public.app_user AS app_user
+        ON app_user.auth_user_id = profile.id
+     WHERE profile.id IS NULL OR app_user.id IS NULL
+  ) THEN
+    RAISE EXCEPTION
+      'Profile/app_user synchronization did not produce a one-to-one account mapping.';
+  END IF;
+END;
+$$;
+
 DROP TRIGGER IF EXISTS profiles_compat_write ON public.profiles;
 CREATE TRIGGER profiles_compat_write
-  INSTEAD OF INSERT OR UPDATE ON public.profiles
+  BEFORE INSERT OR UPDATE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.profiles_compat_write();
+
+DROP TRIGGER IF EXISTS app_user_compat_sync_profile ON public.app_user;
+CREATE TRIGGER app_user_compat_sync_profile
+  AFTER INSERT OR UPDATE OF
+    first_name,
+    last_name,
+    email,
+    role_id,
+    is_blocked,
+    approval_status,
+    must_set_password,
+    status
+  ON public.app_user
+  FOR EACH ROW EXECUTE FUNCTION public.app_user_compat_sync_profile();
+
+CREATE OR REPLACE FUNCTION public.user_permission_compat_sync_rights()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  target_auth_id uuid;
+  grantor_auth_id uuid;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    SELECT app_user.auth_user_id
+      INTO target_auth_id
+      FROM public.app_user AS app_user
+     WHERE app_user.id = OLD.user_id;
+    DELETE FROM public.user_rights
+     WHERE user_id = target_auth_id
+       AND right_id = OLD.right_id;
+    RETURN OLD;
+  END IF;
+
+  IF TG_OP = 'UPDATE'
+    AND (
+      OLD.user_id IS DISTINCT FROM NEW.user_id
+      OR OLD.right_id IS DISTINCT FROM NEW.right_id
+    ) THEN
+    SELECT app_user.auth_user_id
+      INTO target_auth_id
+      FROM public.app_user AS app_user
+     WHERE app_user.id = OLD.user_id;
+    DELETE FROM public.user_rights
+     WHERE user_id = target_auth_id
+       AND right_id = OLD.right_id;
+  END IF;
+
+  IF NEW.status = 'Active' THEN
+    SELECT target.auth_user_id, grantor.auth_user_id
+      INTO target_auth_id, grantor_auth_id
+      FROM public.app_user AS target
+      JOIN public.app_user AS grantor
+        ON grantor.id = NEW.granted_by
+     WHERE target.id = NEW.user_id;
+    IF target_auth_id IS NULL OR grantor_auth_id IS NULL THEN
+      RAISE EXCEPTION
+        'An active permission must map to existing authenticated accounts.';
+    END IF;
+
+    INSERT INTO public.user_rights (user_id, right_id, granted_by, granted_at)
+    VALUES (target_auth_id, NEW.right_id, grantor_auth_id, NEW.granted_at)
+    ON CONFLICT (user_id, right_id)
+    DO UPDATE SET granted_by = EXCLUDED.granted_by,
+                  granted_at = EXCLUDED.granted_at;
+  ELSE
+    SELECT app_user.auth_user_id
+      INTO target_auth_id
+      FROM public.app_user AS app_user
+     WHERE app_user.id = NEW.user_id;
+    DELETE FROM public.user_rights
+     WHERE user_id = target_auth_id
+       AND right_id = NEW.right_id;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+      FROM public.user_rights AS legacy
+      LEFT JOIN public.app_user AS target
+        ON target.auth_user_id = legacy.user_id
+      LEFT JOIN public.app_user AS grantor
+        ON grantor.auth_user_id = legacy.granted_by
+      LEFT JOIN public.user_permission AS permission
+        ON permission.user_id = target.id
+       AND permission.right_id = legacy.right_id
+     WHERE legacy.granted_by IS NULL
+        OR target.id IS NULL
+        OR grantor.id IS NULL
+        OR permission.user_id IS NOT NULL
+          AND (
+            permission.status <> 'Active'
+            OR permission.granted_by <> grantor.id
+            OR permission.granted_at IS DISTINCT FROM legacy.granted_at
+          )
+  ) THEN
+    RAISE EXCEPTION
+      'Existing user_rights and user_permission grants conflict or cannot be mapped. Reconcile them before applying this migration.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+      FROM public.user_rights AS legacy
+      JOIN public.app_user AS grantor
+        ON grantor.auth_user_id = legacy.granted_by
+      JOIN public.role AS role
+        ON role.id = grantor.role_id
+     WHERE grantor.status <> 'Active'
+        OR grantor.approval_status <> 'approved'
+        OR grantor.is_blocked
+        OR role.status <> 'Active'
+        OR role.name NOT IN ('Admin', 'Superadmin')
+  ) THEN
+    RAISE EXCEPTION
+      'A legacy rights grantor is not an active Admin or Superadmin. Reconcile the grant before applying this migration.';
+  END IF;
+END;
+$$;
+
+DO $$
+BEGIN
+  PERFORM set_config('app.current_user', 'system', true);
+  INSERT INTO public.user_permission (
+    user_id,
+    right_id,
+    granted_by,
+    granted_at,
+    status
+  )
+  SELECT target.id,
+         legacy.right_id,
+         grantor.id,
+         legacy.granted_at,
+         'Active'
+    FROM public.user_rights AS legacy
+    JOIN public.app_user AS target
+      ON target.auth_user_id = legacy.user_id
+    JOIN public.app_user AS grantor
+      ON grantor.auth_user_id = legacy.granted_by
+  ON CONFLICT (user_id, right_id) DO NOTHING;
+
+  INSERT INTO public.user_rights (user_id, right_id, granted_by, granted_at)
+  SELECT target.auth_user_id,
+         permission.right_id,
+         grantor.auth_user_id,
+         permission.granted_at
+    FROM public.user_permission AS permission
+    JOIN public.app_user AS target ON target.id = permission.user_id
+    JOIN public.app_user AS grantor ON grantor.id = permission.granted_by
+   WHERE permission.status = 'Active'
+  ON CONFLICT (user_id, right_id)
+  DO UPDATE SET granted_by = EXCLUDED.granted_by,
+                granted_at = EXCLUDED.granted_at;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS user_permission_compat_sync_rights
+  ON public.user_permission;
+CREATE TRIGGER user_permission_compat_sync_rights
+  AFTER INSERT OR UPDATE OR DELETE ON public.user_permission
+  FOR EACH ROW EXECUTE FUNCTION public.user_permission_compat_sync_rights();
 
 CREATE OR REPLACE FUNCTION public.save_user_rights(
   p_actor_id uuid,
@@ -490,6 +900,8 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.profiles_compat_write() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.app_user_compat_sync_profile() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.user_permission_compat_sync_rights() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.save_user_rights(uuid, uuid, bigint[])
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.save_user_rights(uuid, uuid, bigint[])
