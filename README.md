@@ -52,12 +52,20 @@ review and apply these migrations in order:
 1. `db/migrations/20261207100000_department_crud.sql`
 2. `db/migrations/20261207110000_app_user_compatibility.sql`
 
-The compatibility migration exposes the app's `profiles` and `user_rights`
-expectations through restricted views and server-only functions. It changes
-database grants and audit triggers, so apply it only to an approved target.
+The compatibility migration preserves the existing physical `profiles` and
+`user_rights` tables, including their foreign keys, policies, grants, and
+triggers, and synchronizes them with `app_user` and `user_permission`. It
+refuses to proceed when matching account or rights data conflicts; reconcile
+those rows explicitly rather than automatically changing roles or grants.
+Review the migration against the target schema before applying it.
+The read-only Hope ERP Development preflight found a matching account whose
+profile role is Admin while its `app_user` role is Superadmin, so the migration
+will stop there until the data owner explicitly reconciles that role.
 After both migrations, run `supabase/tests/department_crud.sql`; it exercises
 authorization and create/edit/deactivate/restore behavior in a transaction
-that rolls back its changes. Run the focused application tests with
+that rolls back its changes. Run `supabase/tests/app_user_compatibility.sql` to
+verify account and permission synchronization; it also rolls back its changes.
+Run the focused application tests with
 `npm run test:departments`.
 ## Customer list
 
