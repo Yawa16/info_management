@@ -32,7 +32,7 @@ export function getCurrentProductPrices(
       !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
       || effectiveDate > asOfDate
       || !Number.isFinite(unitPrice)
-      || unitPrice < 0
+      || unitPrice <= 0
     ) continue;
     const current = prices[productCode];
     if (!current || effectiveDate > current.effectiveDate) {

@@ -39,6 +39,9 @@ export async function deleteProductPrice(
   });
   if (error) {
     console.error("Unable to delete product price.", { code: error.code, message: error.message });
+    if (error.message.includes("inactive")) {
+      return { status: "error", message: "This product or price is inactive. Refresh the page and try again." };
+    }
     if (error.message.includes("not found")) {
       return { status: "error", message: "This product price could not be found." };
     }
@@ -70,8 +73,8 @@ export async function editProductPrice(
     return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   for (const date of [originalEffectiveDate, effectiveDate]) {
@@ -126,8 +129,8 @@ export async function addProductPrice(
     return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { status: "error", message: "Unit price must be between 0 and 99,999,999.99." };
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
   }
 
   const effective = new Date(`${effectiveDate}T00:00:00Z`);
