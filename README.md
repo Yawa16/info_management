@@ -38,6 +38,27 @@ development project after confirmation from the DB Admin.
 
 Use `npm run typecheck` and `npm run build` to verify the project.
 
+## Department management
+
+The `/human-resources/departments` page uses the Production `public.department`
+columns `deptcode` (up to 3 characters), `deptname` (up to 20 characters),
+`is_deleted`, and `stamp`. Regular Users need the matching
+`HR_DEPARTMENT_ADD`, `HR_DEPARTMENT_EDIT`, or `HR_DEPARTMENT_DELETE` right;
+Admins and Superadmins manage departments directly.
+
+For projects using the Production `app_user` and `user_permission` schema,
+review and apply these migrations in order:
+
+1. `db/migrations/20261207100000_department_crud.sql`
+2. `db/migrations/20261207110000_app_user_compatibility.sql`
+
+The compatibility migration exposes the app's `profiles` and `user_rights`
+expectations through restricted views and server-only functions. It changes
+database grants and audit triggers, so apply it only to an approved target.
+After both migrations, run `supabase/tests/department_crud.sql`; it exercises
+authorization and create/edit/deactivate/restore behavior in a transaction
+that rolls back its changes. Run the focused application tests with
+`npm run test:departments`.
 ## Customer list
 
 The `/customers` page requires the DB Admin's `public.customer` schema with
