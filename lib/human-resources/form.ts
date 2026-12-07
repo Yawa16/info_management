@@ -3,7 +3,7 @@ export type JobFormValues = {
   description: string;
 };
 
-const JOB_CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{0,9}$/;
+const JOB_CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{0,3}$/;
 
 export function validateJobForm(formData: FormData) {
   const code = formData.get("code");
@@ -18,11 +18,11 @@ export function validateJobForm(formData: FormData) {
   };
   if (!values.code) return { error: "Job code is required." } as const;
   if (!JOB_CODE_PATTERN.test(values.code)) {
-    return { error: "Enter a valid job code (up to 10 letters, numbers, hyphens, or underscores)." } as const;
+    return { error: "Enter a valid job code (up to 4 letters, numbers, hyphens, or underscores)." } as const;
   }
   if (!values.description) return { error: "Job description is required." } as const;
-  if (values.description.length > 50) {
-    return { error: "Job description must be at most 50 characters." } as const;
+  if (values.description.length > 20) {
+    return { error: "Job description must be at most 20 characters." } as const;
   }
   return { values } as const;
 }

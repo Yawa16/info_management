@@ -10,8 +10,10 @@ DECLARE
   edit_right bigint;
   delete_right bigint;
   read_right bigint;
-  test_job_code text := 'T-' || upper(substr(md5(random()::text), 1, 6));
+  test_job_code text := 'T' || upper(substr(md5(random()::text), 1, 3));
   current_stamp text;
+  regular_actor text;
+  manager_actor text;
   rejected boolean;
 BEGIN
   SELECT id INTO manager FROM public.profiles
@@ -32,6 +34,11 @@ BEGIN
     RAISE EXCEPTION 'Job RLS is disabled.';
   END IF;
 
+  PERFORM set_config('app.current_user', regular_user::text, true);
+  regular_actor := public.audit_user();
+  PERFORM set_config('app.current_user', manager::text, true);
+  manager_actor := public.audit_user();
+
   DELETE FROM public.user_rights
   WHERE user_id = regular_user AND right_id IN (add_right, edit_right, delete_right);
   rejected := false;
@@ -46,9 +53,9 @@ BEGIN
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, add_right, manager);
   PERFORM public.save_job_form(regular_user, test_job_code, 'Job CRUD test', false);
-  SELECT stamp INTO current_stamp FROM public.job
+  SELECT stamp INTO current_stamp FROM public.job_management
   WHERE job_code = test_job_code AND status = 'Active';
-  IF current_stamp IS NULL OR current_stamp NOT LIKE ('CREATED ' || regular_user::text || ' %') THEN
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('CREATED ' || regular_actor || ' %') THEN
     RAISE EXCEPTION 'Created job status or stamp was incorrect.';
   END IF;
 
@@ -64,9 +71,9 @@ BEGIN
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, edit_right, manager);
   PERFORM public.save_job_form(regular_user, test_job_code, 'Job CRUD edited', true);
-  SELECT stamp INTO current_stamp FROM public.job
+  SELECT stamp INTO current_stamp FROM public.job_management
   WHERE job_code = test_job_code AND job_desc = 'Job CRUD edited';
-  IF current_stamp IS NULL OR current_stamp NOT LIKE ('EDITED ' || regular_user::text || ' %') THEN
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('EDITED ' || regular_actor || ' %') THEN
     RAISE EXCEPTION 'Edited job or stamp was incorrect.';
   END IF;
 
@@ -91,9 +98,9 @@ BEGIN
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, delete_right, manager);
   PERFORM public.change_job_status(regular_user, test_job_code, 'delete');
-  SELECT stamp INTO current_stamp FROM public.job
+  SELECT stamp INTO current_stamp FROM public.job_management
   WHERE job_code = test_job_code AND status = 'Inactive';
-  IF current_stamp IS NULL OR current_stamp NOT LIKE ('DELETED ' || regular_user::text || ' %') THEN
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('DELETED ' || regular_actor || ' %') THEN
     RAISE EXCEPTION 'Soft-deleted job or stamp was incorrect.';
   END IF;
 
@@ -107,9 +114,9 @@ BEGIN
   IF NOT rejected THEN RAISE EXCEPTION 'Regular User restore was accepted.'; END IF;
 
   PERFORM public.change_job_status(manager, test_job_code, 'restore');
-  SELECT stamp INTO current_stamp FROM public.job
+  SELECT stamp INTO current_stamp FROM public.job_management
   WHERE job_code = test_job_code AND status = 'Active';
-  IF current_stamp IS NULL OR current_stamp NOT LIKE ('RESTORED ' || manager::text || ' %') THEN
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('RESTORED ' || manager_actor || ' %') THEN
     RAISE EXCEPTION 'Restored job or stamp was incorrect.';
   END IF;
 

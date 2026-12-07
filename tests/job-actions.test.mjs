@@ -36,13 +36,13 @@ function actionHarness(allowed, { role = "user", rpcError = null } = {}) {
 
 function validForm() {
   const form = new FormData();
-  form.set("code", "J-001");
+  form.set("code", "J001");
   form.set("description", "Software Engineer");
   return form;
 }
 
 test("server requires the matching Job Add or Edit right", async () => {
-  for (const [code, action] of [[null, "job_add"], ["J-001", "job_edit"]]) {
+  for (const [code, action] of [[null, "job_add"], ["J001", "job_edit"]]) {
     const { saveJob, calls } = actionHarness(false);
     const result = await saveJob(code, validForm());
     assert.equal(result.status, "error");
@@ -59,7 +59,7 @@ test("authorized saves validate fields and pass the actor to the RPC", async () 
   const rpc = calls.find((call) => call.name);
   assert.equal(rpc.name, "save_job_form");
   assert.equal(rpc.args.p_actor_id, "actor-id");
-  assert.equal(rpc.args.p_job_code, "J-001");
+  assert.equal(rpc.args.p_job_code, "J001");
   assert.equal(rpc.args.p_job_desc, "Software Engineer");
   assert.equal(rpc.args.p_is_edit, false);
   assert.equal(calls.at(-1).revalidate, "/human-resources/jobs");
@@ -74,24 +74,24 @@ test("invalid fields and attempts to change a job code never reach the database"
 
   const changedCode = actionHarness(true);
   const changedForm = validForm();
-  changedForm.set("code", "J-002");
-  assert.match((await changedCode.saveJob("J-001", changedForm)).message, /cannot be changed/);
+  changedForm.set("code", "J002");
+  assert.match((await changedCode.saveJob("J001", changedForm)).message, /cannot be changed/);
   assert.equal(changedCode.calls.some((call) => call.name), false);
 
   const edit = actionHarness(true);
-  assert.equal((await edit.saveJob("J-001", validForm())).status, "success");
+  assert.equal((await edit.saveJob("J001", validForm())).status, "success");
   assert.equal(edit.calls.find((call) => call.name).args.p_is_edit, true);
 });
 
 test("delete requires Job Delete and restore requires a manager", async () => {
   const noDelete = actionHarness(false);
-  const deniedDelete = await noDelete.changeJobStatus("J-001", "delete");
+  const deniedDelete = await noDelete.changeJobStatus("J001", "delete");
   assert.match(deniedDelete.message, /permission/);
   assert.equal(noDelete.calls[0].action, "job_delete");
   assert.equal(noDelete.calls.some((call) => call.name), false);
 
   const regularUser = actionHarness(true);
-  const deniedRestore = await regularUser.changeJobStatus("J-001", "restore");
+  const deniedRestore = await regularUser.changeJobStatus("J001", "restore");
   assert.match(deniedRestore.message, /Admin or Superadmin/);
   assert.equal(regularUser.calls.some((call) => call.name), false);
 });
@@ -99,12 +99,12 @@ test("delete requires Job Delete and restore requires a manager", async () => {
 test("authorized status changes use the actor and preserve the requested operation", async () => {
   for (const [role, operation] of [["user", "delete"], ["admin", "restore"], ["superadmin", "restore"]]) {
     const { changeJobStatus, calls } = actionHarness(true, { role });
-    const result = await changeJobStatus("J-001", operation);
+    const result = await changeJobStatus("J001", operation);
     assert.equal(result.status, "success");
     const rpc = calls.find((call) => call.name);
     assert.equal(rpc.name, "change_job_status");
     assert.equal(rpc.args.p_actor_id, "actor-id");
-    assert.equal(rpc.args.p_job_code, "J-001");
+    assert.equal(rpc.args.p_job_code, "J001");
     assert.equal(rpc.args.p_operation, operation);
     assert.equal(calls.at(-1).revalidate, "/human-resources/jobs");
   }
@@ -113,10 +113,10 @@ test("authorized status changes use the actor and preserve the requested operati
 test("invalid status actions and database failures are returned without refresh", async () => {
   const invalid = actionHarness(true);
   assert.equal((await invalid.changeJobStatus("", "delete")).status, "error");
-  assert.equal((await invalid.changeJobStatus("J-001", "other")).status, "error");
+  assert.equal((await invalid.changeJobStatus("J001", "other")).status, "error");
   assert.equal(invalid.calls.some((call) => call.name), false);
 
   const failure = actionHarness(true, { rpcError: { code: "XX000", message: "database error" } });
-  assert.equal((await failure.changeJobStatus("J-001", "delete")).status, "error");
+  assert.equal((await failure.changeJobStatus("J001", "delete")).status, "error");
   assert.equal(failure.calls.some((call) => call.revalidate), false);
 });

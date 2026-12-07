@@ -27,6 +27,7 @@ test("regular users are restricted to active jobs without status metadata", asyn
 
   assert.equal(requests.length, 1);
   assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
+  assert.equal(requests[0].request.pathname, "/rest/v1/job_management");
   assert.equal(requests[0].request.searchParams.get("select"), "job_code,job_desc");
   assert.equal(result.counts, null);
 });

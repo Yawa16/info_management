@@ -57,7 +57,7 @@ export default function JobForm({ job }: { job?: Job }) {
             Job Code
             <input
               defaultValue={job?.job_code ?? ""}
-              maxLength={10}
+              maxLength={4}
               name="code"
               readOnly={Boolean(job)}
               required
@@ -67,7 +67,7 @@ export default function JobForm({ job }: { job?: Job }) {
             Job Description
             <input
               defaultValue={job?.job_desc ?? ""}
-              maxLength={50}
+              maxLength={20}
               name="description"
               required
             />

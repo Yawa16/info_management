@@ -240,13 +240,15 @@ stamp or restore a job. Delete changes status to Inactive and preserves the
 record. Job RLS remains enabled with no direct-client access policies; trusted
 server operations use the service-role client after authorization.
 
-The additive migration
-`db/migrations/20261208001400_job_management.sql` seeds the missing Job Read
-right and adds the create/edit and status RPCs. It has not been applied to a
-shared Supabase project. Have the DB Admin review and approve it before applying,
-then run `supabase/tests/job_crud.sql` on an approved test database; the test
-rolls back all Job and rights changes. Run the focused application tests with
-`npm run test:jobs`.
+The additive migrations seed the missing Job Read right and add the create/edit
+and status RPCs. `20261208001500_job_legacy_compatibility.sql` also exposes a
+service-role-only normalized read view and supports both the legacy Job columns
+(`jobcode`, `jobdesc`, `is_deleted`) and the normalized columns. For the live
+legacy schema, Job Code is limited to 4 characters and Job Description to 20.
+This preserves existing foreign keys and legacy clients while keeping RLS enabled
+on `job`.
+Run `supabase/tests/job_crud.sql` on an approved test database; it rolls back all
+Job and rights changes. Run the focused application tests with `npm run test:jobs`.
 
 ## Supabase scaffold
 

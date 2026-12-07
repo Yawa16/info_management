@@ -11,7 +11,7 @@ export type JobActionResult =
   | { status: "success" }
   | { status: "error"; message: string };
 
-const JOB_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,9}$/;
+const JOB_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,3}$/;
 
 export async function saveJob(
   jobCode: string | null,

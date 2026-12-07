@@ -44,7 +44,7 @@ export async function loadJobs(
   const filter = search ? searchFilter(search) : null;
   const from = (page - 1) * PAGE_SIZE;
   let rowsQuery = client
-    .from("job")
+    .from("job_management")
     .select(
       isManager ? "job_code,job_desc,status,stamp" : "job_code,job_desc",
       { count: "exact" },
@@ -55,7 +55,7 @@ export async function loadJobs(
   if (filter) rowsQuery = rowsQuery.or(filter);
 
   const countStatus = (value: "Active" | "Inactive") => {
-    let query = client.from("job").select("job_code", { count: "exact", head: true }).eq("status", value);
+    let query = client.from("job_management").select("job_code", { count: "exact", head: true }).eq("status", value);
     if (filter) query = query.or(filter);
     return query;
   };
