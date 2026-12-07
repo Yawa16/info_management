@@ -122,6 +122,18 @@ Run `supabase/tests/product_list.sql` on an approved test database after
 applying them; it rolls back its changes. Run the focused tests with
 `npm run test:products`.
 
+## Product create
+
+Users with `PRODUCT_ADD` can open the Add Product form. Description and Unit
+are required; the database assigns the product code. Successful submissions
+show visible status feedback, and validation or save failures remain in the
+form. The server calls the service-role-only `save_product_form` RPC.
+
+The DB Admin must review and apply
+`db/migrations/20261122080000_product_create_form.sql` to an approved database
+before enabling product creation. Run focused application checks with
+`npm run test:product-create`.
+
 ## Supabase scaffold
 
 The reusable Supabase clients are in `lib/supabase/client.ts` for browser
