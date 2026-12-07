@@ -16,6 +16,7 @@ DECLARE
   column_list text;
   value_list text;
   current_price numeric;
+  null_date_rejected boolean := false;
 BEGIN
   IF to_regprocedure('public.get_current_product_price(text,date)') IS NULL THEN
     RAISE EXCEPTION 'get_current_product_price RPC is missing.';
@@ -52,6 +53,19 @@ BEGIN
   LIMIT 1;
   IF product_code IS NULL THEN
     RAISE EXCEPTION 'Test requires an active Product with a valid product code.';
+  END IF;
+
+  BEGIN
+    PERFORM public.get_current_product_price(product_code, NULL);
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Invalid as-of date.' THEN
+      null_date_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  IF NOT null_date_rejected THEN
+    RAISE EXCEPTION 'Expected NULL as-of date to be rejected.';
   END IF;
 
   FOR days_back IN 1..3650 LOOP

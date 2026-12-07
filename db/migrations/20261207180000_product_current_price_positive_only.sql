@@ -18,6 +18,9 @@ BEGIN
   IF p_prod_code IS NULL OR p_prod_code !~ '^(P-[0-9]{1,8}|[A-Z]{2}[0-9]{4})$' THEN
     RAISE EXCEPTION 'Invalid product code.';
   END IF;
+  IF p_as_of_date IS NULL THEN
+    RAISE EXCEPTION 'Invalid as-of date.';
+  END IF;
 
   SELECT CASE WHEN EXISTS (
     SELECT 1 FROM information_schema.columns
