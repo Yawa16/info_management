@@ -8,6 +8,7 @@ DECLARE
   add_right bigint;
   edit_right bigint;
   delete_right bigint;
+  call_rejected boolean;
 BEGIN
   SELECT id INTO regular_user FROM public.profiles
   WHERE role = 'user' AND NOT is_blocked
@@ -29,21 +30,48 @@ BEGIN
 
   product_code := public.save_product_form(admin_user, 'Price rights test', 'pair');
 
+  call_rejected := false;
   BEGIN
     PERFORM public.add_product_price(regular_user, product_code, current_date, 10);
   EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'Product price add permission required.' THEN RAISE; END IF;
+    IF SQLERRM = 'Product price add permission required.' THEN
+      call_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
   END;
+  IF NOT call_rejected THEN
+    RAISE EXCEPTION 'Unauthorized product price Add unexpectedly succeeded.';
+  END IF;
+
+  call_rejected := false;
   BEGIN
     PERFORM public.edit_product_price(regular_user, product_code, current_date, current_date, 11);
   EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'Product price edit permission required.' THEN RAISE; END IF;
+    IF SQLERRM = 'Product price edit permission required.' THEN
+      call_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
   END;
+  IF NOT call_rejected THEN
+    RAISE EXCEPTION 'Unauthorized product price Edit unexpectedly succeeded.';
+  END IF;
+
+  call_rejected := false;
   BEGIN
     PERFORM public.delete_product_price(regular_user, product_code, current_date);
   EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'Product price delete permission required.' THEN RAISE; END IF;
+    IF SQLERRM = 'Product price delete permission required.' THEN
+      call_rejected := true;
+    ELSE
+      RAISE;
+    END IF;
   END;
+  IF NOT call_rejected THEN
+    RAISE EXCEPTION 'Unauthorized product price Delete unexpectedly succeeded.';
+  END IF;
+
   IF has_function_privilege('anon', 'public.add_product_price(uuid,text,date,numeric)', 'EXECUTE')
     OR has_function_privilege('authenticated', 'public.add_product_price(uuid,text,date,numeric)', 'EXECUTE')
     OR has_function_privilege('anon', 'public.edit_product_price(uuid,text,date,date,numeric)', 'EXECUTE')
