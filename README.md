@@ -51,6 +51,7 @@ review and apply these migrations in order:
 
 1. `db/migrations/20261207100000_department_crud.sql`
 2. `db/migrations/20261207110000_app_user_compatibility.sql`
+3. `db/migrations/20261208001300_department_enable_rls.sql`
 
 The compatibility migration preserves the existing physical `profiles` and
 `user_rights` tables, including their foreign keys, policies, grants, and
@@ -58,10 +59,13 @@ triggers, and synchronizes them with `app_user` and `user_permission`. It
 refuses to proceed when matching account or rights data conflicts; reconcile
 those rows explicitly rather than automatically changing roles or grants.
 Review the migration against the target schema before applying it.
-The read-only Hope ERP Development preflight found a matching account whose
-profile role is Admin while its `app_user` role is Superadmin, so the migration
-will stop there until the data owner explicitly reconciles that role.
-After both migrations, run `supabase/tests/department_crud.sql`; it exercises
+The Hope ERP Development preflight found a matching account whose profile role
+was Admin while its `app_user` role was Superadmin; the data owner reconciled
+that mismatch before the compatibility migration was applied.
+The Department RLS migration enables RLS without direct-client policies; the
+Department page and actions use the server-side service-role client after
+authorization checks. Direct `anon` and `authenticated` table access is denied.
+After these migrations, run `supabase/tests/department_crud.sql`; it exercises
 authorization and create/edit/deactivate/restore behavior in a transaction
 that rolls back its changes. Run `supabase/tests/app_user_compatibility.sql` to
 verify account and permission synchronization; it also rolls back its changes.
