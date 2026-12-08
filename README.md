@@ -34,23 +34,6 @@ development project after confirmation from the DB Admin.
    Visit `http://localhost:3000` for the landing page and
    `http://localhost:3000/api/health` to check Supabase connectivity.
 
-## Authentication screen preview
-
-Start the app with `npm run dev`, then open:
-
-- `http://localhost:3000/login` — Sign in
-- `http://localhost:3000/register` — Register
-- `http://localhost:3000/reset-password` — Request a password reset
-- `http://localhost:3000/reset-password/update` — Set a new password after
-  opening a valid password-reset link. Without a valid Supabase session, this
-  route safely redirects to the reset screen.
-
-The PR does not have a hosted preview deployment. Supabase URL and anon key
-configuration is required to run the interactive app because middleware
-refreshes sessions. To review every documented state and the desktop, tablet,
-and mobile wireframes without setting up Supabase, open
-`docs/task-2-auth-wireframes.html` in a browser.
-
 Use `npm run typecheck` and `npm run build` to verify the project.
 
 ## Supabase scaffold
@@ -129,14 +112,15 @@ settings, including the Google OAuth client ID and secret. Copy the Supabase
 provider callback URL into the Google OAuth client's authorized redirect URIs,
 and allow the development app's `/auth/callback` URL in Supabase's redirect
 URL settings. First-time Google sign-ups create regular User profiles with
-pending approval; they do not grant access until an approved Admin or Superadmin
+pending approval; they do not grant access until an Admin or Superadmin
 approves the account.
 
 The login flow checks the profile on the server and rejects users whose
-approval status is pending. Approved Admins and Superadmins can open `/users`
-to approve pending regular User accounts. The server verifies the approver's
-authenticated profile and only updates a target row whose role is `user` and
-status is `pending`. Protected pages must be placed under
+approval status is pending. Approved Admins and Superadmins can open
+`/users` to approve pending regular User accounts. The server verifies the
+approver's authenticated profile and only updates a target row whose role is
+`user` and status is `pending`; Admins cannot view or modify Superadmin
+accounts. Protected pages must be placed under
 `app/(protected)/` so its server layout checks the current Supabase user and
 approval status on every request. Server actions and route handlers that
 access protected data must also check approval status before doing work; the
@@ -152,8 +136,8 @@ approval is exactly `approved` before deploying this check.
 The migration `supabase/migrations/20261101100000_add_login_access_flags.sql`
 adds `must_change_password` and `is_blocked` boolean columns to
 `public.profiles`. Both default to `false`. Apply it to the approved Supabase
-project before deploying the Task 3 login code. The existing profiles RLS
-policies remain enabled and unchanged.
+project before deploying the Task 3 login code. The Task 5 migration keeps
+profiles RLS enabled and adds role-scoped policies for User Management.
 
 Login uses Supabase Auth, which stores password hashes; the application never
 hashes or stores passwords itself. After authentication, the server checks the
@@ -171,3 +155,65 @@ Middleware refreshes Supabase cookies so sessions survive navigation and
 refreshes. Protected pages verify the session and profile server-side on every
 request. Repeated failed sign-in attempts rely on Supabase Auth's configured
 rate limits; review the Auth rate-limit settings in the Supabase project.
+
+## Task 5: User Management
+
+The `/users` page is available only to approved, unblocked Admins and
+Superadmins. Admins see regular User and Admin accounts, but can manage only
+regular Users; Superadmin accounts are omitted. Superadmins can manage other
+accounts of every role. Neither role can manage its own account. The Rights
+control is intentionally disabled as a placeholder for a later task.
+
+The page supports creating a regular, approved User with a cryptographically
+random temporary password, editing account name/email, and blocking or
+unblocking accounts. The generated password is shown after successful
+creation so it can be shared privately. New managed accounts set
+`must_change_password = true` and must visit `/set-password` before reaching
+protected pages. Blocking is confirmed in the browser; the server also
+validates the caller and target on every action. Existing login and protected
+page checks reject blocked accounts.
+
+Apply `supabase/migrations/20261104133000_user_management.sql` only to the
+approved development Supabase project after confirmation from the DB Admin.
+The migration keeps RLS enabled, adds manager-scoped profile read/update
+policies, and limits authenticated profile updates to the name, email, and
+block-status columns. The server actions independently enforce the same role
+and self-management rules. Auth account creation and email changes use the
+server-only service-role client; passwords remain managed by Supabase Auth.
+
+The SQL migration is committed but has not been applied to any Supabase
+project. Verify against the approved development project before deployment;
+do not apply it to production without explicit approval.
+
+## Task 6: Superadmin controls and last-Superadmin protection
+
+The Superadmin-only Pending approvals section on `/users` lists pending
+regular User registrations with Approve and Reject actions. Admins and regular
+Users do not see the section and cannot invoke its actions.
+Approve sets `approval_status = 'active'` and requires first-time password
+setup. Reject sets `approval_status = 'rejected'`; it keeps the Auth/profile
+records for auditability, but rejected profiles cannot sign in to protected
+ERP pages.
+The Superadmin can also promote an active User to Admin or demote an active
+Admin to User in User Management. Every action re-reads the authenticated
+caller and target on the server; Admins cannot invoke these actions.
+
+Before blocking an active Superadmin, the server checks that another active,
+unblocked Superadmin remains. The Task 6 database migration adds a
+`BEFORE UPDATE OF role, approval_status, is_blocked OR DELETE` trigger that
+repeats this invariant inside the database, serializes competing
+demotion/block/delete attempts with a
+transaction-scoped advisory lock, and raises a clear error if an action would
+remove the last active Superadmin. This also protects deletes through the
+`auth.users` foreign-key cascade. RLS stays enabled; the existing manager
+update policy limits role updates to Superadmins and regular User targets for
+Admins, and authenticated clients are not granted direct updates to
+`approval_status`.
+
+The DB Admin should apply
+`supabase/migrations/20261104210000_task6_superadmin_controls.sql` only to
+the approved development project after reviewing it. Confirm whether the DB
+Admin has already applied this exact version. The migration extends
+the status constraint for `active` and `rejected`, refreshes the Task 5 RLS
+authorization functions to accept active Superadmins/Admins, and installs the
+last-Superadmin trigger.
