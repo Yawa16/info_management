@@ -10,6 +10,7 @@ export type AccessSnapshot = {
 
 type RightRow = {
   code: string;
+  status: string;
   mod: { code: string } | { code: string }[] | null;
 };
 
@@ -49,8 +50,9 @@ export async function loadAccessSnapshot(
 
   const { data, error: rightsError } = await client
     .from("user_rights")
-    .select("rights:right_id(code, mod:module_id(code))")
-    .eq("user_id", userId);
+    .select("rights:right_id(code,status, mod:module_id(code))")
+    .eq("user_id", userId)
+    .eq("rights.status", "Active");
 
   if (rightsError) {
     console.error("Unable to load rights for permission check.", {
@@ -64,7 +66,7 @@ export async function loadAccessSnapshot(
   const moduleCodes = new Set<string>();
   for (const row of (data ?? []) as unknown as UserRightRow[]) {
     const right = Array.isArray(row.rights) ? row.rights[0] : row.rights;
-    if (!right) continue;
+    if (!right || right.status !== "Active") continue;
     rightCodes.add(right.code);
     const mod = Array.isArray(right.mod) ? right.mod[0] : right.mod;
     if (mod) moduleCodes.add(mod.code);
