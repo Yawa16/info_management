@@ -371,3 +371,106 @@ export async function approvePendingUser(
     message: "User approved. They can now sign in to Hope.",
   };
 }
+
+export async function rejectPendingUser(
+  _previousState: ApprovalState,
+  formData: FormData,
+): Promise<ApprovalState> {
+  const targetUserIdValue = formData.get("userId");
+  const targetUserId =
+    typeof targetUserIdValue === "string" ? targetUserIdValue.trim() : "";
+
+  const isValidUserId =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      targetUserId,
+    );
+  if (!isValidUserId) {
+    return { status: "error", message: "Select a valid pending user." };
+  }
+
+  let supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
+  try {
+    supabase = await createSupabaseServerClient();
+  } catch (error) {
+    console.error("User rejection is not configured.", error);
+    return {
+      status: "error",
+      message: "Rejection is temporarily unavailable. Please contact support.",
+    };
+  }
+
+  const {
+    data: { user: actor },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError) {
+    console.error("Unable to verify user rejecting account.", authError);
+  }
+  if (!actor) {
+    return {
+      status: "error",
+      message: "Sign in with an Admin or Superadmin account to reject users.",
+    };
+  }
+
+  const adminClient = createSupabaseAdminClient();
+  const actorResult = await adminClient
+    .from("profiles")
+    .select("role, approval_status, is_blocked")
+    .eq("id", actor.id)
+    .maybeSingle();
+
+  if (
+    actorResult.error ||
+    !actorResult.data ||
+    actorResult.data.approval_status !== "approved" ||
+    actorResult.data.is_blocked ||
+    !["admin", "superadmin"].includes(actorResult.data.role)
+  ) {
+    return {
+      status: "error",
+      message: "Only an approved, unblocked Admin or Superadmin can reject users.",
+    };
+  }
+
+  const { data: removedUsers, error: deleteProfileError } = await adminClient
+    .from("profiles")
+    .delete()
+    .eq("id", targetUserId)
+    .eq("role", "user")
+    .eq("approval_status", "pending")
+    .select("id");
+
+  if (deleteProfileError || !removedUsers?.length) {
+    console.error("Unable to reject pending user.", {
+      code: deleteProfileError?.code,
+      message: deleteProfileError?.message,
+      userId: targetUserId,
+      rejectedBy: actor.id,
+    });
+    return {
+      status: "error",
+      message:
+        "That account is no longer pending or we couldn’t reject it. Please try again.",
+    };
+  }
+
+  const { error: deleteAuthError } =
+    await adminClient.auth.admin.deleteUser(targetUserId);
+  if (deleteAuthError) {
+    console.error("Profile removed but Auth user cleanup failed.", {
+      code: deleteAuthError.code,
+      message: deleteAuthError.message,
+      userId: targetUserId,
+      rejectedBy: actor.id,
+    });
+  }
+
+  revalidatePath("/users");
+  revalidatePath("/dashboard");
+  return {
+    status: "success",
+    message: "Access request rejected.",
+  };
+}
