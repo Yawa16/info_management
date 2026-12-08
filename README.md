@@ -361,7 +361,34 @@ and apply it only to an approved target database after confirming the
 Department, Job, and Employee schemas. Run
 `supabase/tests/employee_form.sql` on an approved test database after applying
 the migration; it rolls back all fixture and permission changes. The migration
-has not been applied to Supabase.
+was applied to Hope ERP Development/main on 2026-12-08; checksum
+`d4815594a9815e512b24f363c33ff66d5b394be181c4ae7ca29cc308f63a4292` is recorded
+in `public.schema_migrations`. The rollback-only test passed there; do not
+rerun the migration on that project.
+
+### Employee soft delete and restore
+
+Users with `HR_EMPLOYEE_DELETE` can soft-delete an active employee. Deletion
+marks the employee record inactive without physically deleting it or changing
+its separation date, related records, or JobHistory. Admins and Superadmins
+can restore inactive employees. Both operations are checked in the server
+action and in service-role-only RPCs; the database audit triggers write the
+latest-action stamp. Separation dates remain editable independently through
+the Employee form and must be on or after the hire date.
+The migration removes the Employee-only active-child soft-delete guard so
+related records remain attached; the hard-delete blocker remains in place.
+
+The migration
+`db/migrations/20261208001800_employee_delete_restore.sql` was applied to
+Hope ERP Development/main on 2026-12-08; checksum
+`1d3828449b4a13faec925ab2d6eb1f658f0768dbbbd6a35e53186b6c0156122f` is recorded
+in `public.schema_migrations`. The rollback-only test passed there and the
+employee RPCs, RLS, and hard-delete blocker were verified. Do not rerun this
+migration on that project. For another approved test database, confirm the
+Employee schema and existing `HR_EMPLOYEE_DELETE` right before applying it;
+`supabase/tests/employee_delete_restore.sql` rolls back its fixture and
+permission changes. Run the focused application tests with
+`npm run test:employees`.
 
 ## Supabase scaffold
 
@@ -412,12 +439,23 @@ and target project. The project shown in the earlier screenshots is marked
 Production and already contains an `app_user` table, so do not apply this
 migration there or create duplicate user data without explicit approval.
 
-New registrations are not signed into the application. Authentication and
-email-confirmation links return through `/auth/callback`. In the development
-Supabase project's Authentication → URL Configuration, set the Site URL to
-the local origin and allow the callback URLs, for example
-`http://localhost:3000/auth/callback` and
-`http://localhost:3000/auth/callback?flow=registration` and
+Registration asks only for first name, last name, and email. The server creates
+a cryptographically random initial Supabase Auth password, which is never
+shown or stored by the application, and creates a pending regular User profile
+with `must_change_password = true`. If email confirmation is enabled, the user
+must follow the confirmation link first. The authenticated user then remains on
+`/approval-pending`, which checks approval status. After a Superadmin approves
+the account, the app emails the user a secure password setup link. After setting
+a password, the user is signed out and must sign in with their email and new
+password.
+
+Authentication and email-confirmation links return through `/auth/callback`.
+In the development Supabase project's Authentication → URL Configuration, set
+the Site URL to the local origin and allow the callback URLs, for example
+`http://localhost:3000/auth/callback`,
+`http://localhost:3000/auth/callback?flow=email-registration`,
+`http://localhost:3000/auth/callback?flow=managed-registration`,
+`http://localhost:3000/auth/callback?flow=registration`, and
 `http://localhost:3000/auth/callback?flow=recovery&next=/reset-password/update`.
 Password reset links return to `/reset-password/update`; after a successful
 password change, the user is signed out and must sign in again. Expired or
@@ -439,15 +477,15 @@ settings, including the Google OAuth client ID and secret. Copy the Supabase
 provider callback URL into the Google OAuth client's authorized redirect URIs,
 and allow the development app's `/auth/callback` URL in Supabase's redirect
 URL settings. First-time Google sign-ups create regular User profiles with
-pending approval; they do not grant access until an Admin or Superadmin
-approves the account.
+pending approval; they do not grant access until a Superadmin approves the
+account.
 
 The login flow checks the profile on the server and rejects users whose
-approval status is pending. Approved Admins and Superadmins can open
-`/users` to approve pending regular User accounts. The server verifies the
-approver's authenticated profile and only updates a target row whose role is
-`user` and status is `pending`; Admins cannot view or modify Superadmin
-accounts. Protected pages must be placed under
+approval status is pending. Superadmins can open `/users` to approve or reject
+pending regular User accounts; approval sends a secure password setup link.
+The server verifies the approver's authenticated profile and only updates a
+target row whose role is `user` and status is `pending`; Admins cannot view or
+modify Superadmin accounts. Protected pages must be placed under
 `app/(protected)/` so its server layout checks the current Supabase user and
 approval status on every request. Server actions and route handlers that
 access protected data must also check approval status before doing work; the
@@ -456,7 +494,8 @@ layout is not a substitute for authorization in data operations.
 The registration action always sets `role = 'user'` and
 `approval_status = 'pending'` on the server and never accepts those values
 from the browser. Confirm with the DB Admin that the status used after
-approval is exactly `approved` before deploying this check.
+approval is exactly `active`; existing `approved` profiles remain accepted for
+compatibility.
 
 ## Login and first-time password setup
 
@@ -468,15 +507,17 @@ profiles RLS enabled and adds role-scoped policies for User Management.
 
 Login uses Supabase Auth, which stores password hashes; the application never
 hashes or stores passwords itself. After authentication, the server checks the
-profile. Pending and blocked accounts are signed out and shown an appropriate
-message. Approved accounts with `must_change_password = true` are redirected
-to `/set-password` while signed in. After the password is changed, the server
-clears that profile flag. Forgot Password remains a separate email-reset flow.
+profile. Pending, rejected, and blocked accounts are signed out and shown an appropriate
+message. Active non-Superadmin accounts with `must_change_password = true` are
+signed out and shown instructions to use the secure password setup email link.
+After the password is changed, the server clears that profile flag.
+Superadmin sign-in is not blocked by this regular-user setup flag. Forgot
+Password remains an email-reset flow.
 Admin-created temporary accounts must have this flag set to `true` by the
 trusted server-side account creation flow. The `/users` page provides an
 Admin/Superadmin-only form to create regular User accounts with temporary
-passwords; it creates the Auth user and approved profile server-side and
-requires a password change at first sign-in.
+passwords; it creates the Auth user and approved profile server-side and requires
+secure password setup before protected pages are available.
 
 Middleware refreshes Supabase cookies so sessions survive navigation and
 refreshes. Protected pages verify the session and profile server-side on every
@@ -495,10 +536,11 @@ The page supports creating a regular, approved User with a cryptographically
 random temporary password, editing account name/email, and blocking or
 unblocking accounts. The generated password is shown after successful
 creation so it can be shared privately. New managed accounts set
-`must_change_password = true` and must visit `/set-password` before reaching
-protected pages. Blocking is confirmed in the browser; the server also
-validates the caller and target on every action. Existing login and protected
-page checks reject blocked accounts.
+`must_change_password = true`; users must follow the secure password setup link
+or request one with Forgot Password before reaching protected pages. Blocking
+is confirmed in the browser; the server also validates the caller and target
+on every action. Existing login and protected page checks reject blocked
+accounts.
 
 Apply `supabase/migrations/20261104133000_user_management.sql` only to the
 approved development Supabase project after confirmation from the DB Admin.
@@ -517,10 +559,10 @@ do not apply it to production without explicit approval.
 The Superadmin-only Pending approvals section on `/users` lists pending
 regular User registrations with Approve and Reject actions. Admins and regular
 Users do not see the section and cannot invoke its actions.
-Approve sets `approval_status = 'active'` and requires first-time password
-setup. Reject sets `approval_status = 'rejected'`; it keeps the Auth/profile
-records for auditability, but rejected profiles cannot sign in to protected
-ERP pages.
+Approve sets `approval_status = 'active'`, requires first-time password setup,
+and sends the user a secure setup link. Reject sets
+`approval_status = 'rejected'`; it keeps the Auth/profile records for
+auditability, but rejected profiles cannot sign in to protected ERP pages.
 The Superadmin can also promote an active User to Admin or demote an active
 Admin to User in User Management. Every action re-reads the authenticated
 caller and target on the server; Admins cannot invoke these actions.

@@ -1,10 +1,17 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSiteUrl } from "@/lib/site-url";
+import {
+  getPasswordRecoveryRedirectUrl,
+  getSiteUrl,
+} from "@/lib/site-url";
 import type {
   GoogleAuthState,
   LoginState,
@@ -22,8 +29,6 @@ function validateRegistration(formData: FormData) {
   const firstName = getFormValue(formData, "firstName");
   const lastName = getFormValue(formData, "lastName");
   const email = getFormValue(formData, "email").toLowerCase();
-  const passwordValue = formData.get("password");
-  const password = typeof passwordValue === "string" ? passwordValue : "";
   const fieldErrors: NonNullable<RegisterState["fieldErrors"]> = {};
 
   if (!firstName || firstName.length > 80) {
@@ -41,16 +46,10 @@ function validateRegistration(formData: FormData) {
     fieldErrors.email = "Enter a valid email address.";
   }
 
-  if (password.length < 8 || password.length > 128) {
-    fieldErrors.password =
-      "Password must be between 8 and 128 characters.";
-  }
-
   return {
     firstName,
     lastName,
     email,
-    password,
     fieldErrors,
   };
 }
@@ -163,8 +162,21 @@ export async function loginUser(
     };
   }
 
-  if (access.mustChangePassword) {
-    redirect("/set-password");
+  if (requiresPasswordSetup(access)) {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      console.error("Unable to end first-login session before password setup.", {
+        code: signOutError.code,
+        message: signOutError.message,
+        userId: data.user.id,
+      });
+    }
+
+    return {
+      status: "error",
+      message:
+        "Your account is approved. Use a secure password setup link from your email before signing in. If you don’t have one, select Forgot password to request it.",
+    };
   }
 
   redirect("/dashboard");
@@ -187,12 +199,8 @@ export async function requestPasswordReset(
 
   try {
     const supabase = await createSupabaseServerClient();
-    const redirectTo = new URL(
-      "/auth/callback?flow=recovery&next=/reset-password/update",
-      getSiteUrl(),
-    ).toString();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo,
+      redirectTo: getPasswordRecoveryRedirectUrl(),
     });
 
     if (error) {
@@ -274,6 +282,38 @@ export async function updatePassword(
     };
   }
 
+  const access = await getProfileAccess(user.id);
+  if (access.status !== "approved") {
+    return {
+      status: "error",
+      message:
+        access.status === "pending"
+          ? "Your account is waiting for approval before you can set a password."
+          : access.status === "blocked"
+            ? "Your account is blocked. Contact an Admin for help."
+            : access.status === "rejected"
+              ? "Your registration was rejected. Contact a Superadmin if you believe this is a mistake."
+              : "We can’t verify account access right now. Please contact support.",
+    };
+  }
+
+  let adminClient: ReturnType<typeof createSupabaseAdminClient> | undefined;
+  if (requiresPasswordSetup(access)) {
+    try {
+      adminClient = createSupabaseAdminClient();
+    } catch (error) {
+      console.error("Unable to prepare first-login password setup.", {
+        error,
+        userId: user.id,
+      });
+      return {
+        status: "error",
+        message:
+          "Password setup is temporarily unavailable. Please try again later.",
+      };
+    }
+  }
+
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     console.error("Supabase password update failed.", {
@@ -290,6 +330,30 @@ export async function updatePassword(
     };
   }
 
+  if (adminClient) {
+    const { data: updatedProfiles, error: profileError } = await adminClient
+      .from("profiles")
+      .update({ must_change_password: false })
+      .eq("id", user.id)
+      .eq("must_change_password", true)
+      .eq("is_blocked", false)
+      .in("approval_status", ["active", "approved"])
+      .select("id");
+
+    if (profileError || !updatedProfiles?.length) {
+      console.error("Password changed, but first-login setup could not finish.", {
+        code: profileError?.code,
+        message: profileError?.message,
+        userId: user.id,
+      });
+      return {
+        status: "error",
+        message:
+          "Your password was changed, but setup could not be completed. Request another password setup link or contact an Admin.",
+      };
+    }
+  }
+
   const { error: signOutError } = await supabase.auth.signOut();
   if (signOutError) {
     console.error("Unable to sign out after password update.", {
@@ -302,151 +366,11 @@ export async function updatePassword(
   redirect("/login?notice=password-updated");
 }
 
-export async function setInitialPassword(
-  _previousState: PasswordUpdateState,
-  formData: FormData,
-): Promise<PasswordUpdateState> {
-  const passwordValue = formData.get("password");
-  const confirmationValue = formData.get("confirmPassword");
-  const password = typeof passwordValue === "string" ? passwordValue : "";
-  const confirmPassword =
-    typeof confirmationValue === "string" ? confirmationValue : "";
-
-  if (password.length < 8 || password.length > 128) {
-    return {
-      status: "error",
-      message: "Password must be between 8 and 128 characters.",
-    };
-  }
-
-  if (password !== confirmPassword) {
-    return {
-      status: "error",
-      message: "The passwords do not match.",
-    };
-  }
-
-  let supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
-  try {
-    supabase = await createSupabaseServerClient();
-  } catch (error) {
-    console.error("First-login password update is not configured.", error);
-    return {
-      status: "error",
-      message: "Password setup is temporarily unavailable. Please try again.",
-    };
-  }
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    console.error("Unable to verify first-login password session.", {
-      code: authError.code,
-      message: authError.message,
-    });
-  }
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const access = await getProfileAccess(user.id);
-  if (access.status === "pending") {
-    return {
-      status: "error",
-      message: "Your account is waiting for approval.",
-    };
-  }
-  if (access.status === "blocked") {
-    return {
-      status: "error",
-      message: "Your account is blocked. Contact an Admin for help.",
-    };
-  }
-  if (access.status === "rejected") {
-    return {
-      status: "error",
-      message:
-        "Your registration was rejected. Contact a Superadmin if you believe this is a mistake.",
-    };
-  }
-  if (access.status === "unavailable") {
-    return {
-      status: "error",
-      message: "We can’t verify account access right now. Please contact support.",
-    };
-  }
-
-  if (!access.mustChangePassword) {
-    redirect("/dashboard");
-  }
-
-  const { error: passwordError } = await supabase.auth.updateUser({
-    password,
-  });
-  if (passwordError) {
-    console.error("Supabase first-login password update failed.", {
-      code: passwordError.code,
-      message: passwordError.message,
-      userId: user.id,
-    });
-    return {
-      status: "error",
-      message:
-        passwordError.code === "weak_password"
-          ? "Choose a stronger password that meets the password requirements."
-          : "We couldn’t update your password. Please try again.",
-    };
-  }
-
-  let adminClient: ReturnType<typeof createSupabaseAdminClient>;
-  try {
-    adminClient = createSupabaseAdminClient();
-  } catch (error) {
-    console.error("Password changed, but first-login setup could not finish.", {
-      error,
-      userId: user.id,
-    });
-    return {
-      status: "error",
-      message:
-        "Your password was changed, but setup could not be completed. Contact an Admin.",
-    };
-  }
-
-  const { data: updatedProfiles, error: profileError } = await adminClient
-    .from("profiles")
-    .update({ must_change_password: false })
-    .eq("id", user.id)
-    .eq("must_change_password", true)
-    .eq("is_blocked", false)
-    .in("approval_status", ["active", "approved"])
-    .select("id");
-
-  if (profileError || !updatedProfiles?.length) {
-    console.error("Unable to clear first-login password flag.", {
-      code: profileError?.code,
-      message: profileError?.message,
-      userId: user.id,
-    });
-    return {
-      status: "error",
-      message:
-        "Your password was changed, but setup could not be completed. Contact an Admin.",
-    };
-  }
-
-  redirect("/dashboard");
-}
-
 export async function registerUser(
   _previousState: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
-  const { firstName, lastName, email, password, fieldErrors } =
+  const { firstName, lastName, email, fieldErrors } =
     validateRegistration(formData);
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -464,7 +388,10 @@ export async function registerUser(
   try {
     adminClient = createSupabaseAdminClient();
     supabase = await createSupabaseServerClient();
-    emailRedirectTo = new URL("/auth/callback", getSiteUrl()).toString();
+    emailRedirectTo = new URL(
+      "/auth/callback?flow=email-registration",
+      getSiteUrl(),
+    ).toString();
   } catch (error) {
     console.error("Registration is not configured.", error);
     return {
@@ -477,7 +404,7 @@ export async function registerUser(
   try {
     signUpResponse = await supabase.auth.signUp({
       email,
-      password,
+      password: `${randomBytes(32).toString("base64url")}!aA1`,
       options: {
         emailRedirectTo,
         data: {
@@ -531,6 +458,7 @@ export async function registerUser(
       email,
       role: "user",
       approval_status: "pending",
+      must_change_password: true,
     });
     profileError = result.error;
   } catch (error) {
@@ -573,19 +501,12 @@ export async function registerUser(
   }
 
   if (data.session) {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      console.error("Unable to clear session for pending new account.", {
-        code: signOutError.code,
-        message: signOutError.message,
-        userId: data.user.id,
-      });
-    }
+    redirect("/approval-pending");
   }
 
   return {
     status: "success",
-    message: "Your account is waiting for approval",
+    message: "Your account is waiting for approval.",
   };
 }
 
