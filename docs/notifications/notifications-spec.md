@@ -117,7 +117,7 @@ Files:
 | Password changed | `Password changed` | `The password was changed on {{changed_at}}.` | `Review security` | `Password changed successfully.` |
 | Email changed | `Email address changed` | `The sign-in email changed on {{changed_at}}.` | `Review security` | `Email address updated. Verify the new email.` |
 | Unusual sign-in | `New sign-in detected` | `A sign-in was detected on {{device}} at {{approximate_location}}.` | `Review sign-in` | `We could not confirm this sign-in.` |
-| New request, admin | `New registration request` | Includes name, email, and requested date. | `Approve` / `Reject` | `Request approved.` / `Request rejected.` |
+| New request, admin | `New registration request` | Includes name, email, and requested date. | `Review and approve` / `Review and reject` | `Request approved.` / `Request rejected.` |
 | Already handled | `This request was already handled` | `Another administrator already completed this action.` | `View pending requests` | `No duplicate action is needed.` |
 | Session warning | `You will be signed out in 60 seconds` | `Choose Stay signed in to continue where you were.` | `Stay signed in` / `Sign out now` | `Session extended.` / `Signed out.` |
 | Session expired | `Your session expired` | `Sign in again to return to the page you were viewing.` | `Sign in` | `We couldn’t restore the previous page.` |
@@ -182,11 +182,37 @@ Server checks:
 - second action receives already-handled response
 - actor cannot approve their own request if a rule prohibits it
 
-Confirm:
-- `Approve Maria Santos?`
-- `Reject Maria Santos?`
-- Cancel is safe initial focus
-- no sensitive rejection reason in email
+### Email link and state-change contract
+
+The Approve/Reject links in `email-templates/09-admin-new-registration.*`
+must use `{{approve_review_url}}` and `{{reject_review_url}}` to open an
+authenticated, authorized review page. They are not action URLs.
+
+- A GET request, including an email scanner or link preview, must never change
+  the request state or send an approval/rejection email.
+- The review page shows the applicant identity, current request status, and
+  the selected decision before asking for confirmation.
+- The state change requires a separate, explicit CSRF-protected POST. Do not
+  put a CSRF token or a state-changing token in the email URL.
+- Before applying the decision, the server rechecks authorization and that the
+  request is still pending; apply the change atomically and make retries safe.
+- If another administrator has already handled the request, show the
+  already-handled state and do not send a duplicate approval or rejection
+  email.
+- Send the corresponding user email only after the state change succeeds.
+- Rejection email copy must remain generic and must not disclose internal
+  administrator reasons.
+
+Confirmation states:
+- Approval title: `Approve {{applicant_name}}?`; show the applicant email and
+  state that approval sends one activation email.
+- Rejection title: `Reject {{applicant_name}}?`; show the applicant email and
+  state that the user receives a generic notice without an internal reason.
+- In both dialogs, no change occurs before the explicit final action.
+- `Cancel` receives initial focus; Escape cancels; focus stays within the
+  dialog and returns to the triggering control when it closes.
+- Already-handled requests show a non-actionable status and a link back to the
+  pending-requests list.
 
 ## 8. Account security
 
@@ -210,9 +236,15 @@ Actions:
 
 Sign-out confirmation:
 - title: `Sign out all other devices?`
-- body: `You will remain signed in on this device. 3 other sessions will end.`
-- destructive button: `Sign out other devices`
-- Cancel first
+- body names the number and device/browser labels of sessions that will end;
+  for example: `You will remain signed in on this device. Safari on iPhone
+  will be signed out.`
+- destructive button identifies the affected count, such as
+  `Sign out 1 other device`
+- `Cancel` receives initial focus; Escape cancels; focus stays within the
+  dialog and returns to the triggering control when it closes
+- no session is revoked until the user activates the explicit destructive
+  action
 - show success toast and refresh session list
 
 Last login:
