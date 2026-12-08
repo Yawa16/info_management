@@ -98,6 +98,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                     <td className="customer-actions">
                       {customer.status !== "Inactive" && canEdit && <CustomerForm customer={customer} />}
                       {customer.status !== "Inactive" && canDelete && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="delete" />}
+                      {customer.status === "Inactive" && isManager && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="restore" />}
                     </td>
                   )}
                 </tr>
