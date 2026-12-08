@@ -19,10 +19,12 @@ policies keep them out of active-value selectors.
 The migration normalizes the approved legacy values (`30D` to `Net 30`,
 `45D` to `Net 45`, and `ea`/`pc` to `pcs`) and trims leading/trailing
 whitespace from Product descriptions. It requires nonblank, trimmed customer
-names and Product descriptions, a non-null effective date and unit price, and
-a nonnegative unit price; zero is valid. Existing check constraints that
-conflict with the lookup foreign keys or nonnegative-price rule are replaced.
-Other status/deletion checks are preserved.
+names and Product descriptions, a non-null effective date and unit price.
+Migration 010 initially allowed zero unit prices; the forward-only follow-up
+`migrations/20261208120000_s2_dba_03_positive_unit_price.sql` changes this to
+require prices greater than zero. It aborts if existing price rows are
+nonpositive. Do not edit migration 010 or its recorded checksum. Other
+status/deletion checks are preserved.
 
 Customer IDs such as `C0001` and Product codes such as `AD0001` are retained.
 The requested `C-###` and `P-###` format checks are intentionally omitted:
@@ -32,7 +34,8 @@ rewritten by this migration.
 
 ## Preflight and verification
 
-Run the read-only preflight before applying migration 010:
+Run the read-only preflight before applying migration 010 and again before
+applying the positive-price follow-up:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_03_preflight.sql
@@ -52,16 +55,17 @@ psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_03.
 It reports each validation as `PASS` or `FAIL`; all results should pass. The
 test updates are enclosed in a transaction and rolled back. It checks lookup
 acceptance/rejection, name and description validation, NULL and negative
-price/date rejection, zero-price acceptance, lookup table RLS, and the expected
+price/date rejection, zero-price rejection, lookup table RLS, and the expected
 active lookup values. Run this rollback-only test on the development database,
 not production. Neither the test nor migration rewrites identifiers.
 
 The follow-up migration
 `migrations/20261206234000_s2_dba_03_lookup_schema_reload.sql` refreshes
-PostgREST's schema cache after migration 010. To verify that an authenticated
-Supabase user can read exactly the active lookup values, place a short-lived
-user access token in the ignored `.env.local` as `SUPABASE_TEST_ACCESS_TOKEN`
-and run:
+PostgREST's schema cache after migration 010. The positive-price migration
+also refreshes the cache after tightening the constraint. To verify that an
+authenticated Supabase user can read exactly the active lookup values, place
+a short-lived user access token in the ignored `.env.local` as
+`SUPABASE_TEST_ACCESS_TOKEN` and run:
 
 ```powershell
 npm.cmd run db:verify-s2-dba-03-api

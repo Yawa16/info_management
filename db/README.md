@@ -28,8 +28,9 @@ The runner records applied migrations in `public.schema_migrations`.
 and permissions; `004_create_password_reset_token.sql` adds single-use,
 expiring password setup/reset tokens.
 Migration `010_s2_dba_03_validation_constraints.sql` adds the payment-term
-and unit lookup tables, approved legacy-value normalization, name/description
-checks, and nonnegative price validation. See
+and unit lookup tables, approved legacy-value normalization, and
+name/description checks. The forward-only DBA-03 follow-up migration enforces
+positive price validation. See
 `db/s2-dba-03-lookup-validation.md` for the preflight and rollback-only
 verification commands; customer/product code-format checks are omitted to
 preserve existing legacy identifiers and references.

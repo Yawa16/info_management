@@ -317,7 +317,7 @@ BEGIN
         '00000'
     );
     PERFORM pg_temp.run_test(
-        'zero unitPrice accepted',
+        'zero unitPrice rejected',
         format(
             'UPDATE public.pricehist SET %1$I = 0
              WHERE (%2$I, %3$I) = (
@@ -325,7 +325,7 @@ BEGIN
              )',
             price_amount_column, price_product_column, price_date_column
         ),
-        '00000'
+        '23514'
     );
 END;
 $verify$;

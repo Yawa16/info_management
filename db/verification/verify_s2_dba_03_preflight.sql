@@ -61,14 +61,14 @@ blocking_issues(problem, row_key, bad_value) AS (
           ) !~ '^[^[:space:]](.*[^[:space:]])?$'
     UNION ALL
     SELECT
-        'unitPrice null or negative',
+        'unitPrice null or not positive',
         COALESCE(row_data->>'prod_code', row_data->>'prodcode', row_data->>'prodCode')
             || ' @ '
             || COALESCE(row_data->>'eff_date', row_data->>'effdate', row_data->>'effDate'),
         COALESCE(row_data->>'unit_price', row_data->>'unitprice', row_data->>'unitPrice')
     FROM price_rows
     WHERE COALESCE(row_data->>'unit_price', row_data->>'unitprice', row_data->>'unitPrice') IS NULL
-       OR COALESCE(row_data->>'unit_price', row_data->>'unitprice', row_data->>'unitPrice')::NUMERIC < 0
+       OR COALESCE(row_data->>'unit_price', row_data->>'unitprice', row_data->>'unitPrice')::NUMERIC <= 0
     UNION ALL
     SELECT
         'effDate null',
