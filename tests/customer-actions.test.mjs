@@ -118,7 +118,6 @@ test("database failures do not refresh and the active-sales restriction is expla
   assert.match(result.message, /active sales/);
   assert.equal(calls.some((call) => call.revalidate), false);
 });
-
 test("live active-sales guard explains why a customer cannot be deleted", async () => {
   const { changeCustomerStatus, calls } = actionHarness(true, {
     rpcError: {
