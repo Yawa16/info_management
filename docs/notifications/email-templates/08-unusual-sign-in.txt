@@ -1,0 +1,8 @@
+New sign-in detected
+
+A sign-in to {{email}} was detected on {{device}} at {{signed_in_at}}.
+Approximate location: {{approximate_location}}.
+
+Review sign-in: {{security_url}}
+
+If this was not you, change your password and contact support: {{support_url}}

@@ -1,0 +1,10 @@
+New registration request
+
+Applicant: {{applicant_name}}
+Email: {{applicant_email}}
+Requested: {{requested_at}}
+
+Approve: {{approve_url}}
+Reject: {{reject_url}}
+
+Review the request in the pending-approval dashboard.

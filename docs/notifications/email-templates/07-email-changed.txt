@@ -1,0 +1,7 @@
+Email address changed
+
+The sign-in email for your Hope account changed from {{old_email}} to {{new_email}} on {{changed_at}}.
+
+Review account security: {{security_url}}
+
+If you did not make this change, contact support immediately: {{support_url}}

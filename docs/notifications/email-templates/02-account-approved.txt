@@ -1,0 +1,10 @@
+Your account is approved
+
+Hello {{first_name}}, your account for {{email}} is approved.
+
+Set your password to activate and sign in. This link expires in 24 hours.
+
+Set password: {{activation_url}}
+
+If you did not request this account, contact support: {{support_url}}
+Do not forward this email.
