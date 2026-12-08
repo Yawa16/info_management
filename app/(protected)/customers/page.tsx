@@ -4,7 +4,12 @@ import CustomerSearch from "@/components/CustomerSearch";
 import CustomerStatusButton from "@/components/CustomerStatusButton";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
-import { customerListOptions, loadCustomers, type CustomerStatusFilter } from "@/lib/customers/list";
+import {
+  customerListOptions,
+  formatCustomerNumber,
+  loadCustomers,
+  type CustomerStatusFilter,
+} from "@/lib/customers/list";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import "./customers.css";
 
@@ -25,7 +30,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const options = customerListOptions(isManager, await searchParams);
   let result;
   try {
-    result = await loadCustomers(createSupabaseAdminClient(), isManager, options);
+    const client = createSupabaseAdminClient();
+    result = await loadCustomers(client, isManager, options);
   } catch (error) {
     console.error("Customer page failed to load.", error);
     return (
@@ -80,7 +86,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <tbody>
               {result.customers.map((customer) => (
                 <tr key={customer.cust_no} className={customer.status === "Inactive" ? "customer-inactive" : undefined}>
-                  <td>{customer.cust_no}</td><td>{customer.cust_name ?? "—"}</td>
+                  <td>{formatCustomerNumber(customer.cust_no)}</td><td>{customer.cust_name ?? "—"}</td>
                   <td>{customer.address ?? "—"}</td><td>{customer.pay_terms ?? "—"}</td>
                   {isManager && (
                     <>
@@ -92,7 +98,6 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                     <td className="customer-actions">
                       {customer.status !== "Inactive" && canEdit && <CustomerForm customer={customer} />}
                       {customer.status !== "Inactive" && canDelete && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="delete" />}
-                      {customer.status === "Inactive" && isManager && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="restore" />}
                     </td>
                   )}
                 </tr>

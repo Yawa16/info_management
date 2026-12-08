@@ -118,3 +118,20 @@ test("database failures do not refresh and the active-sales restriction is expla
   assert.match(result.message, /active sales/);
   assert.equal(calls.some((call) => call.revalidate), false);
 });
+
+test("live active-sales guard explains why a customer cannot be deleted", async () => {
+  const { changeCustomerStatus, calls } = actionHarness(true, {
+    rpcError: {
+      code: "P0401",
+      message: "S2DBA04_CUSTOMER_HAS_ACTIVE_SALES: customer C0001 has 3 active sale(s); deactivate those sales before deleting the customer.",
+    },
+  });
+  const result = await changeCustomerStatus("C0001", "delete");
+
+  assert.equal(result.status, "error");
+  assert.equal(
+    result.message,
+    "This customer has 3 active sales. Deactivate them before deleting the customer.",
+  );
+  assert.equal(calls.some((call) => call.revalidate), false);
+});
