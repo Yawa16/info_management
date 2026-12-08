@@ -257,6 +257,28 @@ test("edit price rejects zero in the server action and browser form", async () =
   assert.match(source, /min="0\.01"/);
 });
 
+test("legacy and Sprint 2 product codes are accepted for Price actions", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        return { error: null };
+      },
+    }) },
+  });
+
+  assert.equal((await exports.addProductPrice("AD0001", form("2026-11-28", "123.45"))).status, "success");
+  assert.equal((await exports.editProductPrice("AD0001", "2026-11-28", form("2026-11-28", "123.46"))).status, "success");
+  assert.equal((await exports.deleteProductPrice("AD0001", "2026-11-28")).status, "success");
+  assert.equal((await exports.addProductPrice("P-007", form("2026-11-28", "123.45"))).status, "success");
+});
+
 test("Product Price rights migration does not reactivate an existing disabled right", () => {
   const source = fs.readFileSync(
     new URL("../db/migrations/20261129230000_product_price_rights.sql", import.meta.url),

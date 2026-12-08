@@ -82,6 +82,25 @@ the caller's RLS policies. Its SQL execution log is in
 the migration; it rolls back its changes. Run focused application tests with
 `node --test tests\customer-actions.test.mjs tests\customer-form.test.mjs tests\customer-list.test.mjs`.
 
+### Customer-specific Product prices
+
+The Customer list can add an effective-dated price for a Customer + Product
+pair when the user has `CUSTOMER_PRICE_ADD`. The server action checks that
+exact right, and the service-role-only `add_customer_product_price` RPC checks
+it again for regular Users. Unit prices must be greater than zero (minimum
+`0.01`) in the form, server action, RPC, and database constraint. Price records
+are stored in `customer_product_pricehist`, which has RLS enabled, no direct
+client access, and audit stamps attributed to the authenticated actor.
+
+The DB Admin must review and apply
+`db/migrations/20261130110000_customer_product_price_add.sql` to the approved
+development project before using Customer Add Price. Do not apply it to a
+shared project without DB Admin approval. Run
+`supabase/tests/customer_product_price_rights.sql` on an approved test
+database after applying the migration; the test rolls back all changes.
+Run focused application tests with
+`node --test tests\customer-price.test.mjs`.
+
 ### Customer delete and restore
 
 Delete is a confirmed soft delete. The server checks the Delete Customer right;

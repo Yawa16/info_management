@@ -12,12 +12,16 @@ export type ProductDeleteResult = { status: "success" } | { status: "error"; mes
 export type ProductRestoreResult = ProductDeleteResult;
 export type ProductPriceResult = { status: "success" } | { status: "error"; message: string };
 
+function isValidProductCode(productCode: string) {
+  return /^P-[0-9]{1,8}$/i.test(productCode) || /^[A-Z]{2}[0-9]{4}$/i.test(productCode);
+}
+
 export async function deleteProductPrice(
   productCode: string,
   effectiveDate: string,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
@@ -54,7 +58,7 @@ export async function editProductPrice(
   formData: FormData,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!(await hasRight(user.id, "products", "price_edit"))) {
@@ -110,7 +114,7 @@ export async function addProductPrice(
   formData: FormData,
 ): Promise<ProductPriceResult> {
   const { user } = await requireApprovedUser();
-  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+  if (typeof productCode !== "string" || !isValidProductCode(productCode)) {
     return { status: "error", message: "Invalid product code." };
   }
   if (!(await hasRight(user.id, "products", "price_add"))) {
