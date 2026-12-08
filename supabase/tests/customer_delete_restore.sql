@@ -8,6 +8,7 @@ DECLARE
   regular_user uuid;
   delete_right bigint;
   customer_number text;
+  transaction_prefix text;
   current_stamp text;
   rejected boolean;
 BEGIN
@@ -23,6 +24,11 @@ BEGIN
   END IF;
 
   customer_number := public.save_customer_form(manager, NULL, 'Customer status test', NULL, 'COD');
+  transaction_prefix := 'T' || right(txid_current()::text, 8);
+  INSERT INTO public.sales (transno, salesdate, custno, empno, is_deleted, stamp)
+  SELECT transaction_prefix || n::text, CURRENT_DATE, customer_number, NULL, false, 'CREATED system test'
+  FROM generate_series(1, 3) AS n;
+
   DELETE FROM public.user_rights WHERE user_id = regular_user AND right_id = delete_right;
   rejected := false;
   BEGIN
@@ -35,6 +41,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.customer WHERE cust_no = customer_number AND status = 'Active') THEN
     RAISE EXCEPTION 'Refused delete changed the customer.';
   END IF;
+  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND NOT is_deleted) <> 3 THEN
+    RAISE EXCEPTION 'Refused delete changed the linked sales.';
+  END IF;
 
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, delete_right, manager);
@@ -43,6 +52,9 @@ BEGIN
   WHERE cust_no = customer_number AND status = 'Inactive' AND is_deleted;
   IF current_stamp IS NULL OR current_stamp NOT LIKE ('DELETED ' || regular_user::text || ' %') THEN
     RAISE EXCEPTION 'Soft-deleted customer or stamp was incorrect.';
+  END IF;
+  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND is_deleted) <> 3 THEN
+    RAISE EXCEPTION 'Deleting the customer did not deactivate all linked active sales.';
   END IF;
 
   rejected := false;

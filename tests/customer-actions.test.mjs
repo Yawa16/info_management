@@ -131,7 +131,7 @@ test("live active-sales guard explains why a customer cannot be deleted", async 
   assert.equal(result.status, "error");
   assert.equal(
     result.message,
-    "This customer has 3 active sales. Deactivate them before deleting the customer.",
+    "Could not deactivate this customer and its 3 active sales. No changes were made. Please refresh and try again.",
   );
   assert.equal(calls.some((call) => call.revalidate), false);
 });

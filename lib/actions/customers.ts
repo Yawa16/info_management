@@ -69,7 +69,7 @@ export async function changeCustomerStatus(
     if (activeSales) {
       return {
         status: "error",
-        message: `This customer has ${activeSales[1]} active sales. Deactivate them before deleting the customer.`,
+        message: `Could not deactivate this customer and its ${activeSales[1]} active sales. No changes were made. Please refresh and try again.`,
       };
     }
     if (error.message.startsWith("Cannot delete customer row:")) {
