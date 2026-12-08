@@ -8,11 +8,13 @@ test("current price uses the latest active effective date without future or dele
     [
       { prod_code: "P-001", eff_date: "2026-01-01", unit_price: 10 },
       { prod_code: "P-001", eff_date: "2026-03-01", unit_price: 15 },
+      { prod_code: "P-001", eff_date: "2026-04-01", unit_price: 0 },
       { prod_code: "P-001", eff_date: "2027-01-01", unit_price: 99 },
       { prod_code: "P-001", eff_date: "2026-02-01", unit_price: 12, status: "Inactive" },
       { prod_code: "P-002", eff_date: "2026-05-01", unit_price: 20 },
+      { prod_code: "P-003", eff_date: "2026-06-01", unit_price: 0 },
     ],
-    ["P-001", "P-002"],
+    ["P-001", "P-002", "P-003"],
     "2026-11-29",
   );
 
@@ -86,6 +88,7 @@ test("managers get status tabs with counts, metadata, and the Inactive filter", 
   assert.equal(rows.searchParams.get("status"), "eq.Inactive");
   assert.match(rows.searchParams.get("select"), /status,stamp/);
   assert.equal(rows.searchParams.get("offset"), "50");
+  assert.equal(rows.searchParams.get("or"), '(prod_code.ilike."%glove%",description.ilike."%glove%",unit.ilike."%glove%")');
   for (const { request } of productRequests) {
     assert.equal(request.searchParams.get("or"), '(prod_code.ilike."%glove%",description.ilike."%glove%",unit.ilike."%glove%")');
   }
