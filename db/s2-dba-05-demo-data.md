@@ -50,6 +50,13 @@ affected catalogue and sales tables during the check and reset. Database
 triggers remain enabled, and registry entries are preserved so that a later
 idempotent seed can safely restore the demo data.
 
+Before running the reset, set `DEMO_RESET_ACTOR` in the private development
+environment to the email of an active, approved application user whose effective
+rights include `CUSTOMER_DELETE`, `PRODUCT_DELETE`, and
+`PRODUCT_PRICE_DELETE`. The script sets this identity transaction-locally and
+checks all three rights before changing rows; a Development Superadmin normally
+has the required permissions.
+
 Run:
 
 ```powershell

@@ -309,8 +309,34 @@ function assertDevelopmentTarget() {
   }
 }
 
+function resetActor(env = process.env) {
+  const actor = env.DEMO_RESET_ACTOR?.trim();
+  if (!actor) {
+    throw new Error(
+      "DEMO_RESET_ACTOR must be set to an active, approved application user's email.",
+    );
+  }
+  return actor;
+}
+
+async function authorizeResetActor(client, actor) {
+  await client.query("SELECT set_config('app.current_user', $1, TRUE)", [actor]);
+  const result = await client.query(`
+    SELECT public.current_app_has_right('CUSTOMER_DELETE') AS customer_delete,
+           public.current_app_has_right('PRODUCT_DELETE') AS product_delete,
+           public.current_app_has_right('PRODUCT_PRICE_DELETE') AS price_delete
+  `);
+  const rights = result.rows[0];
+  if (!rights || !rights.customer_delete || !rights.product_delete || !rights.price_delete) {
+    throw new Error(
+      "DEMO_RESET_ACTOR must be active, approved, and allowed to delete Customers, Products, and Product Prices.",
+    );
+  }
+}
+
 async function main() {
   assertDevelopmentTarget();
+  const actor = resetActor();
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error("Demo reset requires an interactive terminal.");
   }
@@ -323,7 +349,7 @@ async function main() {
   let answer;
   try {
     answer = await prompt.question(
-      `This soft-deletes only registered S2-DBA-05 demo rows in "${target.database}". The reset aborts if active sales reference demo customers or active sales-detail lines reference demo products. Type RESET-DEMO ${target.database} to continue: `,
+      `This soft-deletes only registered S2-DBA-05 demo rows in "${target.database}" using DEMO_RESET_ACTOR. The reset aborts if active sales reference demo customers or active sales-detail lines reference demo products. Type RESET-DEMO ${target.database} to continue: `,
     );
   } finally {
     prompt.close();
@@ -336,6 +362,7 @@ async function main() {
   await client.connect();
   try {
     await client.query("BEGIN");
+    await authorizeResetActor(client, actor);
     await client.query(RESET_DEMO_SQL);
     await client.query("COMMIT");
     console.log("Registered S2-DBA-05 demo rows were soft-deleted.");
@@ -354,4 +381,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { RESET_DEMO_SQL };
+module.exports = { RESET_DEMO_SQL, authorizeResetActor, resetActor };

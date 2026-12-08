@@ -1,6 +1,64 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { RESET_DEMO_SQL } = require("./reset-demo");
+const {
+  RESET_DEMO_SQL,
+  authorizeResetActor,
+  resetActor,
+} = require("./reset-demo");
+
+test("reset requires an explicit application actor", () => {
+  assert.throws(() => resetActor({}), /DEMO_RESET_ACTOR/);
+  assert.equal(
+    resetActor({ DEMO_RESET_ACTOR: "  admin@example.test  " }),
+    "admin@example.test",
+  );
+});
+
+test("reset actor must have every required delete permission", async () => {
+  const queries = [];
+  const client = {
+    async query(sql, values) {
+      queries.push({ sql, values });
+      if (sql.includes("current_app_has_right")) {
+        return {
+          rows: [{
+            customer_delete: true,
+            product_delete: true,
+            price_delete: false,
+          }],
+        };
+      }
+      return { rows: [] };
+    },
+  };
+
+  await assert.rejects(
+    authorizeResetActor(client, "admin@example.test"),
+    /Customers, Products, and Product Prices/,
+  );
+  assert.equal(queries.length, 2);
+  assert.match(queries[0].sql, /set_config\('app\.current_user'/);
+  assert.deepEqual(queries[0].values, ["admin@example.test"]);
+});
+
+test("reset actor authorization requires all three catalog delete rights", async () => {
+  const client = {
+    async query(sql) {
+      if (sql.includes("current_app_has_right")) {
+        return {
+          rows: [{
+            customer_delete: true,
+            product_delete: true,
+            price_delete: true,
+          }],
+        };
+      }
+      return { rows: [] };
+    },
+  };
+
+  await assert.doesNotReject(authorizeResetActor(client, "admin@example.test"));
+});
 
 test("reset requires and locks the demo registry and affected tables", () => {
   assert.match(RESET_DEMO_SQL, /to_regclass\('public\.s2_dba05_demo_seed_registry'\)/);
