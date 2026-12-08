@@ -20,7 +20,7 @@ export default function CustomerStatusButton({
   function submit() {
     if (operation === "delete" &&
       !window.confirm(
-        `Delete ${customerName || customerNumber} (${customerNumber})? Any linked active sales will also be marked inactive; their records will be retained.`,
+        `Delete ${customerName || customerNumber} (${customerNumber})? Any linked active sales, line items, and payments will also be marked inactive; their records will be retained.`,
       )) {
       return;
     }

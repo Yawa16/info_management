@@ -1,4 +1,4 @@
--- Run only against an approved test database after applying the Task 3 migration.
+-- Run only against an approved test database after applying the customer status migrations.
 -- Customer, rights, and audit changes are rolled back.
 BEGIN;
 
@@ -8,6 +8,7 @@ DECLARE
   regular_user uuid;
   delete_right bigint;
   customer_number text;
+  product_code text;
   transaction_prefix text;
   current_stamp text;
   rejected boolean;
@@ -37,9 +38,23 @@ BEGIN
   IF customer_number IS NULL THEN
     RAISE EXCEPTION 'Test requires an Active customer with no active sales.';
   END IF;
+  SELECT prod_code INTO product_code
+  FROM public.product
+  WHERE NOT is_deleted
+  ORDER BY prod_code
+  LIMIT 1;
+  IF product_code IS NULL THEN
+    RAISE EXCEPTION 'Test requires an active product for sales details.';
+  END IF;
   transaction_prefix := 'T' || right(txid_current()::text, 8);
   INSERT INTO public.sales (transno, salesdate, custno, empno, is_deleted, stamp)
   SELECT transaction_prefix || n::text, CURRENT_DATE, customer_number, NULL, false, 'CREATED system test'
+  FROM generate_series(1, 3) AS n;
+  INSERT INTO public.salesdetail (transno, prodcode, quantity, is_deleted, stamp)
+  SELECT transaction_prefix || n::text, product_code, 1, false, 'CREATED system test'
+  FROM generate_series(1, 3) AS n;
+  INSERT INTO public.payment (orno, paydate, amount, transno, is_deleted, stamp)
+  SELECT transaction_prefix || n::text, CURRENT_DATE, 1, transaction_prefix || n::text, false, 'CREATED system test'
   FROM generate_series(1, 3) AS n;
 
   DELETE FROM public.user_rights WHERE user_id = regular_user AND right_id = delete_right;
@@ -57,6 +72,10 @@ BEGIN
   IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND transno LIKE transaction_prefix || '%' AND NOT is_deleted) <> 3 THEN
     RAISE EXCEPTION 'Refused delete changed the linked sales.';
   END IF;
+  IF (SELECT count(*) FROM public.salesdetail WHERE transno LIKE transaction_prefix || '%' AND NOT is_deleted) <> 3
+    OR (SELECT count(*) FROM public.payment WHERE transno LIKE transaction_prefix || '%' AND NOT is_deleted) <> 3 THEN
+    RAISE EXCEPTION 'Refused delete changed linked sales details or payments.';
+  END IF;
 
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, delete_right, manager);
@@ -68,6 +87,12 @@ BEGIN
   END IF;
   IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND transno LIKE transaction_prefix || '%' AND is_deleted) <> 3 THEN
     RAISE EXCEPTION 'Deleting the customer did not deactivate all linked active sales.';
+  END IF;
+  IF (SELECT count(*) FROM public.salesdetail WHERE transno LIKE transaction_prefix || '%' AND is_deleted) <> 3 THEN
+    RAISE EXCEPTION 'Deleting the customer did not deactivate linked sales details.';
+  END IF;
+  IF (SELECT count(*) FROM public.payment WHERE transno LIKE transaction_prefix || '%' AND is_deleted) <> 3 THEN
+    RAISE EXCEPTION 'Deleting the customer did not deactivate linked payments.';
   END IF;
 
   rejected := false;
