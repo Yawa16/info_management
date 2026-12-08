@@ -2,3 +2,7 @@
 *.json text eol=lf
 *.md text eol=lf
 *.sql text eol=lf
+
+# Preserve the CRLF bytes used when these applied migrations were recorded.
+db/migrations/003_create_user_management_schema.sql text eol=crlf
+db/migrations/004_create_password_reset_token.sql text eol=crlf

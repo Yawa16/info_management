@@ -149,16 +149,21 @@ ends with `ROLLBACK` and leaves no fixtures.
 ## Current environment validation status
 
 Read-only status checks found migrations 007 and 008 already recorded on the
-configured development database. The status command still reports historical
-checksum mismatches, including migrations 003, 004, and
-`20261123100000_product_soft_delete.sql`, as well as applied migration sources
-that are absent from this Task 1-only checkout. Do not edit or bypass applied
-migration records to force this branch through. Resolve the pre-existing
-migration-history drift with the DB Admin or verify against a clean development
-database built from the canonical migrations. The dated compatibility
-migrations also require the audit helper that defines
-`public.audit_record_change`; that prerequisite is not included in this
-Task 1-only change set.
+configured development database. The 003 and 004 checksums match the checked-in
+SQL when read with CRLF line endings; explicit attributes preserve those
+original bytes across checkouts. The 007/008 and dated compatibility migration
+sources also match their recorded checksums. Migrations 005 and 006 are applied
+but intentionally absent from this Task 1-only checkout; the Task 6 branch
+contains those audit helpers and must be merged before this branch can pass
+preflight.
+
+The recorded checksum for
+`20261123100000_product_soft_delete.sql` is only 63 hexadecimal characters,
+while the checked-in source produces a 64-character SHA-256. The DB Admin must
+inspect and resolve this malformed ledger entry through an approved process.
+Do not edit applied migration records or rewrite the migration to force a
+match. Keep the Task 1 PR in Draft until this is resolved and migration
+preflight passes.
 
 The configured database has only 2 of the 5 guide Customer keys and 2 of the 5
 guide Product keys, no `T-001` through `T-003` transactions, and 124 active
