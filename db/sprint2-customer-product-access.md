@@ -48,6 +48,13 @@ specific insert/update columns required for soft-delete operations, and the
 six views. The migration does not create database roles; provision the
 application login separately and keep its credentials server-only.
 
+## Task 1 scope boundary
+
+The Task 1 access migration includes Product insert/update RLS policies and
+guards, but this diff contains no Product create/edit form migrations. Product
+soft-delete and restore are the separate S2-DEV issue #77 and are handled by
+PRs #115 and #117; their migration files are intentionally excluded here.
+
 ## S2-DBA-01 view mapping
 
 | View | Who uses it | Columns shown |
@@ -157,13 +164,13 @@ but intentionally absent from this Task 1-only checkout; the Task 6 branch
 contains those audit helpers and must be merged before this branch can pass
 preflight.
 
-The recorded checksum for
-`20261123100000_product_soft_delete.sql` is only 63 hexadecimal characters,
-while the checked-in source produces a 64-character SHA-256. The DB Admin must
-inspect and resolve this malformed ledger entry through an approved process.
-Do not edit applied migration records or rewrite the migration to force a
-match. Keep the Task 1 PR in Draft until this is resolved and migration
-preflight passes.
+The product soft-delete migration is separately tracked by PR #115. Its
+Development ledger checksum is 63 hexadecimal characters; the source itself
+produces a 64-character SHA-256. The DB Admin must resolve that entry through
+the approved process. Do not edit applied migration records or rewrite the
+migration to force a match. Keep the Task 1 PR in Draft until the separate
+Product and Task 6 prerequisites are merged, the ledger issue is resolved, and
+migration preflight passes.
 
 The configured database has only 2 of the 5 guide Customer keys and 2 of the 5
 guide Product keys, no `T-001` through `T-003` transactions, and 124 active
