@@ -13,7 +13,8 @@
 .customer-status-inactive { color: #9c3d36; background: #fae7e5; }
 .customer-actions { white-space: nowrap; }
 .customer-actions button, .customer-placeholder { margin-right: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; color: #737b76; background: #f2f2ef; cursor: not-allowed; }
-.customer-actions button.customer-edit, .customer-add { padding: 8px 12px; border: 1px solid #397e68; border-radius: 5px; color: #fff; background: #397e68; cursor: pointer; }
+.customer-actions button.customer-edit, .customer-actions a.customer-edit, .customer-add { padding: 8px 12px; border: 1px solid #397e68; border-radius: 5px; color: #fff; background: #397e68; cursor: pointer; }
+.customer-actions a.customer-edit { display: inline-block; text-decoration: none; }
 .customer-actions .customer-status-button { color: #245b4b; background: white; cursor: pointer; }
 .customer-actions .customer-status-button:disabled { opacity: .6; cursor: not-allowed; }
 .customer-action-error { display: block; max-width: 260px; white-space: normal; }
