@@ -32,10 +32,10 @@ export default function BlockManagedUserForm({
       <button className="button button-small" disabled={isPending}>
         {isPending ? "Saving…" : isBlocked ? "Unblock" : "Block"}
       </button>
-      {state.status === "error" && state.message && (
+      {state.message && (
         <span
           className="user-action-message"
-          role="alert"
+          role={state.status === "error" ? "alert" : "status"}
           aria-live="polite"
         >
           {state.message}
