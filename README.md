@@ -286,6 +286,26 @@ in `public.schema_migrations`. Do not rerun it there. The
 no direct-access policies, the active Employee Read right, and restricted view
 grants. Run the focused application tests with `npm run test:employees`.
 
+## Job list and CRUD
+
+The `/human-resources/jobs` page searches Job Code and Job Description. Users
+need the `HR_JOB_READ` right to view active jobs; Job Add, Edit, and Delete are
+checked by the server actions and their service-role-only database functions.
+Only Admins and Superadmins can view inactive jobs, status, and the latest
+stamp or restore a job. Delete changes status to Inactive and preserves the
+record. Job RLS remains enabled with no direct-client access policies; trusted
+server operations use the service-role client after authorization.
+
+The additive migrations seed the missing Job Read right and add the create/edit
+and status RPCs. `20261208001500_job_legacy_compatibility.sql` also exposes a
+service-role-only normalized read view and supports both the legacy Job columns
+(`jobcode`, `jobdesc`, `is_deleted`) and the normalized columns. For the live
+legacy schema, Job Code is limited to 4 characters and Job Description to 20.
+This preserves existing foreign keys and legacy clients while keeping RLS enabled
+on `job`.
+Run `supabase/tests/job_crud.sql` on an approved test database; it rolls back all
+Job and rights changes. Run the focused application tests with `npm run test:jobs`.
+
 ## Supabase scaffold
 
 The reusable Supabase clients are in `lib/supabase/client.ts` for browser
