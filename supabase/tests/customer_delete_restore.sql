@@ -23,7 +23,20 @@ BEGIN
     RAISE EXCEPTION 'Test requires an active Admin, regular user, and Customer Delete right.';
   END IF;
 
-  customer_number := public.save_customer_form(manager, NULL, 'Customer status test', NULL, 'COD');
+  SELECT c.cust_no INTO customer_number
+  FROM public.customer AS c
+  WHERE c.status = 'Active'
+    AND NOT c.is_deleted
+    AND NOT EXISTS (
+      SELECT 1 FROM public.sales AS s
+      WHERE s.custno = c.cust_no AND NOT s.is_deleted
+    )
+  ORDER BY c.cust_no
+  LIMIT 1
+  FOR UPDATE OF c;
+  IF customer_number IS NULL THEN
+    RAISE EXCEPTION 'Test requires an Active customer with no active sales.';
+  END IF;
   transaction_prefix := 'T' || right(txid_current()::text, 8);
   INSERT INTO public.sales (transno, salesdate, custno, empno, is_deleted, stamp)
   SELECT transaction_prefix || n::text, CURRENT_DATE, customer_number, NULL, false, 'CREATED system test'
@@ -41,7 +54,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.customer WHERE cust_no = customer_number AND status = 'Active') THEN
     RAISE EXCEPTION 'Refused delete changed the customer.';
   END IF;
-  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND NOT is_deleted) <> 3 THEN
+  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND transno LIKE transaction_prefix || '%' AND NOT is_deleted) <> 3 THEN
     RAISE EXCEPTION 'Refused delete changed the linked sales.';
   END IF;
 
@@ -53,7 +66,7 @@ BEGIN
   IF current_stamp IS NULL OR current_stamp NOT LIKE ('DELETED ' || regular_user::text || ' %') THEN
     RAISE EXCEPTION 'Soft-deleted customer or stamp was incorrect.';
   END IF;
-  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND is_deleted) <> 3 THEN
+  IF (SELECT count(*) FROM public.sales WHERE custno = customer_number AND transno LIKE transaction_prefix || '%' AND is_deleted) <> 3 THEN
     RAISE EXCEPTION 'Deleting the customer did not deactivate all linked active sales.';
   END IF;
 
