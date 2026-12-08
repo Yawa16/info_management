@@ -1,5 +1,5 @@
 -- Only the trusted server may add effective-dated Product prices.
-CREATE FUNCTION public.add_product_price(
+CREATE OR REPLACE FUNCTION public.add_product_price(
   p_actor_id uuid,
   p_prod_code text,
   p_eff_date date,
@@ -12,6 +12,11 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
   actor_role text;
+  product_column text;
+  effective_column text;
+  price_column text;
+  duplicate_exists boolean;
+  insert_sql text;
 BEGIN
   SELECT role INTO actor_role
   FROM public.profiles
@@ -39,6 +44,20 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Product price add permission required.';
   END IF;
+
+  SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'prod_code'
+  ) THEN 'prod_code' ELSE 'prodcode' END INTO product_column;
+  SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'eff_date'
+  ) THEN 'eff_date' ELSE 'effdate' END INTO effective_column;
+  SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'unit_price'
+  ) THEN 'unit_price' ELSE 'unitprice' END INTO price_column;
+
   IF NOT EXISTS (
     SELECT 1 FROM public.product
     WHERE prod_code = p_prod_code
@@ -46,29 +65,47 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Product not found or inactive.';
   END IF;
-  IF EXISTS (
-    SELECT 1 FROM public.pricehist
-    WHERE prodcode = p_prod_code
-      AND eff_date = p_eff_date
-  ) THEN
+
+  EXECUTE format(
+    'SELECT EXISTS (SELECT 1 FROM public.pricehist WHERE %I = $1 AND %I = $2)',
+    product_column, effective_column
+  ) INTO duplicate_exists USING p_prod_code, p_eff_date;
+  IF duplicate_exists THEN
     RAISE EXCEPTION 'A price already exists for this product and effective date.';
   END IF;
 
   PERFORM set_config('app.current_user', p_actor_id::text, true);
-  INSERT INTO public.pricehist (
-    prodcode,
-    eff_date,
-    unit_price,
-    status,
-    stamp
-  )
-  VALUES (
-    p_prod_code,
-    p_eff_date,
-    p_unit_price,
-    'Active',
-    ''
+  insert_sql := format(
+    'INSERT INTO public.pricehist (%I, %I, %I, stamp',
+    product_column, effective_column, price_column
   );
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'status'
+  ) THEN
+    insert_sql := insert_sql || ', status';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'is_deleted'
+  ) THEN
+    insert_sql := insert_sql || ', is_deleted';
+  END IF;
+  insert_sql := insert_sql || ') VALUES ($1, $2, $3, $4';
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'status'
+  ) THEN
+    insert_sql := insert_sql || ', ''Active''';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'pricehist' AND column_name = 'is_deleted'
+  ) THEN
+    insert_sql := insert_sql || ', false';
+  END IF;
+  insert_sql := insert_sql || ')';
+  EXECUTE insert_sql USING p_prod_code, p_eff_date, p_unit_price, '';
 END;
 $$;
 

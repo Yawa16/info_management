@@ -11,6 +11,38 @@ export type Product = {
   stamp?: string;
 };
 
+export type ProductPrice = {
+  effectiveDate: string;
+  unitPrice: number;
+};
+
+export function getCurrentProductPrices(
+  rows: Record<string, unknown>[] | null,
+  productCodes: string[],
+  asOfDate: string,
+) {
+  const allowedProducts = new Set(productCodes);
+  const prices: Record<string, ProductPrice> = {};
+  for (const row of rows ?? []) {
+    const productCode = String(row.prod_code ?? row.prodcode ?? "");
+    if (!allowedProducts.has(productCode)) continue;
+    if (row.is_deleted === true || row.status === "Inactive") continue;
+    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
+    const unitPrice = Number(row.unit_price ?? row.unitprice);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
+      || effectiveDate > asOfDate
+      || !Number.isFinite(unitPrice)
+      || unitPrice < 0
+    ) continue;
+    const current = prices[productCode];
+    if (!current || effectiveDate > current.effectiveDate) {
+      prices[productCode] = { effectiveDate, unitPrice };
+    }
+  }
+  return prices;
+}
+
 const PAGE_SIZE = 50;
 const SEARCH_COLUMNS = ["prod_code", "description", "unit"];
 
@@ -80,36 +112,33 @@ export async function loadProducts(
   }
 
   const productCodes = rows.data.map((product) => product.prod_code);
-  const prices = productCodes.length
+  const today = new Date().toISOString().slice(0, 10);
+  const priceRows = productCodes.length
     ? await client
         .from("pricehist")
-        .select("prodcode,effdate,unitprice")
+        .select("prodcode,effdate,unitprice,is_deleted")
         .in("prodcode", productCodes)
         .eq("is_deleted", false)
-        .lte("effdate", new Date().toISOString().slice(0, 10))
+        .lte("effdate", today)
         .order("effdate", { ascending: false })
-        .overrideTypes<Array<{ prodcode: string; effdate: string; unitprice: number }>>()
-    : null;
-  if (prices?.error) {
+        .overrideTypes<Record<string, unknown>[], { merge: false }>()
+    : { data: [], error: null };
+  if (priceRows.error) {
     console.error("Unable to load Product Management prices.", {
-      code: prices.error.code,
-      message: prices.error.message,
+      code: priceRows.error.code,
+      message: priceRows.error.message,
     });
     throw new Error("Unable to load products.");
   }
 
-  const currentPrices = new Map<string, number>();
-  for (const price of prices?.data ?? []) {
-    if (!currentPrices.has(price.prodcode)) {
-      currentPrices.set(price.prodcode, Number(price.unitprice));
-    }
-  }
+  const prices = getCurrentProductPrices(priceRows.data, productCodes, today);
 
   return {
     products: rows.data.map((product) => ({
       ...product,
-      current_price: currentPrices.get(product.prod_code) ?? null,
+      current_price: prices[product.prod_code]?.unitPrice ?? null,
     })),
+    prices,
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager

@@ -8,6 +8,8 @@ import ProductForm from "@/components/ProductForm";
 import ProductDeleteButton from "@/components/ProductDeleteButton";
 import ProductRestoreButton from "@/components/ProductRestoreButton";
 import ProductPriceForm from "@/components/ProductPriceForm";
+import ProductPriceEditForm from "@/components/ProductPriceEditForm";
+import ProductPriceDeleteButton from "@/components/ProductPriceDeleteButton";
 import "../customers/customers.css";
 
 type SearchParams = { q?: string | string[]; status?: string | string[]; page?: string | string[] };
@@ -28,6 +30,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const canEdit = canAccessModule(snapshot, "products", "edit");
   const canDelete = canAccessModule(snapshot, "products", "delete");
   const canAddPrice = canAccessModule(snapshot, "products", "price_add");
+  const canEditPrice = canAccessModule(snapshot, "products", "price_edit");
+  const canDeletePrice = canAccessModule(snapshot, "products", "price_delete");
   const options = productListOptions(isManager, await searchParams);
   let result;
   try {
@@ -94,6 +98,20 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <td className="customer-actions">
                     {product.status !== "Inactive" && canAddPrice && (
                       <ProductPriceForm productCode={product.prod_code} description={product.description} />
+                    )}
+                    {product.status !== "Inactive" && canEditPrice && result.prices[product.prod_code] && (
+                      <ProductPriceEditForm
+                        productCode={product.prod_code}
+                        description={product.description}
+                        price={result.prices[product.prod_code]}
+                      />
+                    )}
+                    {product.status !== "Inactive" && canDeletePrice && result.prices[product.prod_code] && (
+                      <ProductPriceDeleteButton
+                        productCode={product.prod_code}
+                        description={product.description}
+                        price={result.prices[product.prod_code]}
+                      />
                     )}
                     {product.status !== "Inactive" && canEdit && <ProductForm product={product} />}
                     {product.status !== "Inactive" && canDelete && (
