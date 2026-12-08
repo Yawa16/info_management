@@ -132,6 +132,22 @@ test("authorized Customer Edit Price sends the original key, validated values, a
   assert.deepEqual(calls.at(-1), { revalidate: "/customers" });
 });
 
+test("Customer Edit Price rejects zero prices before reaching the RPC", async () => {
+  for (const price of ["0", "0.00"]) {
+    const { editCustomerProductPrice, calls } = loadAction(true);
+    const result = await editCustomerProductPrice(
+      "C-001",
+      "P-001",
+      "2026-11-28",
+      form("P-001", "2026-11-29", price),
+    );
+
+    assert.equal(result.status, "error");
+    assert.match(result.message, /greater than 0/i);
+    assert.equal(calls.some((call) => call.name), false);
+  }
+});
+
 test("Customer Edit Price rejects a changed Product and invalid original date before RPC", async () => {
   for (const [productCode, originalDate] of [
     ["P-002", "2026-11-28"],
@@ -222,9 +238,14 @@ test("zero Customer prices are rejected before reaching the RPC", async () => {
   }
 });
 
-test("Customer Add Price form sets one cent as its minimum", () => {
-  const source = fs.readFileSync(new URL("../components/CustomerProductPriceForm.tsx", import.meta.url), "utf8");
-  assert.match(source, /min="0\.01"/);
+test("Customer Add and Edit Price forms set one cent as their minimum", () => {
+  for (const path of [
+    "../components/CustomerProductPriceForm.tsx",
+    "../components/CustomerProductPriceEditForm.tsx",
+  ]) {
+    const source = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.match(source, /min="0\.01"/);
+  }
 });
 
 test("customer price actions map to their separate exact rights", () => {
