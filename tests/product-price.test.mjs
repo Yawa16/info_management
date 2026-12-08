@@ -214,17 +214,6 @@ test("Add, Edit, and Delete Price map to their exact Product right codes", () =>
   assert.equal(canAccessModule(user, "products", "price_add"), true);
   assert.equal(canAccessModule(user, "products", "price_edit"), true);
   assert.equal(canAccessModule(user, "products", "price_delete"), true);
-
-
-test("Product Price rights migration does not reactivate an existing disabled right", () => {
-  const source = fs.readFileSync(
-    new URL("../db/migrations/20261129230000_product_price_rights.sql", import.meta.url),
-    "utf8",
-  );
-  const conflictUpdate = source.slice(source.indexOf("ON CONFLICT (code) DO UPDATE"));
-  assert.match(conflictUpdate, /DO UPDATE\s+SET/);
-  assert.doesNotMatch(conflictUpdate, /status\s*=\s*'Active'/i);
-});
   assert.equal(
     canAccessModule({ ...user, rightCodes: [] }, "products", "price_add"),
     false,
@@ -242,4 +231,38 @@ test("Product Price rights migration does not reactivate an existing disabled ri
     "products",
     "price_delete",
   ), true);
+});
+
+test("edit price rejects zero in the server action and browser form", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async () => {
+        calls.push("rpc");
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-29", form("2026-11-29", "0"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /greater than 0/i);
+  assert.deepEqual(calls, []);
+  const source = fs.readFileSync(new URL("../components/ProductPriceEditForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});
+
+test("Product Price rights migration does not reactivate an existing disabled right", () => {
+  const source = fs.readFileSync(
+    new URL("../db/migrations/20261129230000_product_price_rights.sql", import.meta.url),
+    "utf8",
+  );
+  const conflictUpdate = source.slice(source.indexOf("ON CONFLICT (code) DO UPDATE"));
+  assert.match(conflictUpdate, /DO UPDATE\s+SET/);
+  assert.doesNotMatch(conflictUpdate, /status\s*=\s*'Active'/i);
 });
