@@ -43,6 +43,9 @@ export async function deleteProductPrice(
   });
   if (error) {
     console.error("Unable to delete product price.", { code: error.code, message: error.message });
+    if (error.message.includes("inactive")) {
+      return { status: "error", message: "This product or price is inactive. Refresh the page and try again." };
+    }
     if (error.message.includes("not found")) {
       return { status: "error", message: "This product price could not be found." };
     }
