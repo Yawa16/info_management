@@ -3,11 +3,18 @@ import { BASELINE_CUSTOMER_IDS } from "./baseline.js";
 
 export type CustomerStatusFilter = "Active" | "Inactive" | "All";
 
+export type CustomerProductPrice = {
+  prod_code: string;
+  effectiveDate: string;
+  unitPrice: number;
+};
+
 export type Customer = {
   cust_no: string;
   cust_name: string | null;
   address: string | null;
   pay_terms: string | null;
+  currentPrices?: CustomerProductPrice[];
   status?: "Active" | "Inactive";
   stamp?: string;
 };
@@ -23,6 +30,46 @@ export function formatCustomerNumber(customerNumber: string) {
 }
 
 const PAGE_SIZE = 50;
+
+export function getCurrentCustomerProductPrices(
+  rows: Record<string, unknown>[] | null,
+  customerNumbers: string[],
+  asOfDate: string,
+) {
+  const allowedCustomers = new Set(customerNumbers);
+  const currentByCustomer = new Map<string, Map<string, CustomerProductPrice>>();
+  for (const row of rows ?? []) {
+    const customerNumber = String(row.cust_no ?? "");
+    const productCode = String(row.prod_code ?? "");
+    if (!allowedCustomers.has(customerNumber) || !productCode) continue;
+    if (row.is_deleted === true || row.status === "Inactive") continue;
+    const effectiveDate = String(row.eff_date ?? "");
+    const unitPrice = Number(row.unit_price);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
+      || effectiveDate > asOfDate
+      || !Number.isFinite(unitPrice)
+      || unitPrice <= 0
+    ) continue;
+
+    let customerPrices = currentByCustomer.get(customerNumber);
+    if (!customerPrices) {
+      customerPrices = new Map<string, CustomerProductPrice>();
+      currentByCustomer.set(customerNumber, customerPrices);
+    }
+    const current = customerPrices.get(productCode);
+    if (!current || effectiveDate > current.effectiveDate) {
+      customerPrices.set(productCode, { prod_code: productCode, effectiveDate, unitPrice });
+    }
+  }
+
+  return new Map(
+    [...currentByCustomer].map(([customerNumber, prices]) => [
+      customerNumber,
+      [...prices.values()].sort((left, right) => left.prod_code.localeCompare(right.prod_code)),
+    ]),
+  );
+}
 
 export function customerListOptions(
   isManager: boolean,
@@ -174,11 +221,32 @@ export async function loadCustomers(
   const stampNames = isManager
     ? await loadStampActorNames(client, rows.data)
     : new Map<string, string>();
+  const customerNumbers = rows.data.map((customer) => customer.cust_no);
+  const priceHistory = customerNumbers.length > 0
+    ? await client
+      .from("customer_product_pricehist")
+      .select("cust_no,prod_code,eff_date,unit_price,status")
+      .in("cust_no", customerNumbers)
+      .overrideTypes<Record<string, unknown>[], { merge: false }>()
+    : null;
+  if (priceHistory?.error) {
+    console.error("Unable to load Customer Product prices.", {
+      code: priceHistory.error.code,
+      message: priceHistory.error.message,
+    });
+    throw new Error("Unable to load customer prices.");
+  }
+  const currentPrices = getCurrentCustomerProductPrices(
+    priceHistory?.data ?? [],
+    customerNumbers,
+    new Date().toISOString().slice(0, 10),
+  );
 
   return {
     customers: rows.data.map((customer) => ({
       ...customer,
       stamp: isManager ? formatCustomerStamp(customer.stamp, stampNames) : undefined,
+      currentPrices: currentPrices.get(customer.cust_no) ?? [],
     })),
     total: rows.count,
     pageSize: PAGE_SIZE,

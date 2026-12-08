@@ -132,7 +132,8 @@ test("customer stamps display account first names instead of usernames or email 
   assert.equal(result.customers[0].stamp, "EDITED Sarah 2026-10-13 1:01 PM");
   assert.equal(result.customers[1].stamp, "RESTORED Yawa 2026-12-02 2:06 PM");
   assert.equal(result.customers[2].stamp, "CREATED Gabby 2026-12-02 2:06 PM");
-  assert.equal(requests.some(({ request }) => request.pathname.endsWith("/customer_product_pricehist")), false);
+  assert.equal(result.customers.every((customer) => Array.isArray(customer.currentPrices)), true);
+  assert.equal(requests.some(({ request }) => request.pathname.endsWith("/customer_product_pricehist")), true);
 });
 
 test("unmatched customer stamp actors are not displayed as usernames", () => {
