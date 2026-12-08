@@ -95,19 +95,21 @@ Price records are stored in `customer_product_pricehist`, which has RLS
 enabled, no direct client access, and audit stamps attributed to the
 authenticated actor.
 
-The DB Admin must review and apply the migrations in order:
-`db/migrations/20261130110000_customer_product_price_add.sql`, then
-`db/migrations/20261130120000_customer_product_price_edit.sql`, then
-`db/migrations/20261130130000_customer_product_price_delete.sql`, then
-`db/migrations/20261206231500_customer_product_price_edit_positive.sql`, to the
-approved development project before using Customer price actions. The last
-migration updates an already-deployed Edit RPC to reject zero prices before the
-table constraint is reached. Do not apply them to a shared project without DB
-Admin approval. Run
-`supabase/tests/customer_product_price_rights.sql` and
-`supabase/tests/customer_product_price_edit_rights.sql` and
+The DB Admin must review and apply these migrations in order to the approved
+development project before using Customer price actions:
+
+1. `db/migrations/20261130110000_customer_product_price_add.sql`
+2. `db/migrations/20261130120000_customer_product_price_edit.sql`
+3. `db/migrations/20261130130000_customer_product_price_delete.sql`
+4. `db/migrations/20261206231500_customer_product_price_edit_positive.sql`
+
+The last migration updates an already-deployed Edit RPC to reject zero prices
+before the table constraint is reached. Do not apply these migrations to a
+shared project without DB Admin approval. Run
+`supabase/tests/customer_product_price_rights.sql`,
+`supabase/tests/customer_product_price_edit_rights.sql`, and
 `supabase/tests/customer_product_price_delete_rights.sql` on an approved test
-database after applying the migrations; the tests roll back all changes.
+database after applying the migrations; the tests roll back their changes.
 Run focused application tests with
 `node --test tests\customer-price.test.mjs`.
 
@@ -131,11 +133,12 @@ applying the migration; the test rolls back all changes.
 ## Product list
 
 The `/products` page follows the Customer list pattern: Prod Code, Description,
-Unit, and Current Price (shown as "—" until the price tasks). Admins and
-Superadmins also see Status, Stamp, Active / Inactive / All tabs with counts,
+Unit, and the latest active, positive price effective today or earlier. Admins
+and Superadmins also see Status, Stamp, Active / Inactive / All tabs with counts,
 and shaded inactive rows. Users see only Active products, with no Status or
 Stamp; this is enforced in the server query, not only in the UI. Search runs in
-the database as you type. The Prices button is a disabled placeholder.
+the database as you type. Add, Edit, and Delete Price actions are available to
+users with their respective Product price rights.
 
 The legacy Product table uses `prodcode` and `is_deleted` and has RLS off.
 `db/migrations/20261118060000_product_status_compatibility.sql` renames the
@@ -151,6 +154,44 @@ Run `supabase/tests/product_list.sql` on an approved test database after
 applying the Product status compatibility, stamp normalization, and soft-delete
 migrations; it rolls back its changes. Run the focused tests with
 `npm run test:products`.
+
+## Product prices
+
+Product price actions require `PRODUCT_PRICE_ADD`, `PRODUCT_PRICE_EDIT`, or
+`PRODUCT_PRICE_DELETE`. Current prices ignore inactive, deleted, future-dated,
+and zero-value records. The DB Admin must review and apply the following
+migrations in timestamp order to an approved development project before using
+these actions:
+
+1. `db/migrations/20261129170000_product_price_add.sql`
+2. `db/migrations/20261129171000_product_price_add_positive_only.sql`
+3. `db/migrations/20261129180000_product_price_edit.sql`
+4. `db/migrations/20261129181000_product_price_edit_positive_only.sql`
+5. `db/migrations/20261129190000_product_price_delete.sql`
+6. `db/migrations/20261129200000_product_current_price.sql`
+7. `db/migrations/20261129210000_product_soft_delete_preserves_prices.sql`
+8. `db/migrations/20261129220000_product_restore_preserves_prices.sql`
+9. `db/migrations/20261129230000_product_price_rights.sql`
+10. `db/migrations/20261129240000_product_price_legacy_codes.sql`
+11. `db/migrations/20261129241000_product_price_legacy_active_guards.sql`
+12. `db/migrations/20261129242000_product_price_legacy_positive_only.sql`
+13. `db/migrations/20261130140000_product_price_rights_consistency.sql`
+14. `db/migrations/20261207180000_product_current_price_positive_only.sql`
+
+Do not apply these migrations to a shared project without DB Admin approval.
+After applying them, run these SQL tests on an approved test database; the
+scripts roll back their changes:
+
+- `supabase/tests/product_price_add.sql`
+- `supabase/tests/product_price_edit.sql`
+- `supabase/tests/product_price_delete.sql`
+- `supabase/tests/product_current_price.sql`
+- `supabase/tests/product_price_preserve.sql`
+- `supabase/tests/product_restore_preserves_price.sql`
+- `supabase/tests/product_price_rights.sql`
+- `supabase/tests/product_price_legacy_active_guards.sql`
+
+Run the full application test suite with `node --test tests/*.test.mjs`.
 
 ## Product create
 
