@@ -65,6 +65,13 @@ export async function changeCustomerStatus(
   });
   if (error) {
     console.error("Unable to change customer status.", { code: error.code, message: error.message });
+    const activeSales = /^S2DBA04_CUSTOMER_HAS_ACTIVE_SALES:\s*customer\s+.+?\s+has\s+(\d+)\s+active sale\(s\);/i.exec(error.message);
+    if (activeSales) {
+      return {
+        status: "error",
+        message: `Could not deactivate this customer and its ${activeSales[1]} active sales. No changes were made. Please refresh and try again.`,
+      };
+    }
     if (error.message.startsWith("Cannot delete customer row:")) {
       return { status: "error", message: "This customer cannot be deleted while active sales are linked to it." };
     }
