@@ -18,7 +18,10 @@ development project after confirmation from the DB Admin.
 
 2. Copy `.env.local.example` to `.env.local` and fill in the local Supabase
    settings. If Next.js uses a different port, set `NEXT_PUBLIC_SITE_URL` to
-   the exact local origin it prints. Keep `.env.local` out of Git.
+   the exact local origin it prints. Vercel Preview deployments use their
+   deployment hostname for OAuth callbacks when this variable is unset; set it
+   explicitly for Production to the canonical app origin. Keep `.env.local`
+   out of Git.
 
 3. Apply `supabase/migrations/20261025100000_health_check.sql` only to the
    approved development project. This migration adds a read-only health-check
