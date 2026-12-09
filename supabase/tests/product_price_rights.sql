@@ -31,16 +31,19 @@ BEGIN
 
   BEGIN
     PERFORM public.add_product_price(regular_user, product_code, current_date, 10);
+    RAISE EXCEPTION 'Test failed: unauthorized add_product_price unexpectedly succeeded.';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Product price add permission required.' THEN RAISE; END IF;
   END;
   BEGIN
     PERFORM public.edit_product_price(regular_user, product_code, current_date, current_date, 11);
+    RAISE EXCEPTION 'Test failed: unauthorized edit_product_price unexpectedly succeeded.';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Product price edit permission required.' THEN RAISE; END IF;
   END;
   BEGIN
     PERFORM public.delete_product_price(regular_user, product_code, current_date);
+    RAISE EXCEPTION 'Test failed: unauthorized delete_product_price unexpectedly succeeded.';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Product price delete permission required.' THEN RAISE; END IF;
   END;
