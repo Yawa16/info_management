@@ -24,7 +24,9 @@
     "db:seed": "node db/scripts/seed.js",
     "db:verify-s3-dba-05": "node db/scripts/verify-s3-dba-05.js",
     "db:verify-s4-dba-02": "node db/scripts/verify-s4-dba-02.js",
-    "db:test-seed-guard": "node --test db/scripts/seed.test.js"
+    "db:verify-s4-dba-05": "node db/scripts/verify-s4-dba-05.js",
+    "db:test-seed-guard": "node --test db/scripts/seed.test.js",
+    "db:test-s4-dba-05-guard": "node --test db/scripts/verify-s4-dba-05.test.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

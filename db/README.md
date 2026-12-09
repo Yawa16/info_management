@@ -194,6 +194,14 @@ ORDER BY filename;
 Expected: `current_database()` returns `postgres` (or the configured project
 database name). The second query lists the recorded migration history.
 
+### Sales deletion and restoration
+
+Sales soft delete/restore and its rollback-only Development verifier are
+documented in [`s4-dba-05-sales-delete-rules.md`](./s4-dba-05-sales-delete-rules.md).
+The migration retains SalesDetail and Payment history, blocks physical deletes
+and truncates on all three tables, and preserves their existing non-cascading
+foreign keys and RLS.
+
 ## Commands
 
 | Command | Effect |
@@ -202,6 +210,9 @@ database name). The second query lists the recorded migration history.
 | `npm run db:migrate` | Creates the tracking table and applies pending migrations in filename order |
 | `npm run db:seed` | Runs idempotent seed SQL in separate transactions, only on the configured Development database |
 | `npm run db:verify-s3-dba-05` | Runs rollback-only HR demo seed and integrity verification on Development |
+| `npm run db:verify-s4-dba-02` | Verifies the payment-balance view on Development and rolls back |
+| `npm run db:verify-s4-dba-05` | Verifies Sales soft-delete/restore and history protection on Development; rolls back |
+| `npm run db:test-s4-dba-05-guard` | Tests that the Sales verifier rejects Production and a mismatched database |
 | `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
 
