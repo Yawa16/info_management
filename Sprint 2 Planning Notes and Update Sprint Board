@@ -1,63 +1,123 @@
 # Sprint 2 Planning Notes and Sprint Board Update
 
-## Objective
+## 1. Sprint objective
 
-Organize Sprint 2 tasks, assign responsibilities, and update the GitHub Project board to ensure that all team members can monitor their progress and deliverables.
+Deliver the Sprint 2 Customer and Product management capabilities, supporting database changes, user-interface designs, test coverage, and sprint coordination. The sprint focuses on reliable CRUD workflows, soft deletion and restoration, historical product pricing, role-based permissions, database integrity/performance, and verification of the completed work.
 
-## Sprint 2 Tasks
+## 2. Sprint scope and task register
 
-### Development Tasks
+The register below reconciles the Sprint 2 issues currently found in the repository. Task IDs follow the S2 role sequence; issue numbers and titles link to the source of truth in GitHub.
 
-- S2-DEV-01: Customer List with Search and Filter
-- S2-DEV-02: Customer Create and Edit Form
+**Metadata note:** The repository issues currently have no labels or milestones recorded. Therefore, priority and sprint deadline are shown as **Not set** rather than guessed. GitHub issue state is shown below; it is not a substitute for the Kanban column on the Project board.
 
-### UI/UX Tasks
+### Development
 
-- S2-UIX-01: Customer Wireframes
+| Task ID | GitHub issue | Task | Assignee | Issue state | Priority | Labels | Deadline |
+|---|---|---|---|---|---|---|---|
+| S2-DEV-01 | [#72](https://github.com/Yawa16/info_management/issues/72) | Customer list with search and filter (permission-checked) | @z1eki | Closed | Not set | None | Not set |
+| S2-DEV-02 | [#73](https://github.com/Yawa16/info_management/issues/73) | Customer create and edit form | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-03 | [#74](https://github.com/Yawa16/info_management/issues/74) | Customer soft delete and restore | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-04 | [#75](https://github.com/Yawa16/info_management/issues/75) | Product list with search and filter | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-05 | [#76](https://github.com/Yawa16/info_management/issues/76) | Product create and edit form | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-06 | [#77](https://github.com/Yawa16/info_management/issues/77) | Product soft delete and restore | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-07 | [#78](https://github.com/Yawa16/info_management/issues/78) | Product price history management | @z1eki | Open | Not set | None | Not set |
+| S2-DEV-08 | [#79](https://github.com/Yawa16/info_management/issues/79) | Current price display and action-based permission checks | @z1eki | Open | Not set | None | Not set |
 
-### Testing Tasks
+### Database administration
 
-- S2-TST-01: Customer Module Test Cases
+| Task ID | GitHub issue | Task | Assignee | Issue state | Priority | Labels | Deadline |
+|---|---|---|---|---|---|---|---|
+| S2-DBA-01 | [#80](https://github.com/Yawa16/info_management/issues/80) | Customer and Product active views with indexes | @KhenzzzZ | Open | Not set | None | Not set |
+| S2-DBA-02 | [#81](https://github.com/Yawa16/info_management/issues/81) | Current Product price query based on effective date | @KhenzzzZ | Open | Not set | None | Not set |
+| S2-DBA-03 | [#82](https://github.com/Yawa16/info_management/issues/82) | Database validation constraints for payment terms and Product units | @KhenzzzZ | Open | Not set | None | Not set |
+| S2-DBA-04 | [#84](https://github.com/Yawa16/info_management/issues/84) | Verify child-record delete restrictions for Customers and Products | @KhenzzzZ | Open | Not set | None | Not set |
+| S2-DBA-05 | [#85](https://github.com/Yawa16/info_management/issues/85) | Demo data for Customers, Products, and price history | @KhenzzzZ | Open | Not set | None | Not set |
+| S2-DBA-06 | [#86](https://github.com/Yawa16/info_management/issues/86) | Search performance testing and database index optimization | @KhenzzzZ | Open | Not set | None | Not set |
 
-### Scrum Master Tasks
+### Testing
 
-- S2-SM-01: Sprint 2 Planning Notes and Update Sprint Board
+| Task ID | GitHub issue | Task | Assignee | Issue state | Priority | Labels | Deadline |
+|---|---|---|---|---|---|---|---|
+| S2-TST-01 | [#87](https://github.com/Yawa16/info_management/issues/87) | Test cases for Customer Management module | @lanceabad-hash | Open | Not set | None | Not set |
+| S2-TST-02 | [#88](https://github.com/Yawa16/info_management/issues/88) | Test cases for Product and price history modules | @lanceabad-hash, @KhenzzzZ | Open | Not set | None | Not set |
+| S2-TST-03 | [#89](https://github.com/Yawa16/info_management/issues/89) | Soft delete, restore, and child-record delete restrictions | @lanceabad-hash | Open | Not set | None | Not set |
+| S2-TST-04 | [#90](https://github.com/Yawa16/info_management/issues/90) | User permissions for Customer and Product modules | @lanceabad-hash | Open | Not set | None | Not set |
+| S2-TST-05 | [#91](https://github.com/Yawa16/info_management/issues/91) | Sprint 1 regression testing | @lanceabad-hash | Open | Not set | None | Not set |
+| S2-TST-06 | [#92](https://github.com/Yawa16/info_management/issues/92) | Bug reports and verification of bug fixes | @lanceabad-hash | Open | Not set | None | Not set |
 
-## Sprint Board Organization
+### UI/UX design
 
-Organize Sprint 2 issues according to their current progress:
+| Task ID | GitHub issue | Task | Assignee | Issue state | Priority | Labels | Deadline |
+|---|---|---|---|---|---|---|---|
+| S2-UIX-01 | [#93](https://github.com/Yawa16/info_management/issues/93) | Wireframes for Customer Management screens | @rabinaaron70-tech | Open | Not set | None | Not set |
+| S2-UIX-02 | [#94](https://github.com/Yawa16/info_management/issues/94) | Wireframes for Product and price history screens | @rabinaaron70-tech | Open | Not set | None | Not set |
+| S2-UIX-03 | [#95](https://github.com/Yawa16/info_management/issues/95) | High-fidelity mockups and developer handoff notes | @rabinaaron70-tech | Open | Not set | None | Not set |
+| S2-UIX-04 | [#96](https://github.com/Yawa16/info_management/issues/96) | Empty, error, and delete confirmation states | @rabinaaron70-tech | Open | Not set | None | Not set |
+| S2-UIX-05 | [#97](https://github.com/Yawa16/info_management/issues/97) | Usability review of implemented Customer and Product screens | @rabinaaron70-tech | Open | Not set | None | Not set |
 
-- Todo: Tasks that have not yet started.
-- In Progress: Tasks currently being worked on.
-- In Review: Tasks awaiting review, testing, or approval.
-- Done: Tasks that have met their acceptance criteria and Definition of Done.
+### Scrum Master
 
-## Team Responsibilities
+| Task ID | GitHub issue | Task | Assignee | Issue state | Priority | Labels | Deadline |
+|---|---|---|---|---|---|---|---|
+| S2-SM-01 | [#98](https://github.com/Yawa16/info_management/issues/98) | Sprint 2 planning notes and Project board update | @Yawa16 | Open | Not set | None | Not set |
+| S2-SM-02 | [#99](https://github.com/Yawa16/info_management/issues/99) | Follow up on Sprint 1 retrospective action items | @Yawa16 | Open | Not set | None | Not set |
+| S2-SM-03 | [#100](https://github.com/Yawa16/info_management/issues/100) | Mid-sprint progress check and impediment log | @Yawa16 | Open | Not set | None | Not set |
+| S2-SM-04 | [#101](https://github.com/Yawa16/info_management/issues/101) | Sprint velocity and burndown tracking | @Yawa16 | Open | Not set | None | Not set |
+| S2-SM-05 | [#102](https://github.com/Yawa16/info_management/issues/102) | Sprint 2 review and retrospective report | @Yawa16 | Open | Not set | None | Not set |
 
-- Scrum Master: Organize sprint activities, monitor progress, update the project board, and coordinate with team members.
-- Developers: Implement assigned features and submit pull requests for review.
-- UI/UX Designer: Prepare wireframes and design specifications.
-- Tester: Review developer implementations, execute test cases, and report bugs and testing results.
+### Additional S2-tagged repository setup issue
 
-## Sprint Planning Activities
+| GitHub issue | Task | Assignee | Issue state | Planning note |
+|---|---|---|---|---|
+| [#110](https://github.com/Yawa16/info_management/issues/110) | Repository setup: branch protection, PR and issue templates | @Yawa16 | Open | Added after the original S2-SM issue sequence; confirm whether the team includes it in the Sprint 2 commitment and assign a formal task ID if applicable. |
 
-- Identify and organize Sprint 2 tasks.
-- Create individual GitHub Issues for assigned activities.
-- Define task descriptions and acceptance criteria.
-- Assign responsibilities to the appropriate team members.
-- Apply appropriate labels and priorities.
-- Organize issues in the GitHub Project board.
-- Monitor task progress and identify potential blockers.
+## 3. Team responsibilities
 
-## Definition of Done
+- **Developer (@z1eki):** Implement Customer and Product features, including forms, search/filtering, soft delete/restore, price history, current-price display, and permission enforcement.
+- **Database Administrator (@KhenzzzZ):** Implement and verify active views, indexes, effective-date pricing queries, validation constraints, referential-integrity checks, demo data, and search-performance improvements.
+- **Tester (@lanceabad-hash):** Prepare and execute Customer/Product test cases, verify permissions and deletion rules, run regression tests, and document defects and retests. Issue #88 also lists @KhenzzzZ as a co-assignee.
+- **UI/UX Designer (@rabinaaron70-tech):** Prepare wireframes, high-fidelity mockups, handoff specifications, interface states, and usability review.
+- **Scrum Master (@Yawa16):** Maintain sprint planning records and the Project board, follow up retrospective actions, monitor progress and blockers, track sprint metrics, and facilitate the sprint review and retrospective.
 
-- Assigned requirements are completed.
-- Acceptance criteria are satisfied.
-- Required testing and verification are performed.
-- Identified issues are addressed or documented.
-- Required reviews and approvals are obtained.
-- GitHub Issues and Project board statuses are updated.
+## 4. Sprint board workflow
 
-## Completion
+Use the team's actual Project board columns and keep every Sprint 2 issue represented on the board.
 
-Sprint 2 planning and board organization have been completed. Tasks have been documented and organized in GitHub Issues and the Project board to support progress tracking, team coordination, and sprint monitoring.
+- **Todo:** Work not yet started.
+- **In Progress:** Work actively being implemented or prepared.
+- **In Review:** Work awaiting peer review, QA, or approval.
+- **Done:** Work that satisfies its acceptance criteria and Definition of Done.
+
+**Project board URL:** Not confirmed from the repository issue data available during this update. Add the direct URL to the team's Sprint 2 GitHub Project here after verifying the correct board.
+
+**Status verification:** The task register records each issue's current GitHub open/closed state. Confirm the actual Kanban column for each issue directly in the Project board; do not automatically treat every open issue as Todo or every closed issue as Done without checking the board and acceptance criteria.
+
+## 5. Sprint planning decisions and tracking
+
+- The issue links above are the source of truth for task descriptions and acceptance criteria.
+- The assignees shown are the current GitHub issue assignees retrieved during this update.
+- Repository issue metadata currently shows no labels and no milestones for the listed Sprint 2 issues.
+- Priorities and sprint due dates were not present in the retrieved issue metadata. The team must agree on these values before they can be recorded accurately; no dates or priority levels have been invented here.
+- Confirm whether issue #110 is part of the Sprint 2 commitment or a separate repository-maintenance task.
+- Record blockers and dependencies in the relevant GitHub issues and update the Project board as work progresses.
+
+## 6. Definition of Done
+
+- The task has a clear description and acceptance criteria in its GitHub issue.
+- The correct team member(s) are assigned.
+- The task ID, sprint/role labels, priority, and agreed deadline are recorded.
+- Implementation or deliverable is complete and reviewed.
+- Required testing and verification are documented.
+- Bugs are fixed or explicitly recorded with follow-up issues.
+- The GitHub issue and Project board reflect the verified current status.
+
+## 7. Follow-up checklist for Sprint 2 planning
+
+- [x] Reconcile the planning register with the Sprint 2 issues currently found in the repository.
+- [x] Record task IDs, issue links, current assignees, and GitHub issue states.
+- [ ] Agree on and apply appropriate labels and priorities to the Sprint 2 issues.
+- [ ] Confirm the sprint start/end dates and record the agreed deadlines.
+- [ ] Verify every issue's actual Kanban column on the GitHub Project board.
+- [ ] Add the verified Project board URL above.
+- [ ] Confirm whether issue #110 belongs to the Sprint 2 commitment.
+
