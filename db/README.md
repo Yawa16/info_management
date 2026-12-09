@@ -207,6 +207,15 @@ database name). The second query lists the recorded migration history.
 | `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
 
+### S4-DEV-01 Sales headers
+
+The `20261210100200_sales_header_create.sql` migration keeps RLS enabled on
+Sales, adds a server-only RPC that validates the Add Sale right and active
+customer/employee references, and assigns unique transaction numbers. The
+`supabase/tests/sales_header_create.sql` script checks the RLS, view, sequence,
+and RPC permissions without changing business data. Apply and verify these
+files only on an approved test database after the prerequisite sales migrations.
+
 ### Reset a local development database
 
 Reset permanently deletes all data. It requires `ALLOW_DATABASE_RESET=true`, an exact `DEV_DATABASE_NAME` match, a target host of localhost or an exact hostname in `DEV_ALLOWED_HOSTS`, a separate maintenance `DATABASE_ADMIN_URL` on the same host and port, and an interactive terminal. The runner refuses production mode and non-interactive use.
