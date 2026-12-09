@@ -315,14 +315,21 @@ permission changes. Run the focused application tests with
 
 ### Employee Job History
 
-The `/human-resources/employees` list provides a History dialog with records in
-effective-date order, including inactive entries and audit stamps. Users with
-`HR_JOB_HISTORY_ADD`, `HR_JOB_HISTORY_EDIT`, and `HR_JOB_HISTORY_DELETE` can
-perform the corresponding operations. Deletes set the record inactive rather
-than removing it; the server actions and database RPC both enforce the exact
-right. The current assignment is the latest active entry effective on or
-before today, so future entries do not replace the current assignment. Employee
-soft deletion leaves all Job History records untouched.
+The `/human-resources/employees` list links employee numbers to an employee
+profile with an effective-date-ordered Job History timeline. The profile and
+history loader follow Employee Read visibility: regular users cannot access
+inactive employees or inactive history entries, while Admins and Superadmins
+can. The timeline and salary are returned only to viewers with
+`HR_JOB_HISTORY_VIEW`; managers receive the right through the existing role
+policy. Users with `HR_JOB_HISTORY_ADD`, `HR_JOB_HISTORY_EDIT`, and
+`HR_JOB_HISTORY_DELETE` can perform the corresponding operations. Deletes set
+the record inactive rather than removing it; the server actions and database
+RPC both enforce the exact right. The current assignment is the latest active
+entry effective on or before today, so future entries do not replace the
+current assignment. Employee Edit does not return existing salary values to
+viewers without the View Job History right, and the server preserves the
+current salary when such a viewer leaves that field blank. Employee soft
+deletion leaves all Job History records untouched.
 
 Review and apply
 `db/migrations/20261208001900_employee_job_history.sql` after the Employee form,

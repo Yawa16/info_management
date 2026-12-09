@@ -3,6 +3,7 @@ import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import {
   employeeListOptions,
+  loadEmployeeAssignments,
   loadEmployees,
 } from "../lib/human-resources/employees.ts";
 
@@ -77,4 +78,35 @@ test("non-manager status and PostgREST filter syntax are constrained", async () 
   const filter = requests[0].request.searchParams.get("or");
   assert.ok(filter.includes('a\\",status.eq.Inactive\\%\\_\\\\'));
   assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
+});
+
+test("salary is omitted from assignment responses without View Job History", async () => {
+  const requests = [];
+  const client = createClient("https://example.supabase.co", "test-key", {
+    auth: { persistSession: false },
+    global: {
+      fetch: async (url) => {
+        const request = new URL(url);
+        requests.push(request);
+        return new Response(JSON.stringify([{
+          emp_no: "E001",
+          job_code: "J001",
+          dept_code: "D01",
+          eff_date: "2020-01-01",
+          salary: 45000,
+        }]), { status: 200, headers: { "content-type": "application/json" } });
+      },
+    },
+  });
+
+  const hidden = await loadEmployeeAssignments(client, ["E001"], false);
+  assert.equal(requests[0].searchParams.get("select"), "emp_no,job_code,dept_code,eff_date");
+  assert.equal(hidden.get("E001").salary, null);
+
+  const visible = await loadEmployeeAssignments(client, ["E001"], true);
+  assert.equal(
+    requests[1].searchParams.get("select"),
+    "emp_no,job_code,dept_code,eff_date,salary",
+  );
+  assert.equal(visible.get("E001").salary, 45000);
 });

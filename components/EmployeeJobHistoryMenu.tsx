@@ -19,8 +19,6 @@ type EditorState =
   | { operation: "edit"; entry: EmployeeJobHistoryEntry }
   | null;
 
-const HISTORY_STATUS_FILTERS: HistoryStatusFilter[] = ["All", "Active", "Inactive"];
-
 function todayDate() {
   const date = new Date();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -41,6 +39,8 @@ export default function EmployeeJobHistoryMenu({
   canAdd,
   canEdit,
   canDelete,
+  canView,
+  canViewInactive,
   employeeName,
   employeeNo,
   employeeHireDate,
@@ -51,6 +51,8 @@ export default function EmployeeJobHistoryMenu({
   canAdd: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canView: boolean;
+  canViewInactive: boolean;
   employeeName: string;
   employeeNo: string;
   employeeHireDate: string | null;
@@ -63,7 +65,9 @@ export default function EmployeeJobHistoryMenu({
   const titleId = useId();
   const [rows, setRows] = useState<EmployeeJobHistoryEntry[] | null>(null);
   const [editor, setEditor] = useState<EditorState>(null);
-  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("All");
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>(
+    canViewInactive ? "All" : "Active",
+  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -92,9 +96,14 @@ export default function EmployeeJobHistoryMenu({
     setEditor(null);
     setRows(null);
     setError("");
-    setStatusFilter("All");
+    setStatusFilter(canViewInactive ? "All" : "Active");
     dialog.current?.showModal();
-    void refreshHistory();
+    if (canView) {
+      void refreshHistory();
+    } else {
+      setRows([]);
+      setEditor(canAdd ? { operation: "add" } : null);
+    }
   }
 
   function submit(formData: FormData) {
@@ -114,7 +123,8 @@ export default function EmployeeJobHistoryMenu({
           return;
         }
         setEditor(null);
-        await refreshHistory();
+        if (canView) await refreshHistory();
+        else setRows([]);
         router.refresh();
       } catch (requestError) {
         console.error("Employee Job History save failed.", requestError);
@@ -210,19 +220,24 @@ export default function EmployeeJobHistoryMenu({
           </header>
 
           <div className="history-toolbar">
-            <nav aria-label="Filter Job History by status" className="history-status-filter">
-              {HISTORY_STATUS_FILTERS.map((status) => (
-                <button
-                  aria-pressed={statusFilter === status}
-                  className={statusFilter === status ? "is-current" : undefined}
-                  key={status}
-                  onClick={() => setStatusFilter(status)}
-                  type="button"
-                >
-                  {status}
-                </button>
-              ))}
-            </nav>
+            {canView && (
+              <nav aria-label="Filter Job History by status" className="history-status-filter">
+                {(canViewInactive
+                  ? ["All", "Active", "Inactive"] as HistoryStatusFilter[]
+                  : ["Active"] as HistoryStatusFilter[]
+                ).map((status) => (
+                  <button
+                    aria-pressed={statusFilter === status}
+                    className={statusFilter === status ? "is-current" : undefined}
+                    key={status}
+                    onClick={() => setStatusFilter(status)}
+                    type="button"
+                  >
+                    {status}
+                  </button>
+                ))}
+              </nav>
+            )}
             {employeeActive && canAdd && hasActiveOptions && !editor && (
               <button
                 className="customer-add"
@@ -237,6 +252,12 @@ export default function EmployeeJobHistoryMenu({
               </button>
             )}
           </div>
+
+          {!canView && !canAdd && (
+            <p className="customer-error" role="alert">
+              View Job History is required before records can be viewed or changed.
+            </p>
+          )}
 
           {employeeActive && canAdd && !hasActiveOptions && (
             <p className="customer-error" role="alert">
@@ -320,7 +341,7 @@ export default function EmployeeJobHistoryMenu({
 
           {!editor && error && <p className="customer-error" role="alert">{error}</p>}
           {loading && <p>Loading Job History…</p>}
-          {!loading && rows && (
+          {canView && !loading && rows && (
             <div className="history-table-scroll">
               <table className="user-management-table customer-table history-table">
                 <thead>
@@ -329,8 +350,12 @@ export default function EmployeeJobHistoryMenu({
                     <th scope="col">Job</th>
                     <th scope="col">Department</th>
                     <th scope="col">Salary</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Stamp</th>
+                    {canViewInactive && (
+                      <>
+                        <th scope="col">Status</th>
+                        <th scope="col">Stamp</th>
+                      </>
+                    )}
                     {(canEdit || canDelete) && <th scope="col">Actions</th>}
                   </tr>
                 </thead>
@@ -351,12 +376,16 @@ export default function EmployeeJobHistoryMenu({
                         {entry.dept_code ? `${entry.dept_code} — ${entry.dept_name ?? "No name"}` : "—"}
                       </td>
                       <td data-label="Salary">{formatSalary(entry.salary)}</td>
-                      <td data-label="Status">
-                        <span className={`user-status-badge ${entry.status === "Inactive" ? "customer-status-inactive" : "status-active"}`}>
-                          {entry.status}
-                        </span>
-                      </td>
-                      <td data-label="Stamp">{entry.stamp}</td>
+                      {canViewInactive && (
+                        <>
+                          <td data-label="Status">
+                            <span className={`user-status-badge ${entry.status === "Inactive" ? "customer-status-inactive" : "status-active"}`}>
+                              {entry.status}
+                            </span>
+                          </td>
+                          <td data-label="Stamp">{entry.stamp}</td>
+                        </>
+                      )}
                       {(canEdit || canDelete) && (
                         <td className="history-row-actions" data-label="Actions">
                           {employeeActive && entry.status === "Active" && canEdit && (

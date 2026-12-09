@@ -53,6 +53,30 @@ export async function saveEmployee(
     return { status: "error", message: "The employee number cannot be changed while editing." };
   }
 
+  let salary = validation.values.salary;
+  if (
+    employeeNo !== null
+    && salary === null
+    && !(await hasRight(user.id, "human-resources", "job_history_view"))
+  ) {
+    const assignment = await client
+      .from("employee_form_current_assignments")
+      .select("salary")
+      .eq("emp_no", employeeNo)
+      .maybeSingle();
+    if (assignment.error || !assignment.data) {
+      console.error("Unable to preserve the Employee assignment during edit.", {
+        code: assignment.error?.code,
+        message: assignment.error?.message ?? "Current assignment was not returned.",
+      });
+      return {
+        status: "error",
+        message: "Could not save this employee without changing the current Job History. Please try again.",
+      };
+    }
+    salary = assignment.data.salary;
+  }
+
   const { error } = await client.rpc("save_employee_form", {
     p_actor_id: user.id,
     p_emp_no: validation.values.employeeNo,
@@ -65,7 +89,7 @@ export async function saveEmployee(
     p_job_code: validation.values.jobCode,
     p_dept_code: validation.values.departmentCode,
     p_eff_date: validation.values.effectiveDate,
-    p_salary: validation.values.salary,
+    p_salary: salary,
     p_is_edit: employeeNo !== null,
   });
   if (error) {
