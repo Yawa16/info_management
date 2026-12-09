@@ -23,3 +23,4 @@ The password reset and account activation resend flows use this assumption until
 - repeated-limit state directs the user to support
 - invalid, expired, and already-used links show separate non-destructive states
 - resend must not reveal whether an email is registered
+- resend limits and cooldown state must be enforced by the server, not only by the UI
