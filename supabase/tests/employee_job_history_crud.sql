@@ -9,8 +9,10 @@ DECLARE
   add_right bigint;
   edit_right bigint;
   delete_right bigint;
+  employee_delete_right bigint;
   active_job text;
   active_department text;
+  employee_no_limit integer;
   test_emp_no text;
   rejected boolean;
   assignment_date date;
@@ -35,6 +37,7 @@ BEGIN
   SELECT id INTO add_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_ADD';
   SELECT id INTO edit_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_EDIT';
   SELECT id INTO delete_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_DELETE';
+  SELECT id INTO employee_delete_right FROM public.rights WHERE code = 'HR_EMPLOYEE_DELETE';
   SELECT job_code INTO active_job
   FROM public.employee_form_jobs
   WHERE status = 'Active'
@@ -45,11 +48,14 @@ BEGIN
   WHERE status = 'Active'
   ORDER BY dept_code
   LIMIT 1;
+  SELECT emp_no_max_length INTO employee_no_limit
+  FROM public.employee_form_config;
 
   IF manager IS NULL OR regular_user IS NULL
     OR add_right IS NULL OR edit_right IS NULL OR delete_right IS NULL
-    OR active_job IS NULL OR active_department IS NULL THEN
-    RAISE EXCEPTION 'Test requires an active manager and User, all three Job History rights, and an active Job and Department.';
+    OR employee_delete_right IS NULL OR active_job IS NULL OR active_department IS NULL
+    OR employee_no_limit IS NULL OR employee_no_limit < 2 THEN
+    RAISE EXCEPTION 'Test requires an active manager and User, Employee and Job History rights, an active Job and Department, and an Employee number width of at least two characters.';
   END IF;
   IF to_regprocedure('public.save_employee_form(uuid,text,text,text,text,date,date,date,text,text,date,numeric,boolean)') IS NULL
     OR to_regprocedure('public.soft_delete_employee(uuid,text)') IS NULL
@@ -79,12 +85,12 @@ BEGIN
 
   INSERT INTO public.user_rights (user_id, right_id, granted_by)
   VALUES (regular_user, add_right, manager);
-  SELECT 'T' || upper(substr(md5(random()::text), 1, 7))
+  SELECT 'T' || upper(substr(md5(random()::text), 1, least(7, employee_no_limit - 1)))
   INTO test_emp_no;
   WHILE EXISTS (
     SELECT 1 FROM public.employee_management WHERE emp_no = test_emp_no
   ) LOOP
-    SELECT 'T' || upper(substr(md5(random()::text), 1, 7))
+    SELECT 'T' || upper(substr(md5(random()::text), 1, least(7, employee_no_limit - 1)))
     INTO test_emp_no;
   END LOOP;
 
@@ -259,6 +265,16 @@ BEGIN
   INTO history_before
   FROM public.employee_job_history_management AS history
   WHERE emp_no = test_emp_no;
+  rejected := false;
+  BEGIN
+    PERFORM public.soft_delete_employee(regular_user, test_emp_no);
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Employee delete permission required.' THEN RAISE; END IF;
+    rejected := true;
+  END;
+  IF NOT rejected THEN
+    RAISE EXCEPTION 'Employee deletion without its right was accepted.';
+  END IF;
   PERFORM public.soft_delete_employee(manager, test_emp_no);
   SELECT jsonb_agg(to_jsonb(history) ORDER BY effective_date, job_code)
   INTO history_after
