@@ -6,10 +6,6 @@ export type EmployeeFormValues = {
   birthDate: string | null;
   hireDate: string;
   separationDate: string | null;
-  jobCode: string;
-  departmentCode: string;
-  effectiveDate: string;
-  salary: number | null;
 };
 
 function isValidDate(value: string) {
@@ -21,7 +17,6 @@ function isValidDate(value: string) {
 export function validateEmployeeForm(
   formData: FormData,
   limits = { employeeNo: 10, firstName: 50, lastName: 50 },
-  allowEmptySalary = false,
 ) {
   const fields = [
     "employeeNo",
@@ -31,10 +26,6 @@ export function validateEmployeeForm(
     "birthDate",
     "hireDate",
     "separationDate",
-    "jobCode",
-    "departmentCode",
-    "effectiveDate",
-    "salary",
   ] as const;
   const values = Object.fromEntries(
     fields.map((field) => [field, formData.get(field)]),
@@ -51,10 +42,6 @@ export function validateEmployeeForm(
   const birthDateValue = (values.birthDate as string).trim();
   const hireDate = (values.hireDate as string).trim();
   const separationDateValue = (values.separationDate as string).trim();
-  const jobCode = (values.jobCode as string).trim().toUpperCase();
-  const departmentCode = (values.departmentCode as string).trim().toUpperCase();
-  const effectiveDate = (values.effectiveDate as string).trim();
-  const salaryValue = (values.salary as string).trim();
 
   if (!employeeNo) return { error: "Employee number is required." } as const;
   if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(employeeNo) || employeeNo.length > limits.employeeNo) {
@@ -82,40 +69,6 @@ export function validateEmployeeForm(
   if (separationDate && separationDate < hireDate) {
     return { error: "Separation date cannot be earlier than the hire date." } as const;
   }
-  if (!jobCode || jobCode.length > 10) {
-    return { error: "Select a valid job." } as const;
-  }
-  if (!departmentCode || departmentCode.length > 10) {
-    return { error: "Select a valid department." } as const;
-  }
-  if (!isValidDate(effectiveDate) || effectiveDate < hireDate) {
-    return { error: "Assignment effective date must be a valid date on or after the hire date." } as const;
-  }
-  if (!salaryValue) {
-    if (!allowEmptySalary) return { error: "Salary is required for a new employee assignment." } as const;
-    return {
-      values: {
-        employeeNo,
-        firstName,
-        lastName,
-        gender,
-        birthDate,
-        hireDate,
-        separationDate,
-        jobCode,
-        departmentCode,
-        effectiveDate,
-        salary: null,
-      } satisfies EmployeeFormValues,
-    } as const;
-  }
-  if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(salaryValue)) {
-    return { error: "Enter a salary from 0 to 99,999,999.99 with at most two decimal places." } as const;
-  }
-  const salary = Number(salaryValue);
-  if (!Number.isFinite(salary) || salary > 99999999.99) {
-    return { error: "Enter a salary from 0 to 99,999,999.99." } as const;
-  }
 
   return {
     values: {
@@ -126,10 +79,6 @@ export function validateEmployeeForm(
       birthDate,
       hireDate,
       separationDate,
-      jobCode,
-      departmentCode,
-      effectiveDate,
-      salary,
     } satisfies EmployeeFormValues,
   } as const;
 }

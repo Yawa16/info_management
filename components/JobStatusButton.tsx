@@ -6,10 +6,12 @@ import { changeJobStatus } from "@/lib/actions/jobs";
 
 export default function JobStatusButton({
   jobCode,
+  displayCode,
   description,
   operation,
 }: {
   jobCode: string;
+  displayCode: string;
   description: string | null;
   operation: "delete" | "restore";
 }) {
@@ -20,7 +22,7 @@ export default function JobStatusButton({
   function submit() {
     if (
       operation === "delete" &&
-      !window.confirm(`Delete ${description || jobCode} (${jobCode})? This marks it inactive and keeps the record.`)
+      !window.confirm(`Delete ${description || displayCode} (${displayCode})? This marks it inactive and keeps the record.`)
     ) {
       return;
     }
@@ -44,7 +46,12 @@ export default function JobStatusButton({
   const pendingLabel = operation === "delete" ? "Deleting…" : "Restoring…";
   return (
     <>
-      <button className="customer-status-button" disabled={pending} onClick={submit} type="button">
+      <button
+        className={`customer-status-button ${operation === "delete" ? "hr-action-outline" : "hr-action-primary"}`}
+        disabled={pending}
+        onClick={submit}
+        type="button"
+      >
         {pending ? pendingLabel : label}
       </button>
       {error && <span className="customer-error customer-action-error" role="alert">{error}</span>}

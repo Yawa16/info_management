@@ -1,15 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatAuditStamp, loadStampActorNames } from "../audit/stamps.ts";
+import { loadHrDisplayCodes } from "./display-codes.ts";
 
 export type DepartmentStatusFilter = "Active" | "Inactive" | "All";
 
 export type Department = {
   dept_code: string;
+  display_code: string;
   dept_name: string | null;
   status?: "Active" | "Inactive";
   stamp?: string;
 };
 
-type DepartmentRow = {
+type DepartmentRow = Omit<Department, "display_code"> & {
   deptcode: string;
   deptname: string | null;
   is_deleted?: boolean;
@@ -88,14 +91,23 @@ export async function loadDepartments(
     throw new Error("Unable to load departments.");
   }
 
+  const stampNames = isManager
+    ? await loadStampActorNames(client, rows.data.map((department) => department.stamp), "Department")
+    : new Map<string, string>();
+  const displayCodes = await loadHrDisplayCodes(
+    client,
+    "department",
+    rows.data.map((department) => department.deptcode),
+  );
   return {
     departments: rows.data.map((row) => ({
       dept_code: row.deptcode,
+      display_code: displayCodes.get(row.deptcode)!,
       dept_name: row.deptname,
       ...(isManager
         ? {
             status: row.is_deleted ? "Inactive" as const : "Active" as const,
-            stamp: row.stamp,
+            stamp: formatAuditStamp(row.stamp, stampNames),
           }
         : {}),
     })),

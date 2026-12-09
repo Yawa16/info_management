@@ -1,8 +1,5 @@
 import Link from "next/link";
 import CustomerForm from "@/components/CustomerForm";
-import CustomerProductPriceEditForm from "@/components/CustomerProductPriceEditForm";
-import CustomerProductPriceDeleteButton from "@/components/CustomerProductPriceDeleteButton";
-import CustomerProductPriceForm from "@/components/CustomerProductPriceForm";
 import ListSearch from "@/components/ListSearch";
 import CustomerStatusButton from "@/components/CustomerStatusButton";
 import { requireRight } from "@/lib/auth/permissions";
@@ -33,30 +30,11 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const canAdd = canAccessModule(snapshot, "customers", "add");
   const canEdit = canAccessModule(snapshot, "customers", "edit");
   const canDelete = canAccessModule(snapshot, "customers", "delete");
-  const canAddPrice = canAccessModule(snapshot, "customers", "price_add");
-  const canEditPrice = canAccessModule(snapshot, "customers", "price_edit");
-  const canDeletePrice = canAccessModule(snapshot, "customers", "price_delete");
   const options = customerListOptions(isManager, await searchParams);
   let result;
-  let priceProducts: { prod_code: string; description: string | null }[] = [];
   try {
     const client = createSupabaseAdminClient();
     result = await loadCustomers(client, isManager, options);
-    if (canAddPrice) {
-      const { data, error } = await client
-        .from("product")
-        .select("prod_code,description")
-        .eq("status", "Active")
-        .order("prod_code");
-      if (error) {
-        console.error("Unable to load products for customer pricing.", {
-          code: error.code,
-          message: error.message,
-        });
-        throw new Error("Unable to load products for customer pricing.");
-      }
-      priceProducts = data ?? [];
-    }
   } catch (error) {
     console.error("Customer page failed to load.", error);
     return (
@@ -98,65 +76,31 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <table className="user-management-table customer-table">
             <thead>
               <tr>
-                <th scope="col">Cust No</th><th scope="col">Customer Name</th>
-                <th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Current Prices</th>
+                <th scope="col">Cust No</th>
+                <th scope="col">Customer Name</th>
+                <th scope="col">Address</th>
+                <th scope="col">Pay Terms</th>
                 {isManager && <><th scope="col">Status</th><th scope="col">Stamp</th></>}
-                {(canEdit || canDelete || canAddPrice || isManager) && <th scope="col">Actions</th>}
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
               {result.customers.map((customer) => (
                 <tr key={customer.cust_no} className={customer.status === "Inactive" ? "customer-inactive" : undefined}>
-                  <td>{formatCustomerNumber(customer.cust_no)}</td><td>{customer.cust_name ?? "—"}</td>
-                  <td>{customer.address ?? "—"}</td><td>{customer.pay_terms ?? "—"}</td>
-                  <td>
-                    {customer.currentPrices?.length
-                      ? (
-                        <ul>
-                          {customer.currentPrices.map((price) => (
-                            <li key={`${price.prod_code}:${price.effectiveDate}`}>
-                              {price.prod_code}: {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(price.unitPrice)}
-                              {" "}({price.effectiveDate})
-                              {customer.status !== "Inactive" && canEditPrice && (
-                                <CustomerProductPriceEditForm
-                                  customerNumber={customer.cust_no}
-                                  customerName={customer.cust_name}
-                                  price={price}
-                                />
-                              )}
-                              {customer.status !== "Inactive" && canDeletePrice && (
-                                <CustomerProductPriceDeleteButton
-                                  customerNumber={customer.cust_no}
-                                  customerName={customer.cust_name}
-                                  price={price}
-                                />
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )
-                      : "—"}
-                  </td>
+                  <td data-label="Cust No">{formatCustomerNumber(customer.cust_no)}</td>
+                  <td data-label="Customer Name">{customer.cust_name ?? "—"}</td>
+                  <td data-label="Address">{customer.address ?? "—"}</td>
+                  <td data-label="Pay Terms">{customer.pay_terms ?? "—"}</td>
                   {isManager && (
                     <>
-                      <td><span className={`user-status-badge ${customer.status === "Active" ? "status-active" : "customer-status-inactive"}`}>{customer.status}</span></td>
-                      <td>{customer.stamp}</td>
+                      <td data-label="Status"><span className={`user-status-badge ${customer.status === "Active" ? "status-active" : "customer-status-inactive"}`}>{customer.status}</span></td>
+                      <td data-label="Stamp">{customer.stamp}</td>
                     </>
                   )}
-                  {(canEdit || canDelete || canAddPrice || isManager) && (
-                    <td className="customer-actions">
-                      {customer.status !== "Inactive" && canAddPrice && (
-                        <CustomerProductPriceForm
-                          customerNumber={customer.cust_no}
-                          customerName={customer.cust_name}
-                          products={priceProducts}
-                        />
-                      )}
-                      {customer.status !== "Inactive" && canEdit && <CustomerForm customer={customer} />}
-                      {customer.status !== "Inactive" && canDelete && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="delete" />}
-                      {customer.status === "Inactive" && isManager && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="restore" />}
-                    </td>
-                  )}
+                  <td className="customer-actions" data-label="Actions">
+                    {customer.status !== "Inactive" && canEdit && <CustomerForm customer={customer} />}
+                    {customer.status !== "Inactive" && canDelete && <CustomerStatusButton customerNumber={customer.cust_no} customerName={customer.cust_name} operation="delete" />}
+                  </td>
                 </tr>
               ))}
             </tbody>

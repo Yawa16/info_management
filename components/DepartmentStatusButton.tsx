@@ -6,10 +6,12 @@ import { changeDepartmentStatus } from "@/lib/actions/human-resources";
 
 export default function DepartmentStatusButton({
   departmentCode,
+  displayCode,
   departmentName,
   operation,
 }: {
   departmentCode: string;
+  displayCode: string;
   departmentName: string | null;
   operation: "delete" | "restore";
 }) {
@@ -21,7 +23,7 @@ export default function DepartmentStatusButton({
     if (
       operation === "delete" &&
       !window.confirm(
-        `Delete ${departmentName || departmentCode} (${departmentCode})? An Admin can restore this department later.`,
+        `Delete ${departmentName || displayCode} (${displayCode})? An Admin can restore this department later.`,
       )
     ) {
       return;
@@ -44,7 +46,12 @@ export default function DepartmentStatusButton({
 
   return (
     <>
-      <button className="department-status-button" disabled={pending} onClick={submit} type="button">
+      <button
+        className={`department-status-button ${operation === "delete" ? "hr-action-outline" : "hr-action-primary"}`}
+        disabled={pending}
+        onClick={submit}
+        type="button"
+      >
         {pending ? "Saving…" : operation === "delete" ? "Delete" : "Restore"}
       </button>
       {error && <span className="department-error department-action-error" role="alert">{error}</span>}

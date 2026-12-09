@@ -47,13 +47,13 @@ export async function saveEmployee(
     employeeNo: limits.emp_no_max_length,
     firstName: limits.first_name_max_length,
     lastName: limits.last_name_max_length,
-  }, employeeNo !== null);
+  });
   if (validation.error !== undefined) return { status: "error", message: validation.error };
   if (employeeNo !== null && validation.values.employeeNo !== employeeNo.toUpperCase()) {
     return { status: "error", message: "The employee number cannot be changed while editing." };
   }
 
-  const { error } = await client.rpc("save_employee_form", {
+  const { error } = await client.rpc("save_employee_record", {
     p_actor_id: user.id,
     p_emp_no: validation.values.employeeNo,
     p_first_name: validation.values.firstName,
@@ -62,10 +62,6 @@ export async function saveEmployee(
     p_birth_date: validation.values.birthDate,
     p_hire_date: validation.values.hireDate,
     p_sep_date: validation.values.separationDate,
-    p_job_code: validation.values.jobCode,
-    p_dept_code: validation.values.departmentCode,
-    p_eff_date: validation.values.effectiveDate,
-    p_salary: validation.values.salary,
     p_is_edit: employeeNo !== null,
   });
   if (error) {
@@ -76,26 +72,14 @@ export async function saveEmployee(
     ) {
       return { status: "error", message: "An employee already uses this number." };
     }
-    if (error.code === "23505" && error.message.includes("jobhistory")) {
-      return {
-        status: "error",
-        message: "A JobHistory assignment already exists for that effective date. Choose a later date.",
-      };
-    }
     if (error.message.includes("permission required")) {
       return { status: "error", message: "You do not have permission to save this employee." };
     }
     if (error.message.includes("not found") || error.message.includes("inactive")) {
       return { status: "error", message: "The employee or selected Job/Department is no longer active. Refresh and try again." };
     }
-    if (error.message.includes("effective date")) {
-      return { status: "error", message: "A changed Job/Department assignment must have an effective date after the latest assignment." };
-    }
     if (error.message.includes("Invalid employee fields")) {
       return { status: "error", message: "Check the employee number, names, gender, and dates, then try again." };
-    }
-    if (error.message.includes("Invalid Job or Department")) {
-      return { status: "error", message: "Select an active Job and Department." };
     }
     return { status: "error", message: "Could not save this employee. Please refresh and try again." };
   }

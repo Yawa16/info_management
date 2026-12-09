@@ -1,9 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatAuditStamp, loadStampActorNames } from "../audit/stamps.ts";
+import { loadHrDisplayCodes } from "./display-codes.ts";
 
 export type EmployeeStatusFilter = "Active" | "Inactive" | "All";
 
 export type Employee = {
   emp_no: string;
+  display_code: string;
   last_name: string | null;
   first_name: string | null;
   gender: string | null;
@@ -14,35 +17,12 @@ export type Employee = {
   stamp?: string;
 };
 
-export type EmployeeJobOption = {
-  job_code: string;
-  job_desc: string | null;
-  status: "Active" | "Inactive";
-};
-
-export type EmployeeDepartmentOption = {
-  dept_code: string;
-  dept_name: string | null;
-  status: "Active" | "Inactive";
-};
-
-export type EmployeeAssignment = {
-  job_code: string;
-  dept_code: string;
-  eff_date: string;
-  salary: number | null;
-};
-
-export type EmployeeWithAssignment = Employee & {
-  assignment: EmployeeAssignment | null;
-};
+type EmployeeRow = Omit<Employee, "display_code">;
 
 export type EmployeeFormOptions = {
   employeeNoMaxLength: number;
   firstNameMaxLength: number;
   lastNameMaxLength: number;
-  jobs: EmployeeJobOption[];
-  departments: EmployeeDepartmentOption[];
 };
 
 const PAGE_SIZE = 50;
@@ -103,7 +83,7 @@ export async function loadEmployees(
   };
 
   const [rows, active, inactive] = await Promise.all([
-    rowsQuery.overrideTypes<Employee[], { merge: false }>(),
+    rowsQuery.overrideTypes<EmployeeRow[], { merge: false }>(),
     isManager ? countStatus("Active") : Promise.resolve(null),
     isManager ? countStatus("Inactive") : Promise.resolve(null),
   ]);
@@ -116,8 +96,20 @@ export async function loadEmployees(
     throw new Error("Unable to load employees.");
   }
 
+  const stampNames = isManager
+    ? await loadStampActorNames(client, rows.data.map((employee) => employee.stamp), "Employee")
+    : new Map<string, string>();
+  const displayCodes = await loadHrDisplayCodes(
+    client,
+    "employee",
+    rows.data.map((employee) => employee.emp_no),
+  );
   return {
-    employees: rows.data,
+    employees: rows.data.map((employee) => ({
+      ...employee,
+      display_code: displayCodes.get(employee.emp_no)!,
+      stamp: isManager ? formatAuditStamp(employee.stamp, stampNames) : undefined,
+    })),
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager
@@ -127,23 +119,11 @@ export async function loadEmployees(
 }
 
 export async function loadEmployeeFormOptions(client: SupabaseClient) {
-  const [config, jobs, departments] = await Promise.all([
-    client.from("employee_form_config").select("*").single(),
-    client
-      .from("employee_form_jobs")
-      .select("job_code,job_desc,status")
-      .eq("status", "Active")
-      .order("job_code")
-      .overrideTypes<EmployeeJobOption[], { merge: false }>(),
-    client
-      .from("employee_form_departments")
-      .select("dept_code,dept_name,status")
-      .eq("status", "Active")
-      .order("dept_code")
-      .overrideTypes<EmployeeDepartmentOption[], { merge: false }>(),
-  ]);
-  const error = config.error ?? jobs.error ?? departments.error;
-  if (error || !config.data) {
+  const { data, error } = await client
+    .from("employee_form_config")
+    .select("*")
+    .single();
+  if (error || !data) {
     console.error("Unable to load Employee form options.", {
       code: error?.code,
       message: error?.message ?? "Employee form configuration was not returned.",
@@ -152,31 +132,8 @@ export async function loadEmployeeFormOptions(client: SupabaseClient) {
   }
 
   return {
-    employeeNoMaxLength: config.data.emp_no_max_length,
-    firstNameMaxLength: config.data.first_name_max_length,
-    lastNameMaxLength: config.data.last_name_max_length,
-    jobs: jobs.data ?? [],
-    departments: departments.data ?? [],
+    employeeNoMaxLength: data.emp_no_max_length,
+    firstNameMaxLength: data.first_name_max_length,
+    lastNameMaxLength: data.last_name_max_length,
   } satisfies EmployeeFormOptions;
-}
-
-export async function loadEmployeeAssignments(
-  client: SupabaseClient,
-  employeeNumbers: string[],
-) {
-  if (employeeNumbers.length === 0) return new Map<string, EmployeeAssignment>();
-
-  const { data, error } = await client
-    .from("employee_form_current_assignments")
-    .select("emp_no,job_code,dept_code,eff_date,salary")
-    .in("emp_no", employeeNumbers)
-    .overrideTypes<Array<EmployeeAssignment & { emp_no: string }>, { merge: false }>();
-  if (error) {
-    console.error("Unable to load current Employee assignments.", {
-      code: error.code,
-      message: error.message,
-    });
-    throw new Error("Unable to load current Employee assignments.");
-  }
-  return new Map(data.map(({ emp_no, ...assignment }) => [emp_no, assignment]));
 }

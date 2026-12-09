@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { editProductPrice } from "@/lib/actions/products";
 import type { ProductPrice } from "@/lib/products/list";
+import { formatProductCode } from "@/lib/products/format";
 
 export default function ProductPriceEditForm({
   productCode,
@@ -41,7 +42,7 @@ export default function ProductPriceEditForm({
   return (
     <>
       <button className="customer-edit" onClick={() => { setError(""); dialog.current?.showModal(); }} type="button">
-        Edit Price
+        Edit
       </button>
       <dialog
         aria-labelledby={titleId}
@@ -56,12 +57,11 @@ export default function ProductPriceEditForm({
             <h2 id={titleId}>Edit Product Price</h2>
             <button aria-label="Close" disabled={pending} onClick={() => dialog.current?.close()} type="button">×</button>
           </header>
-          <p>{description || "Product"} ({productCode})</p>
+          <p>{description || "Product"} ({formatProductCode(productCode)})</p>
           <label>
             Effective date
             <input
               defaultValue={price.effectiveDate}
-              max={new Date().toISOString().slice(0, 10)}
               name="effectiveDate"
               required
               type="date"

@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct, editProduct } from "@/lib/actions/products";
 import type { Product } from "@/lib/products/list";
+import { formatProductCode } from "@/lib/products/format";
 
 export default function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();
@@ -32,7 +33,9 @@ export default function ProductForm({ product }: { product?: Product }) {
           return;
         }
         dialog.current?.close();
-        setSuccess(product ? `Product ${product.prod_code} updated successfully.` : `Product ${result.productCode} created successfully.`);
+        setSuccess(product
+          ? `Product ${formatProductCode(product.prod_code)} updated successfully.`
+          : `Product ${formatProductCode(result.productCode)} created successfully.`);
         router.refresh();
       } catch (saveError) {
         console.error("Product save request failed.", saveError);
@@ -61,7 +64,7 @@ export default function ProductForm({ product }: { product?: Product }) {
           </header>
           <label>
             Prod Code
-            <input readOnly value={product?.prod_code ?? "Assigned automatically"} />
+            <input readOnly value={product ? formatProductCode(product.prod_code) : "Assigned automatically"} />
           </label>
           <label>
             Description

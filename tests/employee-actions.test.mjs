@@ -66,10 +66,6 @@ function validForm() {
   form.set("birthDate", "1990-01-01");
   form.set("hireDate", "2020-01-01");
   form.set("separationDate", "");
-  form.set("jobCode", "J001");
-  form.set("departmentCode", "D01");
-  form.set("effectiveDate", "2020-01-01");
-  form.set("salary", "45000.50");
   return form;
 }
 
@@ -84,12 +80,12 @@ test("Employee Add and Edit rights are checked before reading form data or calli
   }
 });
 
-test("authorized creation sends only validated employee and assignment fields", async () => {
+test("authorized creation sends only validated Employee fields", async () => {
   const harness = actionHarness(true);
   const result = await harness.saveEmployee(null, validForm());
   assert.equal(result.status, "success");
   const rpc = harness.calls.find((call) => call.name);
-  assert.equal(rpc.name, "save_employee_form");
+  assert.equal(rpc.name, "save_employee_record");
   assert.deepEqual(
     { ...rpc.args },
     {
@@ -101,10 +97,6 @@ test("authorized creation sends only validated employee and assignment fields", 
       p_birth_date: "1990-01-01",
       p_hire_date: "2020-01-01",
       p_sep_date: null,
-      p_job_code: "J001",
-      p_dept_code: "D01",
-      p_eff_date: "2020-01-01",
-      p_salary: 45000.5,
       p_is_edit: false,
     },
   );
@@ -112,11 +104,11 @@ test("authorized creation sends only validated employee and assignment fields", 
 });
 
 test("invalid values and attempts to change an employee number do not reach the RPC", async () => {
-  const missingSalary = actionHarness(true);
-  const formWithNoSalary = validForm();
-  formWithNoSalary.set("salary", "");
-  assert.match((await missingSalary.saveEmployee(null, formWithNoSalary)).message, /Salary is required/);
-  assert.equal(missingSalary.calls.some((call) => call.name), false);
+  const invalidDate = actionHarness(true);
+  const formWithInvalidDate = validForm();
+  formWithInvalidDate.set("hireDate", "2020-02-30");
+  assert.match((await invalidDate.saveEmployee(null, formWithInvalidDate)).message, /valid hire date/);
+  assert.equal(invalidDate.calls.some((call) => call.name), false);
 
   const changedNo = actionHarness(true);
   const changed = validForm();
@@ -131,19 +123,10 @@ test("invalid values and attempts to change an employee number do not reach the 
 
 test("database failures are surfaced without reporting success or refreshing", async () => {
   const harness = actionHarness(true, {
-    rpcError: { code: "23503", message: "Invalid Job or Department: select active records." },
+    rpcError: { code: "23503", message: "Invalid employee fields." },
   });
   const result = await harness.saveEmployee(null, validForm());
   assert.equal(result.status, "error");
-  assert.match(result.message, /active Job and Department/);
+  assert.match(result.message, /Check the employee/);
   assert.equal(harness.calls.some((call) => call.revalidate), false);
-});
-
-test("duplicate JobHistory effective dates are not reported as duplicate employee numbers", async () => {
-  const harness = actionHarness(true, {
-    rpcError: { code: "23505", message: 'duplicate key violates unique constraint "jobhistory_pkey"' },
-  });
-  const result = await harness.saveEmployee(null, validForm());
-  assert.equal(result.status, "error");
-  assert.match(result.message, /JobHistory assignment already exists/);
 });

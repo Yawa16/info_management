@@ -42,14 +42,14 @@ export default function DepartmentForm({ department }: { department?: Department
       </button>
       <dialog
         aria-labelledby={titleId}
-        className="department-dialog"
+        className="department-dialog hr-form-dialog hr-basic-dialog"
         onCancel={(event) => {
           if (pending) event.preventDefault();
         }}
         ref={dialog}
       >
-        <form action={submit} className="department-form">
-          <header className="department-dialog-header">
+        <form action={submit} className="department-form hr-form">
+          <header className="department-dialog-header hr-form-header">
             <h2 id={titleId}>{department ? "Edit Department" : "Add Department"}</h2>
             <button
               aria-label="Close"
@@ -59,17 +59,18 @@ export default function DepartmentForm({ department }: { department?: Department
             >
               ×
             </button>
+            <p className="hr-form-subtitle">Department code and name</p>
           </header>
           <label>
             Department Code
-            <input
-              defaultValue={department?.dept_code ?? ""}
-              maxLength={3}
-              name="code"
-              pattern="[A-Za-z0-9]+"
-              readOnly={Boolean(department)}
-              required
-            />
+            {department ? (
+              <>
+                <input readOnly value={department.display_code} />
+                <input name="code" type="hidden" value={department.dept_code} />
+              </>
+            ) : (
+              <input maxLength={3} name="code" pattern="[A-Za-z0-9]+" placeholder="D-001" required />
+            )}
           </label>
           <label>
             Department Name
@@ -81,12 +82,12 @@ export default function DepartmentForm({ department }: { department?: Department
             />
           </label>
           {error && <p className="department-error" role="alert">{error}</p>}
-          <footer className="department-dialog-footer">
+          <footer className="department-dialog-footer hr-form-footer">
+            <button className="department-add" disabled={pending} type="submit">
+              {pending ? "Saving…" : "Save Department"}
+            </button>
             <button disabled={pending} onClick={() => dialog.current?.close()} type="button">
               Cancel
-            </button>
-            <button className="department-add" disabled={pending} type="submit">
-              {pending ? "Saving…" : "Save"}
             </button>
           </footer>
         </form>

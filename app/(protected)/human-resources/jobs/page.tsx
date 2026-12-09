@@ -40,8 +40,8 @@ export default async function JobsPage({
   } catch (error) {
     console.error("Job page failed to load.", error);
     return (
-      <main className="container customer-page">
-        <h1>Job Management</h1>
+      <main className="container hr-list-page">
+        <h1>Jobs</h1>
         <p className="customer-error" role="alert">
           We could not load jobs. Please try again or contact support.
         </p>
@@ -50,37 +50,37 @@ export default async function JobsPage({
   }
 
   return (
-    <main className="container customer-page">
-      <header className="customer-heading">
-        <div>
-          <Link href="/human-resources">Human Resources</Link>
-          <h1>Job Management</h1>
-          <p>Find and manage job codes and descriptions.</p>
+    <main className="container hr-list-page">
+      <header className="hr-list-header">
+        <h1>Jobs</h1>
+        <div className="hr-list-toolbar">
+          {result.counts && (
+            <nav aria-label="Filter jobs by status" className="hr-status-tabs">
+              {(["Active", "Inactive", "All"] as const).map((status) => (
+                <Link
+                  aria-current={options.status === status ? "page" : undefined}
+                  className={options.status === status ? "is-current" : undefined}
+                  href={jobUrl(options.search, status)}
+                  key={status}
+                >
+                  {status} ({result.counts![status]})
+                </Link>
+              ))}
+            </nav>
+          )}
+          <div className="hr-list-controls">
+            <ListSearch search={options.search} label="Search jobs" placeholder="Search jobs..." />
+            {canAdd && <JobForm />}
+          </div>
         </div>
-        {canAdd && <JobForm />}
       </header>
-      <section aria-label="Job list" className="customer-panel">
-        <ListSearch search={options.search} label="Search jobs" placeholder="Job code or description" />
-        {result.counts && (
-          <nav aria-label="Filter jobs by status" className="customer-tabs">
-            {(["Active", "Inactive", "All"] as const).map((status) => (
-              <Link
-                aria-current={options.status === status ? "page" : undefined}
-                className={options.status === status ? "is-current" : undefined}
-                href={jobUrl(options.search, status)}
-                key={status}
-              >
-                {status} ({result.counts![status]})
-              </Link>
-            ))}
-          </nav>
-        )}
+      <section aria-label="Job list" className="hr-list-panel">
         <div className="user-table-scroll">
-          <table className="user-management-table customer-table">
+          <table className="user-management-table hr-table">
             <thead>
               <tr>
                 <th scope="col">Job Code</th>
-                <th scope="col">Job Description</th>
+                <th scope="col">Description</th>
                 {isManager && (
                   <>
                     <th scope="col">Status</th>
@@ -92,8 +92,8 @@ export default async function JobsPage({
             </thead>
             <tbody>
               {result.jobs.map((job) => (
-                <tr className={job.status === "Inactive" ? "customer-inactive" : undefined} key={job.job_code}>
-                  <td>{job.job_code}</td>
+                <tr className={job.status === "Inactive" ? "hr-row-inactive" : undefined} key={job.job_code}>
+                  <td>{job.display_code}</td>
                   <td>{job.job_desc ?? "—"}</td>
                   {isManager && (
                     <>
@@ -106,13 +106,13 @@ export default async function JobsPage({
                     </>
                   )}
                   {(canEdit || canDelete || isManager) && (
-                    <td className="customer-actions">
+                    <td className="hr-actions">
                       {job.status !== "Inactive" && canEdit && <JobForm job={job} />}
                       {job.status !== "Inactive" && canDelete && (
-                        <JobStatusButton description={job.job_desc} jobCode={job.job_code} operation="delete" />
+                        <JobStatusButton description={job.job_desc} jobCode={job.job_code} displayCode={job.display_code} operation="delete" />
                       )}
                       {job.status === "Inactive" && isManager && (
-                        <JobStatusButton description={job.job_desc} jobCode={job.job_code} operation="restore" />
+                        <JobStatusButton description={job.job_desc} jobCode={job.job_code} displayCode={job.display_code} operation="restore" />
                       )}
                     </td>
                   )}
@@ -121,8 +121,8 @@ export default async function JobsPage({
             </tbody>
           </table>
         </div>
-        {result.jobs.length === 0 && <p className="customer-empty">No jobs found.</p>}
-        <nav aria-label="Job pages" className="customer-pagination">
+        {result.jobs.length === 0 && <p className="hr-empty">No jobs found.</p>}
+        <nav aria-label="Job pages" className="hr-pagination">
           <span>{result.total} {result.total === 1 ? "job" : "jobs"}</span>
           {options.page > 1 && <Link href={jobUrl(options.search, options.status, options.page - 1)}>Previous</Link>}
           <span>Page {options.page}</span>

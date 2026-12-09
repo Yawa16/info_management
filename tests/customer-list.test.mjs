@@ -89,7 +89,7 @@ test("search syntax is quoted and LIKE wildcards in input are escaped", async ()
   assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
 });
 
-test("customer stamps display account first names instead of usernames or email addresses", async () => {
+test("customer stamps display first names without loading hidden price data", async () => {
   const requests = [];
   const customers = [
     {
@@ -132,8 +132,12 @@ test("customer stamps display account first names instead of usernames or email 
   assert.equal(result.customers[0].stamp, "EDITED Sarah 2026-10-13 1:01 PM");
   assert.equal(result.customers[1].stamp, "RESTORED Yawa 2026-12-02 2:06 PM");
   assert.equal(result.customers[2].stamp, "CREATED Gabby 2026-12-02 2:06 PM");
-  assert.equal(result.customers.every((customer) => Array.isArray(customer.currentPrices)), true);
-  assert.equal(requests.some(({ request }) => request.pathname.endsWith("/customer_product_pricehist")), true);
+  assert.equal(
+    requests.some(({ request }) =>
+      request.pathname.endsWith("/customer_product_pricehist"),
+    ),
+    false,
+  );
 });
 
 test("unmatched customer stamp actors are not displayed as usernames", () => {

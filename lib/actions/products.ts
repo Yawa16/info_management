@@ -43,6 +43,9 @@ export async function deleteProductPrice(
   });
   if (error) {
     console.error("Unable to delete product price.", { code: error.code, message: error.message });
+    if (error.message.includes("future")) {
+      return { status: "error", message: "Scheduled prices are unavailable until the latest database migrations are applied." };
+    }
     if (error.message.includes("inactive")) {
       return { status: "error", message: "This product or price is inactive. Refresh the page and try again." };
     }
@@ -98,7 +101,7 @@ export async function editProductPrice(
   if (error) {
     console.error("Unable to edit product price.", { code: error.code, message: error.message });
     if (error.message.includes("future")) {
-      return { status: "error", message: "The effective date cannot be in the future." };
+      return { status: "error", message: "Scheduled prices are unavailable until the latest database migrations are applied." };
     }
     if (error.message.includes("already exists")) {
       return { status: "error", message: "A price already exists for this effective date." };
@@ -154,7 +157,7 @@ export async function addProductPrice(
       return { status: "error", message: "A price already exists for this product and effective date." };
     }
     if (error.message.includes("future")) {
-      return { status: "error", message: "The effective date cannot be in the future." };
+      return { status: "error", message: "Scheduled prices are unavailable until the latest database migrations are applied." };
     }
     return { status: "error", message: "Could not add this price. Please try again." };
   }

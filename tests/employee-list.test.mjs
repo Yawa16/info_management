@@ -6,13 +6,29 @@ import {
   loadEmployees,
 } from "../lib/human-resources/employees.ts";
 
-function mockClient(requests) {
+function mockClient(requests, { employees = [], profiles = [] } = {}) {
   return createClient("https://example.supabase.co", "test-key", {
     auth: { persistSession: false },
     global: {
       fetch: async (url, init) => {
         const request = new URL(url);
         requests.push({ request, method: init.method });
+        if (request.pathname.endsWith("/profiles")) {
+          return new Response(JSON.stringify(profiles), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        if (request.pathname.endsWith("/hr_display_codes")) {
+          return new Response(JSON.stringify(employees.map((employee, index) => ({
+            entity: "employee",
+            source_code: employee.emp_no,
+            display_code: `E-${String(index + 1).padStart(3, "0")}`,
+          }))), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
         const status = request.searchParams.get("status");
         const count = status === "eq.Inactive" ? 1 : status === "eq.Active" ? 3 : 4;
         const headers = {
@@ -20,7 +36,7 @@ function mockClient(requests) {
           "content-type": "application/json",
         };
         if (init.method === "HEAD") return new Response(null, { status: 200, headers });
-        return new Response("[]", { status: 200, headers });
+        return new Response(JSON.stringify(employees), { status: 200, headers });
       },
     },
   });
@@ -77,4 +93,26 @@ test("non-manager status and PostgREST filter syntax are constrained", async () 
   const filter = requests[0].request.searchParams.get("or");
   assert.ok(filter.includes('a\\",status.eq.Inactive\\%\\_\\\\'));
   assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
+});
+
+test("employee stamps resolve to the editor first name", async () => {
+  const requests = [];
+  const result = await loadEmployees(
+    mockClient(requests, {
+      employees: [{
+        emp_no: "E001",
+        stamp: "EDITED editor@example.com 2026-12-01 9:00 AM",
+      }],
+      profiles: [{
+        id: "editor-id",
+        first_name: "Mika",
+        email: "editor@example.com",
+      }],
+    }),
+    true,
+    employeeListOptions(true, {}),
+  );
+
+  assert.equal(result.employees[0].stamp, "EDITED Mika 2026-12-01 9:00 AM");
+  assert.equal(result.employees[0].display_code, "E-001");
 });

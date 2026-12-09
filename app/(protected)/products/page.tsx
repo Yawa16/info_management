@@ -2,14 +2,17 @@ import Link from "next/link";
 import ListSearch from "@/components/ListSearch";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
-import { loadProducts, productListOptions, type ProductStatusFilter } from "@/lib/products/list";
+import {
+  loadProducts,
+  productListOptions,
+  type ProductStatusFilter,
+} from "@/lib/products/list";
+import { formatProductCode, formatProductPrice } from "@/lib/products/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import ProductForm from "@/components/ProductForm";
 import ProductDeleteButton from "@/components/ProductDeleteButton";
 import ProductRestoreButton from "@/components/ProductRestoreButton";
-import ProductPriceForm from "@/components/ProductPriceForm";
-import ProductPriceEditForm from "@/components/ProductPriceEditForm";
-import ProductPriceDeleteButton from "@/components/ProductPriceDeleteButton";
+import ProductPricesMenu from "@/components/ProductPricesMenu";
 import "../customers/customers.css";
 
 type SearchParams = { q?: string | string[]; status?: string | string[]; page?: string | string[] };
@@ -86,9 +89,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <tbody>
               {result.products.map((product) => (
                 <tr key={product.prod_code} className={product.status === "Inactive" ? "customer-inactive" : undefined}>
-                  <td>{product.prod_code}</td><td>{product.description ?? "—"}</td>
+                  <td>{formatProductCode(product.prod_code)}</td><td>{product.description ?? "—"}</td>
                   <td>{product.unit ?? "—"}</td>
-                  <td>{product.current_price == null ? "—" : product.current_price.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td>{product.current_price == null ? "—" : formatProductPrice(product.current_price)}</td>
                   {isManager && (
                     <>
                       <td><span className={`user-status-badge ${product.status === "Active" ? "status-active" : "customer-status-inactive"}`}>{product.status}</span></td>
@@ -96,21 +99,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     </>
                   )}
                   <td className="customer-actions">
-                    {product.status !== "Inactive" && canAddPrice && (
-                      <ProductPriceForm productCode={product.prod_code} description={product.description} />
-                    )}
-                    {product.status !== "Inactive" && canEditPrice && result.prices[product.prod_code] && (
-                      <ProductPriceEditForm
+                    {product.status !== "Inactive"
+                      && (canAddPrice || canEditPrice || canDeletePrice) && (
+                      <ProductPricesMenu
                         productCode={product.prod_code}
                         description={product.description}
-                        price={result.prices[product.prod_code]}
-                      />
-                    )}
-                    {product.status !== "Inactive" && canDeletePrice && result.prices[product.prod_code] && (
-                      <ProductPriceDeleteButton
-                        productCode={product.prod_code}
-                        description={product.description}
-                        price={result.prices[product.prod_code]}
+                        unit={product.unit}
+                        prices={result.priceHistory[product.prod_code] ?? []}
+                        currentPrice={result.prices[product.prod_code]}
+                        canAddPrice={canAddPrice}
+                        canEditPrice={canEditPrice}
+                        canDeletePrice={canDeletePrice}
                       />
                     )}
                     {product.status !== "Inactive" && canEdit && <ProductForm product={product} />}

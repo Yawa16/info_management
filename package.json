@@ -18,7 +18,7 @@
     "test:product-restore": "node --test tests/product-restore.test.mjs",
     "test:product-price": "node --test tests/product-price.test.mjs",
     "test:products": "node --test tests/product-list.test.mjs tests/customer-list.test.mjs",
-    "test:employees": "node --test tests/employee-list.test.mjs tests/employee-form.test.mjs tests/employee-actions.test.mjs tests/employee-status.test.mjs",
+    "test:employees": "node --test tests/employee-list.test.mjs tests/employee-form.test.mjs tests/employee-actions.test.mjs tests/employee-status.test.mjs tests/employee-history.test.mjs",
     "test:jobs": "node --test tests/job-form.test.mjs tests/job-list.test.mjs tests/job-actions.test.mjs",
     "test:departments": "node --test tests/department-form.test.mjs tests/department-list.test.mjs",
     "db:migrate": "node db/scripts/migrate.js migrate",

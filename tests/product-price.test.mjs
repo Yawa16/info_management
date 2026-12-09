@@ -85,9 +85,12 @@ test("invalid effective dates and prices are rejected", async () => {
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
 });
 
-test("price input prevents zero in the browser", () => {
-  const source = fs.readFileSync(new URL("../components/ProductPriceForm.tsx", import.meta.url), "utf8");
-  assert.match(source, /min="0\.01"/);
+test("price inputs allow scheduled dates and still prevent zero prices", () => {
+  for (const component of ["ProductPriceForm.tsx", "ProductPriceEditForm.tsx"]) {
+    const source = fs.readFileSync(new URL(`../components/${component}`, import.meta.url), "utf8");
+    assert.match(source, /min="0\.01"/);
+    assert.doesNotMatch(source, /\bmax=/);
+  }
 });
 
 test("environment example keeps Supabase credentials as placeholders", () => {
@@ -181,6 +184,33 @@ test("authorized delete passes the product and effective date to delete_product_
   assert.equal(calls[0].args.p_prod_code, "P-001");
   assert.equal(calls[0].args.p_eff_date, "2026-11-29");
   assert.deepEqual(calls.at(-1), { revalidate: "/products" });
+});
+
+test("future-effective product prices can be added, edited, and deleted", async () => {
+  const calls = [];
+  const futureDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        return { error: null };
+      },
+    }) },
+  });
+
+  assert.equal((await exports.addProductPrice("P-001", form(futureDate, "100"))).status, "success");
+  assert.equal((await exports.editProductPrice("P-001", futureDate, form(futureDate, "110"))).status, "success");
+  assert.equal((await exports.deleteProductPrice("P-001", futureDate)).status, "success");
+  assert.deepEqual(calls.filter((call) => call.name).map((call) => call.name), [
+    "add_product_price",
+    "edit_product_price",
+    "delete_product_price",
+  ]);
 });
 
 test("Add, Edit, and Delete Price map to their exact Product right codes", () => {

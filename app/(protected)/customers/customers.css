@@ -33,8 +33,38 @@
 .customer-success { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #b9d7c9; border-radius: 5px; color: #245b4b; background: #edf7f2; font-size: 13px; }
 .customer-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 20px; color: #697571; font-size: 12px; }
 .customer-pagination a { color: #245b4b; }
+.product-prices-dialog { width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 40px); border-radius: 20px; }
+.product-prices-dialog::backdrop { background: rgba(31, 42, 59, .52); backdrop-filter: blur(4px); }
+.product-prices-dialog .customer-form { gap: 16px; padding: 30px 32px; }
+.product-prices-dialog .customer-dialog-header h2 { font-size: 26px; letter-spacing: -.5px; }
+.product-prices-subtitle { margin: -8px 0 8px; color: #718096; font-size: 15px; }
+.product-prices-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.product-price-tabs { display: flex; gap: 5px; padding: 4px; border-radius: 10px; background: #f0f3f8; }
+.product-price-tabs button { padding: 8px 14px; border: 0; border-radius: 7px; color: #718096; background: transparent; cursor: pointer; font-size: 13px; }
+.product-price-tabs button.is-current { color: #263445; background: white; box-shadow: 0 1px 3px rgba(31, 42, 59, .12); }
+.product-prices-heading .customer-edit { padding: 10px 16px; border: 1px solid #2848b4; border-radius: 8px; color: white; background: #2848b4; cursor: pointer; font-size: 13px; font-weight: 650; }
+.product-price-history-scroll { overflow-x: auto; border: 1px solid #e1e8f0; border-radius: 14px; }
+.product-price-history-table { min-width: 760px; }
+.product-price-history-table th { padding: 15px 18px; background: #f8fafc; }
+.product-price-history-table td { padding: 16px 18px; border-bottom-color: #e7edf4; }
+.product-price-history-table td[data-label="Unit Price"] { color: #202c3c; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.product-price-history-table td[data-label="Status"] { white-space: nowrap; }
+.product-price-history-table .product-price-current { font-weight: 700; }
+.product-price-stamp { min-width: 220px; max-width: 280px; color: #718096 !important; line-height: 1.5; }
+.product-price-actions { display: flex; align-items: center; justify-content: flex-start; gap: 8px; white-space: nowrap; }
+.product-price-actions .customer-edit, .product-price-actions .customer-status-button { min-width: 56px; padding: 8px 12px; border: 1px solid #dfe6ee; border-radius: 7px; color: #273447; background: white; cursor: pointer; font-size: 13px; }
+.product-price-actions button:disabled { opacity: .6; cursor: not-allowed; }
+.product-prices-empty { color: #697571; font-size: 13px; }
 @media (max-width: 600px) {
   .customer-page { width: calc(100% - 24px); }
   .customer-heading { align-items: flex-start; flex-direction: column; }
   .customer-panel { padding: 14px; }
+  .product-prices-dialog .customer-form { padding: 22px 16px; }
+  .product-prices-dialog .customer-dialog-header h2 { font-size: 20px; }
+  .product-prices-heading { align-items: flex-start; flex-direction: column; }
+  .product-price-history-table thead { display: table-header-group; }
+  .product-price-history-table, .product-price-history-table tbody { display: table; width: 100%; }
+  .product-price-history-table tr { display: table-row; padding: 0; border: 0; }
+  .product-price-history-table td { display: table-cell; width: auto; padding: 12px; border-bottom: 1px solid #e7edf4; text-align: left; }
+  .product-price-history-table td::before { content: none; }
 }

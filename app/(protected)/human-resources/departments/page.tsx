@@ -31,7 +31,7 @@ export default async function DepartmentsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const { snapshot } = await requireRight("human-resources");
+  const { snapshot } = await requireRight("human-resources", "department_read");
   const isManager = isManagerRole(snapshot.role);
   const canAdd = canAccessModule(snapshot, "human-resources", "department_add");
   const canEdit = canAccessModule(snapshot, "human-resources", "department_edit");
@@ -43,8 +43,8 @@ export default async function DepartmentsPage({
   } catch (error) {
     console.error("Department page failed to load.", error);
     return (
-      <main className="container department-page">
-        <h1>Department Management</h1>
+      <main className="container hr-list-page department-page">
+        <h1>Departments</h1>
         <p className="department-error" role="alert">
           We could not load departments. Please try again or contact support.
         </p>
@@ -53,15 +53,12 @@ export default async function DepartmentsPage({
   }
 
   return (
-    <main className="container department-page">
-      <header className="department-heading">
-        <div>
-          <Link className="department-back" href="/human-resources">Human Resources</Link>
-          <h1>Department Management</h1>
-        </div>
-        <div className="department-toolbar">
+    <main className="container hr-list-page department-page">
+      <header className="hr-list-header">
+        <h1>Departments</h1>
+        <div className="hr-list-toolbar department-toolbar">
           {result.counts && (
-            <nav aria-label="Filter departments by status" className="department-tabs">
+            <nav aria-label="Filter departments by status" className="hr-status-tabs department-tabs">
               {(["Active", "Inactive", "All"] as const).map((status) => (
                 <Link
                   aria-current={options.status === status ? "page" : undefined}
@@ -82,12 +79,12 @@ export default async function DepartmentsPage({
           {canAdd && <DepartmentForm />}
         </div>
       </header>
-      <section aria-label="Department list" className="department-panel">
+      <section aria-label="Department list" className="hr-list-panel department-panel">
         <div className="user-table-scroll department-table-scroll">
           <table className={`user-management-table department-table${isManager ? " department-table-manager" : ""}`}>
             <thead>
               <tr>
-                <th scope="col">Department Code</th>
+                <th scope="col">Dept Code</th>
                 <th scope="col">Department Name</th>
                 {isManager && (
                   <>
@@ -104,7 +101,7 @@ export default async function DepartmentsPage({
                   className={department.status === "Inactive" ? "department-inactive" : undefined}
                   key={department.dept_code}
                 >
-                  <td className="department-code">{department.dept_code}</td>
+                  <td className="department-code">{department.display_code}</td>
                   <td>{department.dept_name ?? "—"}</td>
                   {isManager && (
                     <>
@@ -124,6 +121,7 @@ export default async function DepartmentsPage({
                       {department.status !== "Inactive" && canDelete && (
                         <DepartmentStatusButton
                           departmentCode={department.dept_code}
+                          displayCode={department.display_code}
                           departmentName={department.dept_name}
                           operation="delete"
                         />
@@ -131,6 +129,7 @@ export default async function DepartmentsPage({
                       {department.status === "Inactive" && isManager && (
                         <DepartmentStatusButton
                           departmentCode={department.dept_code}
+                          displayCode={department.display_code}
                           departmentName={department.dept_name}
                           operation="restore"
                         />
@@ -145,7 +144,7 @@ export default async function DepartmentsPage({
         {result.departments.length === 0 && (
           <p className="department-empty">No departments found.</p>
         )}
-        <nav aria-label="Department pages" className="department-pagination">
+        <nav aria-label="Department pages" className="hr-pagination department-pagination">
           <span>{result.total} {result.total === 1 ? "department" : "departments"}</span>
           {options.page > 1 && (
             <Link href={departmentUrl(options.search, options.status, options.page - 1)}>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteProductPrice } from "@/lib/actions/products";
 import type { ProductPrice } from "@/lib/products/list";
+import { formatProductCode } from "@/lib/products/format";
 
 export default function ProductPriceDeleteButton({
   productCode,
@@ -19,7 +20,7 @@ export default function ProductPriceDeleteButton({
   const [pending, startTransition] = useTransition();
 
   function submit() {
-    if (!window.confirm(`Delete the price effective ${price.effectiveDate} for ${description || productCode} (${productCode})?`)) {
+    if (!window.confirm(`Delete the price effective ${price.effectiveDate} for ${description || productCode} (${formatProductCode(productCode)})?`)) {
       return;
     }
     setError("");
@@ -41,7 +42,7 @@ export default function ProductPriceDeleteButton({
   return (
     <>
       <button className="customer-status-button" disabled={pending} onClick={submit} type="button">
-        {pending ? "Deleting…" : "Delete Price"}
+        {pending ? "Deleting…" : "Delete"}
       </button>
       {error && <span className="customer-error customer-action-error" role="alert">{error}</span>}
     </>

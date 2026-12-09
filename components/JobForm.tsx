@@ -42,26 +42,28 @@ export default function JobForm({ job }: { job?: Job }) {
       </button>
       <dialog
         aria-labelledby={titleId}
-        className="customer-dialog"
+        className="customer-dialog hr-form-dialog hr-basic-dialog"
         onCancel={(event) => {
           if (pending) event.preventDefault();
         }}
         ref={dialog}
       >
-        <form action={submit} className="customer-form">
-          <header className="customer-dialog-header">
+        <form action={submit} className="customer-form hr-form">
+          <header className="customer-dialog-header hr-form-header">
             <h2 id={titleId}>{job ? "Edit Job" : "Add Job"}</h2>
             <button aria-label="Close" disabled={pending} onClick={() => dialog.current?.close()} type="button">×</button>
+            <p className="hr-form-subtitle">Job code and description</p>
           </header>
           <label>
             Job Code
-            <input
-              defaultValue={job?.job_code ?? ""}
-              maxLength={4}
-              name="code"
-              readOnly={Boolean(job)}
-              required
-            />
+            {job ? (
+              <>
+                <input readOnly value={job.display_code} />
+                <input name="code" type="hidden" value={job.job_code} />
+              </>
+            ) : (
+              <input maxLength={4} name="code" placeholder="J-001" required />
+            )}
           </label>
           <label>
             Job Description
@@ -73,9 +75,11 @@ export default function JobForm({ job }: { job?: Job }) {
             />
           </label>
           {error && <p className="customer-error" role="alert">{error}</p>}
-          <footer className="customer-dialog-footer">
+          <footer className="customer-dialog-footer hr-form-footer">
+            <button className="customer-add" disabled={pending} type="submit">
+              {pending ? "Saving…" : "Save Job"}
+            </button>
             <button disabled={pending} onClick={() => dialog.current?.close()} type="button">Cancel</button>
-            <button className="customer-add" disabled={pending} type="submit">{pending ? "Saving…" : "Save"}</button>
           </footer>
         </form>
       </dialog>

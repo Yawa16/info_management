@@ -9,6 +9,7 @@ import {
   loadAccessSnapshot,
   type AccessSnapshot,
 } from "@/lib/auth/rights-check";
+import { countCustomersByStatus } from "@/lib/customers/list";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const NO_ACCESS_PATH = "/no-access";
@@ -52,13 +53,20 @@ export async function hasRight(
   return Boolean(snapshot && canAccessModule(snapshot, moduleKey, action));
 }
 
-export type ModuleStat = { value: number | null; caption: string };
+export type ModuleStat = {
+  value: number | null;
+  caption: string;
+  inactive?: number | null;
+};
 
-async function countActive(table: string): Promise<number | null> {
+async function countByStatus(
+  table: string,
+  status: "Active" | "Inactive",
+): Promise<number | null> {
   const { count, error } = await createSupabaseAdminClient()
     .from(table)
     .select("*", { count: "exact", head: true })
-    .eq("status", "Active");
+    .eq("status", status);
 
   if (error) {
     console.error("Unable to load dashboard statistic.", {
@@ -71,15 +79,64 @@ async function countActive(table: string): Promise<number | null> {
   return count ?? 0;
 }
 
-async function countActiveAccounts(): Promise<number | null> {
+async function countPaymentsThisMonth(): Promise<number | null> {
+  const now = new Date();
+  const monthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+  const nextMonthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+  const pageSize = 1000;
+  let total = 0;
+  const client = createSupabaseAdminClient();
+
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await client
+      .from("payment")
+      .select("amount")
+      .eq("is_deleted", false)
+      .gte("paydate", monthStart)
+      .lt("paydate", nextMonthStart)
+      .order("orno")
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      console.error("Unable to load monthly payment statistic.", {
+        code: error.code,
+        message: error.message,
+      });
+      return null;
+    }
+
+    for (const payment of data ?? []) {
+      const amount = Number(payment.amount);
+      if (!Number.isFinite(amount)) {
+        console.error("Monthly payment statistic contains an invalid amount.", {
+          amount: payment.amount,
+        });
+        return null;
+      }
+      total += amount;
+    }
+
+    if (!data || data.length < pageSize) break;
+  }
+
+  return total;
+}
+
+async function countActiveSales(): Promise<number | null> {
   const { count, error } = await createSupabaseAdminClient()
-    .from("profiles")
-    .select("id", { count: "exact", head: true })
-    .in("approval_status", ["active", "approved"])
-    .eq("is_blocked", false);
+    .from("sales_active")
+    .select("transno", { count: "exact", head: true });
 
   if (error) {
-    console.error("Unable to load account statistic.", {
+    console.error("Unable to load active sales statistic.", {
       code: error.code,
       message: error.message,
     });
@@ -88,42 +145,43 @@ async function countActiveAccounts(): Promise<number | null> {
   return count ?? 0;
 }
 
-async function countReportRights(snapshot: AccessSnapshot) {
-  if (!isManagerRole(snapshot.role)) {
-    return snapshot.rightCodes.filter((code) => code.startsWith("REPORT_"))
-      .length;
-  }
-  const { count, error } = await createSupabaseAdminClient()
-    .from("rights")
-    .select("id", { count: "exact", head: true })
-    .like("code", "REPORT_%");
-  if (error) {
-    console.error("Unable to count reports.", { code: error.code });
-    return null;
-  }
-  return count ?? 0;
-}
-
 // Real counts, fetched only for modules the user can open.
 export async function getDashboardStats(snapshot: AccessSnapshot) {
   const allowed = (key: ModuleKey) => canAccessModule(snapshot, key);
-  const [customers, products, employees, sales, reports, accounts] =
+  const [customers, products, sales, payments] =
     await Promise.all([
-      allowed("customers") ? countActive("customer") : null,
-      allowed("products") ? countActive("product") : null,
-      allowed("human-resources") ? countActive("employee") : null,
-      allowed("sales") ? countActive("sales") : null,
-      allowed("reports") ? countReportRights(snapshot) : null,
-      isManagerRole(snapshot.role) ? countActiveAccounts() : null,
+      allowed("customers")
+        ? countCustomersByStatus(createSupabaseAdminClient())
+        : null,
+      allowed("products")
+        ? Promise.all([
+            countByStatus("product", "Active"),
+            countByStatus("product", "Inactive"),
+          ])
+        : null,
+      allowed("sales") ? countActiveSales() : null,
+      allowed("sales") ? countPaymentsThisMonth() : null,
     ]);
 
   const stats: Record<string, ModuleStat> = {
-    customers: { value: customers, caption: "Active customers" },
-    products: { value: products, caption: "Active products" },
-    "human-resources": { value: employees, caption: "Active employees" },
-    sales: { value: sales, caption: "Active sales" },
-    reports: { value: reports, caption: "Reports available" },
-    users: { value: accounts, caption: "Active accounts" },
+    customers: {
+      value: customers?.Active ?? null,
+      caption: "Active customers",
+      inactive: customers?.Inactive ?? null,
+    },
+    products: {
+      value:
+        products?.[0] == null || products[1] == null
+          ? null
+          : products[0] + products[1],
+      caption:
+        products?.[0] == null || products[1] == null
+          ? "Product counts unavailable"
+          : `${products[0]} active · ${products[1]} inactive`,
+      inactive: products?.[1] ?? null,
+    },
+    sales: { value: sales, caption: "Active sales transactions" },
+    payments: { value: payments, caption: "Payments received this month" },
   };
   return stats;
 }

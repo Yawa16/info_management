@@ -1,4 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatAuditStamp, loadStampActorNames } from "../audit/stamps.ts";
+
+export { formatProductCode, formatProductPrice } from "./format.ts";
 
 export type ProductStatusFilter = "Active" | "Inactive" | "All";
 
@@ -14,33 +17,74 @@ export type Product = {
 export type ProductPrice = {
   effectiveDate: string;
   unitPrice: number;
+  status: "Active" | "Inactive";
+  stamp: string;
 };
+
+export type CurrentProductPrice = Pick<ProductPrice, "effectiveDate" | "unitPrice">;
+export type ProductPriceStatusFilter = "Active" | "Inactive" | "All";
+
+export function getProductPriceHistory(
+  rows: Record<string, unknown>[] | null,
+  productCodes: string[],
+  stampNames: ReadonlyMap<string, string> = new Map(),
+) {
+  const allowedProducts = new Set(productCodes);
+  const prices: Record<string, ProductPrice[]> = {};
+  for (const row of rows ?? []) {
+    const productCode = String(row.prod_code ?? row.prodcode ?? "");
+    if (!allowedProducts.has(productCode)) continue;
+    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
+    const unitPrice = Number(row.unit_price ?? row.unitprice);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
+      || !Number.isFinite(unitPrice)
+      || unitPrice < 0
+    ) continue;
+    (prices[productCode] ??= []).push({
+      effectiveDate,
+      unitPrice,
+      status: row.is_deleted === true || row.status === "Inactive" ? "Inactive" : "Active",
+      stamp: formatAuditStamp(
+        typeof row.stamp === "string" ? row.stamp : undefined,
+        stampNames,
+      ),
+    });
+  }
+  for (const productPrices of Object.values(prices)) {
+    productPrices.sort((left, right) => right.effectiveDate.localeCompare(left.effectiveDate));
+  }
+  return prices;
+}
+
+export function getProductPricesByStatus(
+  prices: ProductPrice[],
+  status: ProductPriceStatusFilter,
+) {
+  return status === "All" ? prices : prices.filter((price) => price.status === status);
+}
 
 export function getCurrentProductPrices(
   rows: Record<string, unknown>[] | null,
   productCodes: string[],
   asOfDate: string,
 ) {
-  const allowedProducts = new Set(productCodes);
-  const prices: Record<string, ProductPrice> = {};
-  for (const row of rows ?? []) {
-    const productCode = String(row.prod_code ?? row.prodcode ?? "");
-    if (!allowedProducts.has(productCode)) continue;
-    if (row.is_deleted === true || row.status === "Inactive") continue;
-    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
-    const unitPrice = Number(row.unit_price ?? row.unitprice);
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
-      || effectiveDate > asOfDate
-      || !Number.isFinite(unitPrice)
-      || unitPrice <= 0
-    ) continue;
-    const current = prices[productCode];
-    if (!current || effectiveDate > current.effectiveDate) {
-      prices[productCode] = { effectiveDate, unitPrice };
+  const history = getProductPriceHistory(rows, productCodes);
+  const currentPrices: Record<string, CurrentProductPrice> = {};
+  for (const [productCode, prices] of Object.entries(history)) {
+    const current = prices.find(
+      (price) => price.status === "Active"
+        && price.effectiveDate <= asOfDate
+        && price.unitPrice > 0,
+    );
+    if (current) {
+      currentPrices[productCode] = {
+        effectiveDate: current.effectiveDate,
+        unitPrice: current.unitPrice,
+      };
     }
   }
-  return prices;
+  return currentPrices;
 }
 
 const PAGE_SIZE = 50;
@@ -116,10 +160,8 @@ export async function loadProducts(
   const priceRows = productCodes.length
     ? await client
         .from("pricehist")
-        .select("prodcode,effdate,unitprice,is_deleted")
+        .select("prodcode,effdate,unitprice,status,stamp,is_deleted")
         .in("prodcode", productCodes)
-        .eq("is_deleted", false)
-        .lte("effdate", today)
         .order("effdate", { ascending: false })
         .overrideTypes<Record<string, unknown>[], { merge: false }>()
     : { data: [], error: null };
@@ -131,14 +173,25 @@ export async function loadProducts(
     throw new Error("Unable to load products.");
   }
 
+  const stampNames = await loadStampActorNames(
+    client,
+    [
+      ...(isManager ? rows.data.map((product) => product.stamp) : []),
+      ...priceRows.data.map((price) => typeof price.stamp === "string" ? price.stamp : undefined),
+    ],
+    "Product",
+  );
   const prices = getCurrentProductPrices(priceRows.data, productCodes, today);
+  const priceHistory = getProductPriceHistory(priceRows.data, productCodes, stampNames);
 
   return {
     products: rows.data.map((product) => ({
       ...product,
       current_price: prices[product.prod_code]?.unitPrice ?? null,
+      stamp: isManager ? formatAuditStamp(product.stamp, stampNames) : undefined,
     })),
     prices,
+    priceHistory,
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager

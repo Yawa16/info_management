@@ -1,4 +1,5 @@
--- Run only against an approved test database after applying the Employee form migration.
+-- Run only against an approved test database after applying the Employee form and
+-- Employee record form migrations.
 -- Employee, JobHistory, and permission changes are rolled back.
 BEGIN;
 
@@ -11,9 +12,11 @@ DECLARE
   active_job text;
   active_department text;
   test_emp_no text;
+  basic_emp_no text;
   regular_actor text;
   current_stamp text;
   assignment_count integer;
+  basic_assignment_count integer;
   rejected boolean;
 BEGIN
   SELECT id INTO manager FROM public.profiles
@@ -197,6 +200,107 @@ BEGIN
     'EXECUTE'
   ) THEN
     RAISE EXCEPTION 'Unexpected Employee form RPC privileges.';
+  END IF;
+
+  SELECT 'B' || upper(substr(md5(random()::text), 1, 4))
+  INTO basic_emp_no;
+  WHILE EXISTS (
+    SELECT 1 FROM public.employee_management WHERE emp_no = basic_emp_no
+  ) LOOP
+    SELECT 'B' || upper(substr(md5(random()::text), 1, 4))
+    INTO basic_emp_no;
+  END LOOP;
+
+  DELETE FROM public.user_rights
+  WHERE user_id = regular_user AND right_id = add_right;
+  rejected := false;
+  BEGIN
+    PERFORM public.save_employee_record(
+      regular_user, basic_emp_no, 'Basic', 'Employee', 'M',
+      '1992-01-01', '2020-01-01', NULL, false
+    );
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Employee permission required.' THEN RAISE; END IF;
+    rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Employee record creation without Add Employee right was accepted.'; END IF;
+
+  INSERT INTO public.user_rights (user_id, right_id, granted_by)
+  VALUES (regular_user, add_right, manager);
+  PERFORM public.save_employee_record(
+    regular_user, basic_emp_no, 'Basic', 'Employee', 'M',
+    '1992-01-01', '2020-01-01', NULL, false
+  );
+  IF NOT EXISTS (
+    SELECT 1 FROM public.employee_management
+    WHERE emp_no = basic_emp_no AND status = 'Active' AND first_name = 'Basic'
+  ) THEN
+    RAISE EXCEPTION 'Employee-only creation did not save an active Employee.';
+  END IF;
+  SELECT stamp INTO current_stamp FROM public.employee_management
+  WHERE emp_no = basic_emp_no AND status = 'Active';
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('CREATED ' || regular_actor || ' %') THEN
+    RAISE EXCEPTION 'Employee-only creation did not preserve the audit stamp.';
+  END IF;
+  SELECT count(*) INTO basic_assignment_count
+  FROM public.employee_form_current_assignments
+  WHERE emp_no = basic_emp_no;
+  IF basic_assignment_count <> 0 THEN
+    RAISE EXCEPTION 'Employee-only creation unexpectedly created Job History.';
+  END IF;
+
+  DELETE FROM public.user_rights
+  WHERE user_id = regular_user AND right_id = edit_right;
+  rejected := false;
+  BEGIN
+    PERFORM public.save_employee_record(
+      regular_user, basic_emp_no, 'Edited', 'Employee', 'M',
+      '1992-01-01', '2020-01-01', NULL, true
+    );
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Employee permission required.' THEN RAISE; END IF;
+    rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Employee record edit without Edit Employee right was accepted.'; END IF;
+
+  INSERT INTO public.user_rights (user_id, right_id, granted_by)
+  VALUES (regular_user, edit_right, manager);
+  PERFORM public.save_employee_record(
+    regular_user, basic_emp_no, 'Edited', 'Employee', 'M',
+    '1992-01-01', '2020-01-01', NULL, true
+  );
+  IF NOT EXISTS (
+    SELECT 1 FROM public.employee_management
+    WHERE emp_no = basic_emp_no AND first_name = 'Edited'
+  ) THEN
+    RAISE EXCEPTION 'Employee-only edit did not save Employee details.';
+  END IF;
+  SELECT stamp INTO current_stamp FROM public.employee_management
+  WHERE emp_no = basic_emp_no AND status = 'Active';
+  IF current_stamp IS NULL OR current_stamp NOT LIKE ('EDITED ' || regular_actor || ' %') THEN
+    RAISE EXCEPTION 'Employee-only edit did not preserve the audit stamp.';
+  END IF;
+  SELECT count(*) INTO basic_assignment_count
+  FROM public.employee_form_current_assignments
+  WHERE emp_no = basic_emp_no;
+  IF basic_assignment_count <> 0 THEN
+    RAISE EXCEPTION 'Employee-only edit unexpectedly created Job History.';
+  END IF;
+
+  IF has_function_privilege(
+    'anon',
+    'public.save_employee_record(uuid,text,text,text,text,date,date,date,boolean)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'authenticated',
+    'public.save_employee_record(uuid,text,text,text,text,date,date,date,boolean)',
+    'EXECUTE'
+  ) OR NOT has_function_privilege(
+    'service_role',
+    'public.save_employee_record(uuid,text,text,text,text,date,date,date,boolean)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Unexpected Employee record RPC privileges.';
   END IF;
 END;
 $$;

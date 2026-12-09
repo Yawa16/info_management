@@ -12,10 +12,6 @@ function form(overrides = {}) {
     birthDate: "1990-01-01",
     hireDate: "2020-01-01",
     separationDate: "",
-    jobCode: "J001",
-    departmentCode: "D01",
-    effectiveDate: "2020-01-01",
-    salary: "45000.50",
     ...overrides,
   })) {
     data.set(key, value);
@@ -33,10 +29,6 @@ test("employee fields and dates are normalized and valid", () => {
       birthDate: "1990-01-01",
       hireDate: "2020-01-01",
       separationDate: null,
-      jobCode: "J001",
-      departmentCode: "D01",
-      effectiveDate: "2020-01-01",
-      salary: 45000.5,
     },
   });
 });
@@ -62,11 +54,9 @@ test("invalid calendar dates and separation before hire are rejected", () => {
   assert.match(validateEmployeeForm(form({ birthDate: "2020-01-02" })).error, /on or before the hire date/);
 });
 
-test("JobHistory assignment data must be valid and salary is required on creation", () => {
-  assert.match(validateEmployeeForm(form({ jobCode: "" })).error, /valid job/);
-  assert.match(validateEmployeeForm(form({ departmentCode: "" })).error, /valid department/);
-  assert.match(validateEmployeeForm(form({ effectiveDate: "2019-12-31" })).error, /on or after the hire date/);
-  assert.match(validateEmployeeForm(form({ salary: "" })).error, /Salary is required/);
-  assert.match(validateEmployeeForm(form({ salary: "100.999" })).error, /salary from 0/);
-  assert.equal(validateEmployeeForm(form({ salary: "" }), undefined, true).values.salary, null);
+test("basic Employee form does not require Job History assignment fields", () => {
+  const result = validateEmployeeForm(form());
+  assert.equal(result.error, undefined);
+  assert.equal("jobCode" in result.values, false);
+  assert.equal("departmentCode" in result.values, false);
 });

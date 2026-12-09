@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteProduct } from "@/lib/actions/products";
+import { formatProductCode } from "@/lib/products/format";
 
 export default function ProductDeleteButton({
   productCode,
@@ -18,7 +19,7 @@ export default function ProductDeleteButton({
   function submit() {
     if (
       !window.confirm(
-        `Delete ${description || productCode} (${productCode})? This marks it inactive and keeps its price history.`,
+        `Delete ${description || productCode} (${formatProductCode(productCode)})? This marks it inactive and keeps its price history.`,
       )
     ) {
       return;

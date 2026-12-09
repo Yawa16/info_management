@@ -1,13 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatAuditStamp, loadStampActorNames } from "../audit/stamps.ts";
+import { loadHrDisplayCodes } from "./display-codes.ts";
 
 export type JobStatusFilter = "Active" | "Inactive" | "All";
 
 export type Job = {
   job_code: string;
+  display_code: string;
   job_desc: string | null;
   status?: "Active" | "Inactive";
   stamp?: string;
 };
+
+type JobRow = Omit<Job, "display_code">;
 
 const PAGE_SIZE = 50;
 
@@ -61,7 +66,7 @@ export async function loadJobs(
   };
 
   const [rows, active, inactive] = await Promise.all([
-    rowsQuery.overrideTypes<Job[], { merge: false }>(),
+    rowsQuery.overrideTypes<JobRow[], { merge: false }>(),
     isManager ? countStatus("Active") : Promise.resolve(null),
     isManager ? countStatus("Inactive") : Promise.resolve(null),
   ]);
@@ -74,8 +79,20 @@ export async function loadJobs(
     throw new Error("Unable to load jobs.");
   }
 
+  const stampNames = isManager
+    ? await loadStampActorNames(client, rows.data.map((job) => job.stamp), "Job")
+    : new Map<string, string>();
+  const displayCodes = await loadHrDisplayCodes(
+    client,
+    "job",
+    rows.data.map((job) => job.job_code),
+  );
   return {
-    jobs: rows.data,
+    jobs: rows.data.map((job) => ({
+      ...job,
+      display_code: displayCodes.get(job.job_code)!,
+      stamp: isManager ? formatAuditStamp(job.stamp, stampNames) : undefined,
+    })),
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager

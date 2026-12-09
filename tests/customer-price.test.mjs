@@ -3,6 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
+import { formatAuditStamp, loadStampActorNames } from "../lib/audit/stamps.ts";
 
 function form(productCode, effectiveDate, unitPrice) {
   const data = new FormData();
@@ -32,6 +33,7 @@ function loadCustomerList() {
     exports,
     require: (name) => {
       if (name === "./baseline.js") return { BASELINE_CUSTOMER_IDS: [] };
+      if (name === "../audit/stamps.ts") return { formatAuditStamp, loadStampActorNames };
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });
