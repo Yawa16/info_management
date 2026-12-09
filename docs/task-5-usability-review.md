@@ -7,6 +7,11 @@ against the approved UI/UX requirements, identify usability and accessibility
 issues, and provide developers with a prioritized fix list. It is a review
 task: app code is not changed and issues are reported rather than fixed here.
 
+> **Review status: PRELIMINARY — not final or release sign-off.** Independent
+> Superadmin, Admin, and regular User walkthroughs, supporting test evidence,
+> and an agreed release-scope decision are still pending. Do not treat the
+> informal developer report below as verified role coverage.
+
 This draft reviews the app available on `UI-UX-Task5`, based on `develop`
 commit `b8bc4ea` (2026-11-04). The report author could not review authenticated
 screens or roles, and trustworthy screenshot files could not be saved. A
@@ -27,6 +32,20 @@ as a complete role-based review.
 | Registration attempt | Submitted once; the app displayed “Registration is temporarily unavailable. Please contact support.” No successful registration was confirmed. |
 | Findings | 1 High, 6 Medium, 1 Low |
 | Screenshot files | None retained; the browser's file-export screenshots were visibly cropped/duplicated. See Method and environment. |
+
+### Reviewer validation still required
+
+| Item | Current status | Evidence needed before this report can be finalized |
+|---|---|---|
+| Superadmin walkthrough | Not independently tested; no credentials or session supplied | Tester records steps, expected and actual results, role, viewport, and evidence for the agreed screens and actions. |
+| Admin walkthrough | Not independently tested; no credentials or session supplied | Same evidence format, including approval and permission-denial behavior in the agreed scope. |
+| Regular User walkthrough | Not independently tested; no credentials or session supplied | Same evidence format, including restricted-data and permission-denial behavior in the agreed scope. |
+| Release scope | Not agreed in this report | Product/development team records which absent ERP modules are required for this release and which are explicitly deferred or excluded. |
+
+These are unresolved review inputs, not passing tests. Update the role matrix,
+findings, scorecard, and readiness conclusion only after the tester provides
+actual results and the team records the scope decision. Keep this pull request
+in Draft until that re-review is complete.
 
 ### Top five problems
 
