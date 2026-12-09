@@ -15,6 +15,33 @@ export type ProductPrice = {
   unitPrice: number;
 };
 
+export function getCurrentProductPrices(
+  rows: Record<string, unknown>[] | null,
+  productCodes: string[],
+  asOfDate: string,
+) {
+  const allowedProducts = new Set(productCodes);
+  const prices: Record<string, ProductPrice> = {};
+  for (const row of rows ?? []) {
+    const productCode = String(row.prod_code ?? row.prodcode ?? "");
+    if (!allowedProducts.has(productCode)) continue;
+    if (row.is_deleted === true || row.status === "Inactive") continue;
+    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
+    const unitPrice = Number(row.unit_price ?? row.unitprice);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)
+      || effectiveDate > asOfDate
+      || !Number.isFinite(unitPrice)
+      || unitPrice <= 0
+    ) continue;
+    const current = prices[productCode];
+    if (!current || effectiveDate > current.effectiveDate) {
+      prices[productCode] = { effectiveDate, unitPrice };
+    }
+  }
+  return prices;
+}
+
 const PAGE_SIZE = 50;
 const SEARCH_COLUMNS = ["prod_code", "description", "unit"];
 
@@ -88,19 +115,11 @@ export async function loadProducts(
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const prices: Record<string, ProductPrice> = {};
-  for (const row of priceRows.data ?? []) {
-    const productCode = String(row.prod_code ?? row.prodcode ?? "");
-    if (!rows.data.some((product) => product.prod_code === productCode)) continue;
-    if (row.is_deleted === true || row.status === "Inactive") continue;
-    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
-    const unitPrice = Number(row.unit_price ?? row.unitprice);
-    if (!effectiveDate || effectiveDate > today || !Number.isFinite(unitPrice)) continue;
-    const current = prices[productCode];
-    if (!current || effectiveDate > current.effectiveDate) {
-      prices[productCode] = { effectiveDate, unitPrice };
-    }
-  }
+  const prices = getCurrentProductPrices(
+    priceRows.data,
+    rows.data.map((product) => product.prod_code),
+    today,
+  );
 
   return {
     products: rows.data,
