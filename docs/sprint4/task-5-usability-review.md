@@ -6,6 +6,8 @@
 
 **Review date:** 2026-12-08
 
+**Follow-up evidence date:** 2026-12-09
+
 > This report does not claim hands-on testing of modules absent from the repository or protected screens that require authenticated Supabase sessions.
 
 ## 1. Executive summary
@@ -81,6 +83,14 @@ No real role credentials or authenticated role sessions were available. The sour
 | Superadmin | `/users` permits only approved Superadmin/Admin accounts in server access check. |
 | Admin | `/users` permits approved Admin/Superadmin access. |
 | Regular User | `/users` redirects to `/dashboard`; no ERP modules are implemented. |
+
+### Evidence and follow-up status (2026-12-09)
+
+- `npm run typecheck`, `npm run lint`, and `npm run build` were rerun on the PR branch; all passed.
+- The production build route list contains `/`, `/dashboard`, `/login`, `/register`, `/reset-password`, `/reset-password/update`, `/set-password`, `/sign-in`, and `/users`, plus the auth callback and health API routes. It contains no Customer, Product, HR, Sales, Payment, Report, or Audit routes.
+- Source inspection of `app/(protected)/layout.tsx`, `app/(protected)/users/page.tsx`, `lib/auth/access.ts`, and `lib/actions/users.ts` supports the role behavior shown above. This does not establish that the screens or actions work in authenticated sessions.
+- The Superadmin/Admin/User end-to-end walkthroughs, live Supabase mutations, and protected-screen responsive/accessibility checks remain **not tested** because no role test accounts or authenticated sessions were available.
+- Product-owner/Scrum-Master agreement on whether missing modules are in or out of this release is **pending**. No release-scope decision is assumed; release readiness remains **Not ready** until scope and role evidence are confirmed.
 
 Not confirmed:
 - salary visibility
@@ -182,6 +192,7 @@ Reasons:
 - protected ERP shell is absent
 - register and auth findings remain open
 - role and end-to-end task walkthrough evidence is incomplete
+- release scope for missing modules is awaiting product-owner/Scrum-Master confirmation
 
 ## 12. Not tested
 

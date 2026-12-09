@@ -2,9 +2,11 @@
 
 **Ticket:** S4-UIX-05
 
-**Review type:** Code and route review, plus previously completed browser review
+**Review type:** Code and route review, plus previously completed public/auth browser review
 
 **Scope:** Whole application and design artifacts available in this checkout
+
+**Follow-up validation:** 2026-12-09
 
 > This is not a hands-on test of authenticated modules. The app was typechecked, linted, built, and public/auth routes were previously reviewed at 1440, 768, and 375px. Customers, Products, Employees, Jobs, Departments, Sales, Payments, Reports, Audit, and many Human Resources views are not implemented in the checked source.
 
@@ -25,6 +27,14 @@ Validation:
 - `npm run build`: passed
 
 No module implementation was changed.
+
+### Follow-up evidence recorded 2026-12-09
+
+The three checks above were rerun from the PR branch during this follow-up and all passed. The production build reported these application routes: `/`, `/dashboard`, `/login`, `/register`, `/reset-password`, `/reset-password/update`, `/set-password`, `/sign-in`, and `/users`, plus the auth callback and health API routes. It reported no Customer, Product, HR, Sales, Payment, Report, or Audit routes.
+
+Source inspection of `app/(protected)/users/page.tsx`, `app/(protected)/layout.tsx`, `lib/auth/access.ts`, and `lib/actions/users.ts` confirms that the protected layout requires an approved profile; `/users` and its server actions restrict account approval/creation to approved, unblocked Admin/Superadmin profiles; and `/users` redirects other roles to `/dashboard`. This is source-level evidence only, not an authenticated walkthrough.
+
+No Superadmin, Admin, or regular User test credentials/session were available for this follow-up. No role walkthrough, Supabase mutation, or hands-on protected-screen result is claimed here. The release-scope decision for missing modules is still pending product-owner/Scrum-Master confirmation; until then the report remains preliminary and release readiness remains **Not ready**.
 
 ## 2. Consistency matrix
 

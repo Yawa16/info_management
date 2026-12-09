@@ -1,6 +1,12 @@
 # Sprint 4 — Task 5 Final Fix List
 
-**Status:** Developer-ready; report only
+**Status:** Preliminary; do not merge. Role walkthrough evidence and release-scope decision are pending.
+
+## Validation and release-scope gate
+
+- `npm run typecheck`, `npm run lint`, and `npm run build` passed on 2026-12-09.
+- These checks do not replace the required authenticated Superadmin/Admin/User walkthroughs.
+- Product-owner/Scrum-Master decision on whether missing ERP modules are included or deferred is still pending. Do not mark the missing-module finding resolved or the report final until that decision is recorded.
 
 ## Critical
 
