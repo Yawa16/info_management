@@ -118,7 +118,24 @@ function hostIsAllowedForReset(host) {
   return localHosts().has(host) || allowedHosts.includes(host);
 }
 
+function assertDevelopmentDatabase() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Refusing database seeding or verification in production.");
+  }
+
+  const target = databaseUrl();
+  if (!process.env.DEV_DATABASE_NAME || target.database !== process.env.DEV_DATABASE_NAME) {
+    throw new Error("Refusing database seeding or verification: target must match DEV_DATABASE_NAME.");
+  }
+  if (!hostIsAllowedForReset(target.host)) {
+    throw new Error("Refusing database seeding or verification: host is not allowlisted for development.");
+  }
+
+  return target;
+}
+
 module.exports = {
+  assertDevelopmentDatabase,
   createClient,
   databaseUrl,
   ensureMigrationTable,
