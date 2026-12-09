@@ -1,0 +1,309 @@
+
+# ERP System Release Checklist and Demo Script
+
+## 1. Overview
+
+| Details | Information |
+|---|---|
+| Project | Hope Inc. ERP System |
+| Sprint | Sprint 4 |
+| Prepared By | Scrum Master |
+| Review Date | [Enter date] |
+| Release Status | Pending Final Verification |
+
+## 2. Purpose
+
+This document provides the final release checklist and system demonstration guide for the Hope Inc. ERP System.
+
+It ensures that all major modules, workflows, reports, user permissions, and administrative functions are reviewed before the final presentation and release.
+
+It also defines the demonstration sequence and assigns presentation responsibilities to team members.
+
+## 3. Release Readiness Checklist
+
+### 3.1 Customer Module
+
+- [ ] Customer records can be created.
+- [ ] Customer information can be viewed and updated.
+- [ ] Customer list displays the correct information.
+- [ ] Search and filtering functions work correctly.
+- [ ] Customer soft delete and restore functionality work correctly.
+- [ ] Customer-related permissions are properly enforced.
+
+### 3.2 Product Module
+
+- [ ] Products can be created and maintained.
+- [ ] Product information can be viewed and updated.
+- [ ] Product records display correct details.
+- [ ] Product-related validations work correctly.
+- [ ] Product permissions are properly enforced.
+
+### 3.3 Price History Module
+
+- [ ] Price history records are stored correctly.
+- [ ] Previous and current product prices can be viewed.
+- [ ] Price effectivity dates are handled correctly.
+- [ ] Price history records are displayed accurately.
+- [ ] Only authorized users can access relevant functions.
+
+### 3.4 Human Resources (HR) Module
+
+- [ ] Employee records can be managed.
+- [ ] Employee information displays correctly.
+- [ ] HR-related functions work as expected.
+- [ ] Input validation is functioning.
+- [ ] HR permissions are properly enforced.
+
+### 3.5 Sales Transaction and Line Item Functionality
+
+- [ ] Sales transactions can be created.
+- [ ] Customer information is correctly associated with transactions.
+- [ ] Products can be added as sales line items.
+- [ ] Quantities and prices are calculated correctly.
+- [ ] Transaction totals are accurate.
+- [ ] Sales details are saved correctly.
+- [ ] Invalid transaction inputs are handled properly.
+
+### 3.6 Payment and Customer Balance Functionality
+
+- [ ] Payments can be recorded.
+- [ ] Payment information is saved correctly.
+- [ ] Payments are associated with the correct customer or transaction.
+- [ ] Customer balances are calculated correctly.
+- [ ] Payment records can be viewed.
+- [ ] Balance information reflects recorded transactions and payments.
+
+### 3.7 Reports and Permissions
+
+Verify all seven reports and ensure that only authorized users can access them.
+
+| Report | Functionality Verified | Permissions Verified |
+|---|---|---|
+| Report 1: [Actual report name] | [ ] | [ ] |
+| Report 2: [Actual report name] | [ ] | [ ] |
+| Report 3: [Actual report name] | [ ] | [ ] |
+| Report 4: [Actual report name] | [ ] | [ ] |
+| Report 5: [Actual report name] | [ ] | [ ] |
+| Report 6: [Actual report name] | [ ] | [ ] |
+| Report 7: [Actual report name] | [ ] | [ ] |
+
+- [ ] All seven reports generate the expected information.
+- [ ] Report filters and displayed data are verified.
+- [ ] User access restrictions are tested.
+- [ ] Unauthorized users cannot access restricted reports.
+
+### 3.8 Superadmin Audit Log
+
+- [ ] Audit Log is accessible to authorized Superadmin users.
+- [ ] Relevant user activities are recorded.
+- [ ] Audit entries display accurate information.
+- [ ] Audit records can be reviewed.
+- [ ] Unauthorized users cannot access Superadmin Audit Log functions.
+
+## 4. Bug and Critical Issue Verification
+
+Document important bugs and critical issues identified before release.
+
+| Issue Number | Bug / Critical Issue | Severity | Resolution / Documentation | Status |
+|---|---|---|---|---|
+| [#Issue] | [Description] | [High/Medium/Low] | [Fix or documented limitation] | [Open/Resolved] |
+
+Release verification:
+
+- [ ] Critical bugs have been addressed.
+- [ ] Remaining known issues are documented.
+- [ ] Resolved issues have been tested again.
+- [ ] No unresolved critical issue is left without an agreed release decision.
+
+## 5. Database Backup and Restore Verification
+
+Confirm that database backup and restoration procedures are available and documented.
+
+### Backup Checklist
+
+- [ ] Database backup procedure is documented.
+- [ ] Authorized personnel can perform a backup.
+- [ ] Backup file is generated successfully.
+- [ ] Backup file is stored in an appropriate location.
+- [ ] Backup availability is verified.
+
+### Restore Checklist
+
+- [ ] Database restore procedure is documented.
+- [ ] Required database credentials and access are available to authorized personnel.
+- [ ] Restore procedure has been tested in a safe environment.
+- [ ] Restored database is checked for data integrity.
+- [ ] Recovery procedure is available if restoration fails.
+
+## 6. Final Release Readiness Summary
+
+| Area | Verification Status | Remarks |
+|---|---|---|
+| Customer Module | [Pending / Passed / Failed] | [Remarks] |
+| Product Module | [Pending / Passed / Failed] | [Remarks] |
+| Price History | [Pending / Passed / Failed] | [Remarks] |
+| HR Module | [Pending / Passed / Failed] | [Remarks] |
+| Sales Transactions | [Pending / Passed / Failed] | [Remarks] |
+| Payments and Balances | [Pending / Passed / Failed] | [Remarks] |
+| Seven Reports and Permissions | [Pending / Passed / Failed] | [Remarks] |
+| Superadmin Audit Log | [Pending / Passed / Failed] | [Remarks] |
+| Bug Verification | [Pending / Passed / Failed] | [Remarks] |
+| Database Backup and Restore | [Pending / Passed / Failed] | [Remarks] |
+
+## 7. System Demonstration Script
+
+The following sequence will be used to present the major ERP system workflows.
+
+### Step 1: System Introduction and Login
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Introduce the Hope Inc. ERP System.
+2. Explain its main purpose and functionality.
+3. Open the system login page.
+4. Log in using an authorized demonstration account.
+5. Introduce the dashboard and available navigation options.
+
+### Step 2: Customer Management
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Customer module.
+2. Display the customer list.
+3. Demonstrate customer search and filtering.
+4. Open a customer record.
+5. Demonstrate customer information management.
+6. Show soft delete and restore functionality, if included in the approved demo environment.
+
+### Step 3: Product Management
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Product module.
+2. Display available product records.
+3. Demonstrate product information management.
+4. Show relevant product details and validations.
+
+### Step 4: Price History
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Price History module.
+2. Select a product.
+3. Display its recorded price history.
+4. Explain how effectivity dates determine applicable prices.
+
+### Step 5: Human Resources
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the HR module.
+2. Display employee records.
+3. Demonstrate available employee management functions.
+4. Show relevant information and validations.
+
+### Step 6: Sales Transaction
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Sales module.
+2. Create or display a demonstration sales transaction.
+3. Select the associated customer.
+4. Add products as line items.
+5. Enter the required quantities.
+6. Demonstrate the calculation of line totals and transaction totals.
+7. Save the transaction and verify the recorded details.
+
+### Step 7: Payment and Customer Balance
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Payment module.
+2. Display an existing payment or record a demonstration payment.
+3. Show the associated customer or transaction.
+4. Display the customer's updated balance.
+5. Explain how payment records affect outstanding balances.
+
+### Step 8: Reports and Permissions
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Open the Reports section.
+2. Present each of the seven available reports.
+3. Explain the purpose of each report.
+4. Demonstrate relevant report filters or output.
+5. Explain role-based access restrictions.
+6. Demonstrate permissions using authorized test accounts where appropriate.
+
+### Step 9: Superadmin Audit Log
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Log in using an authorized Superadmin demonstration account.
+2. Open the Audit Log.
+3. Display recorded user activities.
+4. Explain how the Audit Log supports system monitoring and accountability.
+5. Confirm that access is restricted to authorized users.
+
+### Step 10: Closing and Questions
+
+**Presenter:** [Assigned Member]
+
+Actions:
+1. Summarize the major ERP system capabilities.
+2. Highlight the completed modules and workflows.
+3. Mention any documented limitations, if applicable.
+4. Invite questions and feedback.
+5. Conclude the system demonstration.
+
+## 8. Presentation Responsibilities
+
+Assign team members to the different parts of the system demonstration.
+
+| Presentation Area | Assigned Member | Role | Responsibility |
+|---|---|---|---|
+| System Introduction and Login | [Member] | [Role] | Introduce the system and dashboard. |
+| Customer and Product Modules | [Member] | [Role] | Demonstrate customer and product management. |
+| Price History and HR | [Member] | [Role] | Present price history and employee management. |
+| Sales Transactions | [Member] | [Role] | Demonstrate sales transactions and line items. |
+| Payments and Balances | [Member] | [Role] | Present payment recording and customer balances. |
+| Reports and Permissions | [Member] | [Role] | Demonstrate the seven reports and access restrictions. |
+| Superadmin Audit Log | [Member] | [Role] | Present administrative audit functionality. |
+| Closing and Questions | [Member] | [Role] | Summarize the presentation and handle questions. |
+
+## 9. Final Release and Presentation Checklist
+
+- [ ] All completed modules reviewed.
+- [ ] Customer module verified.
+- [ ] Product module verified.
+- [ ] Price History module verified.
+- [ ] HR module verified.
+- [ ] Sales transaction and line item functionality verified.
+- [ ] Payment and customer balance functionality verified.
+- [ ] All seven reports verified.
+- [ ] Report permissions verified.
+- [ ] Superadmin Audit Log verified.
+- [ ] Critical bugs addressed or documented.
+- [ ] Database backup procedure confirmed.
+- [ ] Database restore procedure confirmed.
+- [ ] Step-by-step demonstration script prepared.
+- [ ] Major user workflows included in the demo.
+- [ ] Presentation responsibilities assigned.
+- [ ] Release checklist and demo script shared with the team.
+
+## 10. Summary
+
+This document serves as the final release readiness and system demonstration guide for the Hope Inc. ERP System. It provides a structured checklist for verifying the major modules, workflows, reports, permissions, audit functionality, and database recovery procedures.
+
+The demonstration script ensures that the team can present the system in an organized sequence, while the presentation assignments clarify each member's responsibilities.
+
+**Document Status:** Pending final verification and team confirmation.
