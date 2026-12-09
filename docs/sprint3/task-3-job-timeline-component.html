@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sprint 3 Task 3 reusable Job Timeline component design, variants, states, and accessibility specification.">
+  <title>Hope ERP - Job Timeline Component</title>
+  <style>
+    :root{
+      color-scheme:light;
+      --primary:#1e40bf;--accent:#0ea5e9;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;
+      --border:#e2e8f0;--ink:#172033;--muted:#475569;--surface:#fff;--page:#f8fafc;
+      --blue-soft:#eff6ff;--cyan-soft:#ecfeff;--green-soft:#ecfdf5;--red-soft:#fef2f2;--amber-soft:#fffbeb;
+      --radius:12px;--shadow:0 2px 8px rgb(15 23 42 / 7%),0 1px 2px rgb(15 23 42 / 5%);
+      font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility;
+    }
+    *{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.5}button{font:inherit;color:inherit;cursor:pointer}
+    :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+    .page{max-width:1440px;margin:auto;padding:36px 32px 72px}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--primary)}
+    h1{font-size:30px;line-height:1.2;margin:8px 0}h2{font-size:21px;margin:0}h3{font-size:16px;margin:0}
+    p{margin:0}.lede{max-width:900px;color:var(--muted);margin:8px 0 24px}
+    section{margin-top:42px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:12px}
+    .caption{color:var(--muted);font-size:13px;margin:6px 0 16px}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .panel + .panel{margin-top:16px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+    .tag.current{color:#1e3a8a;background:var(--blue-soft);border:1px solid #bfdbfe}
+    .tag.active{color:#065f46;background:var(--green-soft);border:1px solid #a7f3d0}
+    .tag.inactive{color:#991b1b;background:var(--red-soft);border:1px solid #fecaca}
+    .tag.warning{color:#78350f;background:var(--amber-soft);border:1px solid #fde68a}
+    .tag.neutral{color:#334155;background:#f1f5f9;border:1px solid var(--border)}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--primary);font-weight:650}
+    .button.primary{color:#fff;background:var(--primary);border-color:var(--primary)}
+    .button.danger{color:#991b1b;background:var(--red-soft);border-color:#fecaca}
+    .button:hover{box-shadow:0 0 0 3px rgb(30 64 191 / 10%)}.button[disabled]{color:#475569;background:#f1f5f9}
+    .button-row{display:flex;gap:8px;flex-wrap:wrap}
+    .timeline{position:relative;margin:0;padding:0;list-style:none}
+    .timeline:before{content:"";position:absolute;top:14px;bottom:18px;left:11px;width:2px;background:#cbd5e1}
+    .entry{position:relative;padding:0 0 20px 36px}
+    .entry:last-child{padding-bottom:0}
+    .marker{position:absolute;left:3px;top:10px;width:18px;height:18px;border:3px solid var(--primary);border-radius:50%;background:#fff;z-index:1}
+    .entry.current .marker{width:24px;height:24px;left:0;top:7px;background:var(--primary);border:4px solid #bfdbfe;box-shadow:0 0 0 2px #fff}
+    .entry-card{border:1px solid var(--border);border-radius:var(--radius);background:#fff;overflow:hidden}
+    .entry.current .entry-card{border-color:#93c5fd;background:linear-gradient(90deg,var(--blue-soft),#fff 46%);box-shadow:0 0 0 1px #dbeafe}
+    .entry.inactive .entry-card{background:#f8fafc}
+    .entry-main{padding:16px}
+    .entry-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .date{font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary);font-size:13px}
+    .title-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:3px 0}
+    .title-line h3{font-size:17px}
+    .department{color:var(--muted)}
+    .entry-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}
+    .meta-item{display:flex;gap:6px;align-items:baseline}
+    .meta-label{color:var(--muted);font-size:12px}.meta-value{font-variant-numeric:tabular-nums;font-weight:650}
+    .changes{margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent);border-radius:6px;background:var(--cyan-soft);font-size:13px}
+    .changes strong{color:#075985}
+    .entry-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--border);background:rgb(248 250 252 / 70%)}
+    .duration{font-size:12px;color:#334155;font-weight:600}.stamp{font-size:12px;color:var(--muted)}
+    .entry-actions{display:flex;flex-wrap:wrap;gap:4px}
+    .action{min-height:40px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--primary);font-weight:650}
+    .action:hover,.action:focus-visible{background:var(--blue-soft);border-color:#bfdbfe}
+    .anatomy{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:20px;align-items:center}
+    .diagram{position:relative;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px 24px 24px 54px}
+    .diagram .line{position:absolute;left:30px;top:18px;bottom:18px;width:2px;background:#94a3b8}
+    .diagram-entry{position:relative;border:1px solid var(--border);border-radius:10px;padding:16px;margin:8px 0 20px;background:#fff}
+    .diagram-entry:last-child{margin-bottom:0}.diagram-dot{position:absolute;width:18px;height:18px;left:-33px;top:18px;border:3px solid var(--primary);background:#fff;border-radius:50%}
+    .diagram-dot.filled{background:var(--primary);box-shadow:0 0 0 4px #dbeafe}
+    .call-label{position:absolute;padding:2px 7px;background:#fff;border:1px solid var(--border);border-radius:5px;font-size:11px;color:#334155;white-space:nowrap}
+    .label-date{left:20px;top:-12px}.label-title{left:150px;top:44px}.label-dept{left:310px;top:44px}
+    .label-salary{right:140px;top:44px}.label-status{right:8px;top:-12px}.label-action{right:8px;bottom:-12px}
+    .label-line{left:-39px;top:110px;transform:rotate(-90deg)}
+    .parts{display:grid;gap:8px}.part{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start}
+    .part b{color:var(--primary)}
+    .compact-list{display:grid;gap:0}.compact-item{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+    .compact-item:last-child{border-bottom:0}.compact-name{font-weight:700}.compact-sub{font-size:12px;color:var(--muted)}
+    .horizontal{display:flex;gap:0;overflow-x:auto;padding:18px 4px 12px}
+    .horizontal-item{position:relative;min-width:220px;padding:26px 12px 8px;border-top:3px solid #cbd5e1}
+    .horizontal-item:before{content:"";position:absolute;left:16px;top:-9px;width:14px;height:14px;border-radius:50%;border:3px solid var(--primary);background:#fff}
+    .horizontal-item.current:before{background:var(--primary);box-shadow:0 0 0 3px #bfdbfe}
+    .horizontal-item.current{border-top-color:var(--primary)}
+    .state-box{min-height:190px;border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:#fff}
+    .skeleton{height:15px;margin:12px 0;border-radius:6px;background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%}
+    .skel-row{display:flex;gap:12px;align-items:center;margin:15px 0}.skel-dot{width:20px;height:20px;background:#e2e8f0;border-radius:50%;flex:none}
+    .empty{text-align:center;padding:34px 16px}.empty-icon{width:48px;height:48px;border:2px solid #94a3b8;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#334155}
+    .error-box{border:1px solid #fecaca;background:var(--red-soft);border-radius:10px;padding:16px;color:#7f1d1d}
+    .warning-box{border:1px solid #fde68a;background:var(--amber-soft);border-radius:10px;padding:12px;color:#78350f}
+    .muted-entry{border:1px solid var(--border);background:#f8fafc;border-radius:10px;padding:14px;color:#334155}
+    .muted-entry .entry-top{align-items:center}
+    .long{max-height:380px;overflow:auto;padding-right:8px}
+    .long-hint{text-align:center;padding-top:12px}
+    .sample-table{width:100%;border-collapse:collapse}.sample-table th,.sample-table td{text-align:left;padding:10px;border-bottom:1px solid var(--border);vertical-align:top}
+    .sample-table th{font-size:12px;color:#334155;background:#f8fafc}
+    .role-block{border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+    .role-block h3{margin-bottom:12px}
+    .detail-row{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+    .detail-row:last-child{border:0}.detail-row span:first-child{color:var(--muted);font-size:12px}
+    .expand{margin-top:10px}.expanded-detail{margin-top:10px;padding:12px;background:#f8fafc;border-radius:8px}
+    .rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .do{border-left:4px solid var(--success)}.dont{border-left:4px solid var(--danger)}
+    .mobile-preview{max-width:560px;margin:0 auto;border:1px solid var(--border);border-radius:16px;background:#fff;padding:16px}
+    .small-card{margin:12px 0 0 10px;padding-left:28px;position:relative}
+    .small-card:before{content:"";position:absolute;left:0;top:10px;height:calc(100% + 15px);width:2px;background:#cbd5e1}
+    .small-card:last-child:before{height:20px}
+    .small-dot{position:absolute;left:-7px;top:8px;width:16px;height:16px;border-radius:50%;border:3px solid var(--primary);background:#fff}
+    .responsive-note{padding:12px 14px;background:#f8fafc;border-radius:8px}
+    ul,ol{padding-left:22px}li{margin:5px 0}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+    @media(max-width:1024px){.page{padding-inline:24px}.grid3{grid-template-columns:1fr 1fr}.anatomy{grid-template-columns:1fr}.call-label{position:static;display:inline-block;margin:4px 3px 0 0;transform:none}.diagram{padding:18px}.diagram .line,.diagram-dot{display:none}.diagram-entry{margin:10px 0}}
+    @media(max-width:600px){.page{padding:24px 16px 48px}.grid2,.grid3,.rule-grid{grid-template-columns:1fr}.panel{padding:16px}.section-head{display:block}.entry{padding-left:30px}.entry-main{padding:13px}.entry-foot{align-items:flex-start;flex-direction:column}.entry-meta{gap:7px 12px}.compact-item{grid-template-columns:1fr auto}.compact-item .compact-date{grid-column:1/-1}.mobile-preview{padding:12px}.long{max-height:unset}.horizontal-item{min-width:190px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">Hope ERP · Sprint 3 · S3-UIX-03</div>
+    <h1>Job Timeline</h1>
+    <p class="lede">One reusable, chronological component for an employee’s job history. Current assignment is explicit; changes are explained in text; the layout works inside Maya Chen’s Task 2 profile and in a standalone history view.</p>
+    <div class="button-row"><span class="tag current">Current assignment</span><span class="tag active">Active record</span><span class="tag neutral">Ordered history</span></div>
+  </header>
+
+  <section>
+    <div class="section-head"><div><h2>1. Anatomy: labelled component parts</h2><p class="caption">Every item is visible in the diagram; labels describe the semantic purpose, not just decoration.</p></div></div>
+    <div class="panel anatomy">
+      <div class="diagram" aria-label="Annotated job timeline entry diagram">
+        <div class="line"></div>
+        <div class="diagram-entry">
+          <div class="diagram-dot filled"></div>
+          <div class="entry-top"><div><span class="date">1 Mar 2026 — Present</span><div class="title-line"><h3>HR Manager</h3><span class="tag current">Current</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+          <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 92,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">9 mos</span></div></div>
+          <div class="changes"><strong>Change:</strong> Salary increased by PHP 7,000.00.</div>
+          <div class="entry-foot"><span class="stamp">EDITED · Alex Rivera · 1 Mar 2026, 10:12</span><span class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></span></div>
+        </div>
+        <div class="diagram-entry"><div class="diagram-dot"></div><span class="date">1 Jul 2023 — 28 Feb 2026</span><div class="title-line"><h3>HR Manager</h3></div><div class="department">Human Resources</div><div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 85,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">2 yrs 8 mos</span></div></div></div>
+        <span class="call-label label-date">1 · Date range</span><span class="call-label label-title">2 · Job title</span><span class="call-label label-dept">3 · Department</span><span class="call-label label-salary">4 · Salary</span><span class="call-label label-status">5 · Status + Current</span><span class="call-label label-action">6 · Actions + Stamp</span><span class="call-label label-line">7 · Timeline line + marker</span>
+      </div>
+      <div class="parts">
+        <div class="part"><b>1</b><div><strong>Date label</strong><br><span class="caption">Effective date through next change or Present.</span></div></div>
+        <div class="part"><b>2</b><div><strong>Job title</strong><br><span class="caption">Primary, prominent role name.</span></div></div>
+        <div class="part"><b>3</b><div><strong>Department</strong><br><span class="caption">Shown as a separate readable line.</span></div></div>
+        <div class="part"><b>4</b><div><strong>Salary</strong><br><span class="caption">Amount, currency, cadence; masked/omitted without view rights.</span></div></div>
+        <div class="part"><b>5</b><div><strong>Status and Current badges</strong><br><span class="caption">Text labels, never color alone.</span></div></div>
+        <div class="part"><b>6</b><div><strong>Stamp and row actions</strong><br><span class="caption">Admin audit metadata; Edit, Mark inactive, Restore gated by rights.</span></div></div>
+        <div class="part"><b>7</b><div><strong>Line and marker</strong><br><span class="caption">Chronology cue; filled marker reinforces the Current text badge.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>2. Default vertical timeline - scheduled, current, past</h2><p class="caption">Scheduled future assignments come first by earliest effective date, followed by the Current assignment, then Past assignments newest first.</p></div></div>
+    <div class="panel">
+      <div class="entry-top" style="margin-bottom:16px"><div><h3>Job Timeline</h3><p class="caption" style="margin:3px 0 0">Maya Chen · E-001 · Human Resources profile</p></div><button class="button primary">+ Add job history</button></div>
+      <h3 style="margin:8px 0 12px">Scheduled future assignments</h3>
+      <p class="caption" style="margin:0 0 10px">Earliest effective date first. These records must never be labelled Current before their effective date.</p>
+      <ol class="timeline" aria-label="Maya Chen scheduled future assignments, earliest effective date first">
+        <li class="entry">
+          <div class="marker"></div><article class="entry-card">
+            <div class="entry-main"><div class="entry-top"><div><div class="date">15 Apr 2026 — 30 Apr 2026</div><div class="title-line"><h3>HR Director</h3><span class="tag warning">Scheduled</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+              <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 105,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Effective</span><span class="meta-value">15 Apr 2026</span></div></div>
+              <div class="changes"><strong>What changed:</strong> Scheduled job change from HR Manager to HR Director.</div>
+            </div><div class="entry-foot"><span class="stamp">CREATED · Alex Rivera · 8 Mar 2026, 10:12</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div>
+          </article>
+        </li>
+      </ol>
+      <h3 style="margin:18px 0 12px">Current assignment</h3>
+      <ol class="timeline" aria-label="Maya Chen current assignment">
+        <li class="entry current">
+          <div class="marker"></div><article class="entry-card">
+            <div class="entry-main"><div class="entry-top"><div><div class="date">1 Mar 2026 — Present</div><div class="title-line"><h3>HR Manager</h3><span class="tag current">Current</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+              <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 92,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">9 mos</span></div></div>
+              <div class="changes"><strong>What changed:</strong> Salary increased by PHP 7,000.00 from the previous entry.</div>
+              <button class="action expand" aria-expanded="false">Show entry details</button>
+            </div><div class="entry-foot"><span class="stamp">EDITED · Alex Rivera · 1 Mar 2026, 10:12</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div>
+          </article>
+        </li>
+      </ol>
+      <h3 style="margin:18px 0 12px">Past assignments</h3>
+      <p class="caption" style="margin:0 0 10px">Newest effective date first.</p>
+      <ol class="timeline" aria-label="Maya Chen past assignments, newest effective date first">
+        <li class="entry">
+          <div class="marker"></div><article class="entry-card"><div class="entry-main"><div class="entry-top"><div><div class="date">1 Jul 2023 — 28 Feb 2026</div><div class="title-line"><h3>HR Manager</h3></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+            <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 85,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">2 yrs 8 mos</span></div></div>
+            <div class="changes"><strong>What changed:</strong> Salary increased by PHP 15,000.00 compared with the previous entry.</div>
+            <button class="action expand" aria-expanded="false">Show entry details</button>
+          </div><div class="entry-foot"><span class="stamp">CREATED · Maya Chen · 1 Jul 2023, 09:00</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div></article>
+        </li>
+        <li class="entry">
+          <div class="marker"></div><article class="entry-card"><div class="entry-main"><div class="entry-top"><div><div class="date">4 Mar 2021 — 30 Jun 2023</div><div class="title-line"><h3>HR Generalist</h3><span class="tag neutral">First job · Hired</span></div><div class="department">Human Resources</div></div><span class="tag active">Active</span></div>
+            <div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 70,000.00 / month</span></div><div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">2 yrs 4 mos</span></div></div>
+            <div class="changes"><strong>What changed:</strong> First recorded job assignment. Hired into Human Resources as HR Generalist.</div>
+          </div><div class="entry-foot"><span class="stamp">CREATED · Maya Chen · 4 Mar 2021, 08:30</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div></article>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>3. Variants</h2><p class="caption">Vertical is the recommended default. Horizontal is optional and best for a small, short, non-interactive overview.</p></div></div>
+    <div class="grid3">
+      <div class="panel"><div class="state-caption"><h3>Vertical · desktop</h3><span class="tag neutral">Recommended</span></div><p class="caption">Full entry content, changes, duration, admin metadata and actions. Fits the Task 2 profile panel.</p><ol class="timeline"><li class="entry current"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="date">1 Mar 2026 — Present</div><div class="title-line"><h3>HR Manager</h3><span class="tag current">Current</span></div><div class="department">Human Resources</div><div class="entry-meta"><span class="meta-value">PHP 92,000.00 / month</span></div></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="date">1 Jul 2023 — 28 Feb 2026</div><h3>HR Manager</h3><div class="department">Human Resources</div></div></div></li></ol></div>
+      <div class="panel"><div class="state-caption"><h3>Vertical · mobile ~560px</h3><span class="tag neutral">Stacked</span></div><p class="caption">One-column cards; action buttons wrap and remain visible with 40px minimum targets.</p><div class="mobile-preview"><ol class="timeline"><li class="entry current"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="date">1 Mar 2026 — Present</div><div class="title-line"><h3>HR Manager</h3><span class="tag current">Current</span></div><div class="department">Human Resources</div><div class="entry-meta"><div class="meta-item"><span class="meta-label">Salary</span><span class="meta-value">PHP 92,000.00 / month</span></div></div></div><div class="entry-foot"><span class="duration">9 mos</span><div class="entry-actions"><button class="action">Edit</button></div></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="date">1 Jul 2023 — 28 Feb 2026</div><h3>HR Manager</h3><div class="department">Human Resources</div></div></div></li></ol></div></div>
+      <div class="panel"><div class="state-caption"><h3>Compact list · small spaces</h3><span class="tag neutral">No changes detail</span></div><div class="compact-list"><div class="compact-item"><div class="compact-date date">1 Mar 2026<br>Present</div><div><div class="compact-name">HR Manager <span class="tag current">Current</span></div><div class="compact-sub">Human Resources · PHP 92,000.00 / month</div></div><button class="action" aria-label="Expand HR Manager entry">Details</button></div><div class="compact-item"><div class="compact-date date">1 Jul 2023<br>28 Feb 2026</div><div><div class="compact-name">HR Manager</div><div class="compact-sub">Human Resources · PHP 85,000.00 / month</div></div><button class="action" aria-label="Expand earlier HR Manager entry">Details</button></div></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="state-caption"><div><h3>Optional horizontal overview</h3><p class="caption">Not recommended as the default or as the only navigation to history.</p></div><span class="tag warning">Overview only</span></div><div class="horizontal"><div class="horizontal-item current"><span class="date">1 Mar 2026 — Present</span><h3>HR Manager</h3><p class="department">Human Resources</p><span class="tag current">Current</span></div><div class="horizontal-item"><span class="date">1 Jul 2023 — 28 Feb 2026</span><h3>HR Manager</h3><p class="department">Human Resources</p></div><div class="horizontal-item"><span class="date">4 Mar 2021 — 30 Jun 2023</span><h3>HR Generalist</h3><p class="department">Human Resources</p></div></div><p class="caption">Use only when the timeline is short, labels remain readable, and horizontal scrolling is keyboard-accessible. Keep vertical history available.</p></div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>4. Entry types and change summaries</h2><p class="caption">Change text is explicit and includes direction and values; arrows/icons reinforce, never replace, words.</p></div></div>
+    <div class="panel"><div style="overflow-x:auto"><table class="sample-table"><thead><tr><th>Entry type</th><th>Visual label</th><th>Change summary text</th><th>Accessible description example</th></tr></thead><tbody>
+      <tr><td>First job / hired</td><td><span class="tag neutral">First job · Hired</span></td><td>First recorded assignment: HR Generalist in Human Resources.</td><td>“First job. HR Generalist, Human Resources, from 4 March 2021.”</td></tr>
+      <tr><td>Job change, same department</td><td><span class="tag neutral">Job change</span></td><td>Job: HR Generalist → HR Manager. Department unchanged: Human Resources.</td><td>“Job changed from HR Generalist to HR Manager. Department remains Human Resources.”</td></tr>
+      <tr><td>Department transfer</td><td><span class="tag neutral">Department transfer</span></td><td>Department: Finance → Human Resources. Job remains Accountant.</td><td>“Transferred from Finance to Human Resources. Job remains Accountant.”</td></tr>
+      <tr><td>Salary change only</td><td><span class="tag neutral">Salary change</span></td><td>Salary: increased by PHP 7,000.00, from PHP 85,000.00 to PHP 92,000.00 per month.</td><td>“Salary increased by PHP 7,000.00 per month.” Only announce amounts to salary-authorized viewers.</td></tr>
+      <tr><td>Scheduled future assignment</td><td><span class="tag warning">Scheduled</span></td><td>Scheduled job change: HR Manager to HR Director, effective 15 April 2026.</td><td>“Scheduled. HR Director, Human Resources, effective 15 April 2026.”</td></tr>
+      <tr><td>Ended / separated</td><td><span class="tag warning">Ended</span></td><td>Assignment ended 30 November 2026 following separation.</td><td>“Ended. Sales Associate, Sales, from 20 January 2022 to 30 November 2026.”</td></tr>
+    </tbody></table></div></div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>5. Duration and date integrity</h2><p class="caption">Durations are derived from inclusive effective ranges; actual boundary convention must match the server.</p></div></div>
+    <div class="grid2">
+      <div class="panel"><h3>Duration display</h3><ul><li>Show whole years and remaining months: <strong>2 yrs 3 mos</strong>.</li><li>Under one month: show days, for example <strong>18 days</strong>.</li><li>Current assignment ends at Present; calculate duration as of today in the viewer’s timezone.</li><li>Do not show a negative duration. If dates are invalid, show a warning and omit derived duration.</li><li>For archived ended records, end date is the day before the next effective entry, per approved date semantics.</li></ul></div>
+      <div class="panel"><h3>Gap or overlap warnings</h3><div class="warning-box"><strong>Possible gap:</strong> This assignment ends 30 Jun 2023; the next begins 5 Jul 2023. There are 4 days with no recorded job history.</div><div class="warning-box" style="margin-top:10px"><strong>Overlapping dates:</strong> This entry overlaps the next assignment by 2 days. Review effective dates before saving.</div><p class="caption" style="margin:12px 0 0">Non-blocking warning in view; validate on save if policy disallows overlaps. Do not invent missing history or silently adjust dates.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>6. States and long history</h2><p class="caption">States remain distinguishable in grayscale with text and structure.</p></div></div>
+    <div class="grid3">
+      <div class="state-box"><h3>Loading skeleton</h3><div class="skel-row"><span class="skel-dot"></span><div style="flex:1"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:85%"></div></div></div><div class="skel-row"><span class="skel-dot"></span><div style="flex:1"><div class="skeleton" style="width:54%"></div><div class="skeleton" style="width:75%"></div></div></div><p class="caption" role="status">Loading job history…</p></div>
+      <div class="state-box"><div class="empty"><div class="empty-icon">+</div><h3>No job history yet</h3><p class="caption">Add the employee’s first job assignment to begin the timeline.</p><button class="button primary">Add job history</button><p class="caption">Hide the Add action when the viewer lacks Add permission.</p></div></div>
+      <div class="state-box"><div class="error-box"><h3>Job history couldn’t load</h3><p style="margin:8px 0 12px">Try again. Your employee profile is still available.</p><button class="button">Retry</button></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><h3>Inactive entry · Admin only</h3><div class="muted-entry" style="margin-top:12px"><div class="entry-top"><div><span class="date">4 Mar 2021 — 30 Jun 2023</span><h3>HR Generalist</h3><span class="department">Human Resources</span></div><span class="tag inactive">Inactive</span></div><div class="entry-meta"><span class="meta-value">PHP 70,000.00 / month</span><span class="duration">2 yrs 4 mos</span></div><div class="entry-foot" style="padding-left:0;padding-right:0"><span class="stamp">DEACTIVATED · Admin · 1 Jul 2023</span><button class="action">Restore</button></div></div><p class="caption" style="margin-top:10px">Muted surface, readable contrast, explicit Inactive text. Restore follows its permission rule.</p></div>
+      <div class="panel"><h3>Long list · progressive disclosure</h3><div class="long"><ol class="timeline"><li class="entry current"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">1 Mar 2026 — Present</span><h3>HR Manager</h3></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">1 Jul 2023 — 28 Feb 2026</span><h3>HR Manager</h3></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">4 Mar 2021 — 30 Jun 2023</span><h3>HR Generalist</h3></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">1 Jan 2018 — 3 Mar 2021</span><h3>HR Assistant</h3></div></div></li></ol></div><div class="long-hint"><button class="button">Show earlier history</button><p class="caption" style="margin:6px 0 0">Load another page above the oldest visible entry; preserve chronological order and keyboard position.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>7. Role views</h2><p class="caption">Status, Stamp, salary, and actions are gated independently; “Admin” role does not automatically grant every mutation.</p></div></div>
+    <div class="grid2">
+      <div class="role-block"><h3>Admin / Superadmin with view rights</h3><ol class="timeline"><li class="entry current"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="entry-top"><div><span class="date">1 Mar 2026 — Present</span><h3>HR Manager</h3><span class="department">Human Resources</span></div><span class="tag current">Current</span></div><p class="meta-value" style="margin-top:8px">Salary: PHP 92,000.00 / month</p></div><div class="entry-foot"><span class="stamp">EDITED · Alex Rivera · 1 Mar 2026, 10:12</span><div class="entry-actions"><button class="action">Edit</button><button class="action">Mark inactive</button></div></div></div></li><li class="entry inactive"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">4 Mar 2021 — 30 Jun 2023</span><h3>HR Generalist</h3><span class="tag inactive">Inactive</span></div><div class="entry-foot"><span class="stamp">DEACTIVATED · Admin · 1 Jul 2023</span><button class="action">Restore</button></div></div></li></ol></div>
+      <div class="role-block"><h3>Regular User · no Status or Stamp</h3><ol class="timeline"><li class="entry current"><span class="marker"></span><div class="entry-card"><div class="entry-main"><div class="entry-top"><div><span class="date">1 Mar 2026 — Present</span><h3>HR Manager</h3><span class="department">Human Resources</span></div><span class="tag current">Current</span></div><p class="meta-value" style="margin-top:8px">Salary: Restricted</p><button class="action expand">Show entry details</button></div><div class="entry-foot"><span class="duration">9 mos</span><div class="entry-actions"><button class="action">Edit</button></div></div></div></li><li class="entry"><span class="marker"></span><div class="entry-card"><div class="entry-main"><span class="date">1 Jul 2023 — 28 Feb 2026</span><h3>HR Manager</h3><span class="department">Human Resources</span><div class="entry-foot"><span class="duration">2 yrs 8 mos</span></div></div></div></li></ol><p class="caption">Inactive entries and audit data are not returned to regular users; show only records authorized by the server.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>8. Interaction and save feedback</h2><p class="caption">No essential action is hidden behind hover. A focused entry is expandable with a real button.</p></div></div>
+    <div class="panel grid2">
+      <div><h3>Interaction contract</h3><ul><li><strong>Hover:</strong> subtle surface tint and border emphasis; no movement or hidden controls.</li><li><strong>Focus:</strong> 3px visible primary ring, not clipped by the timeline container.</li><li><strong>Expand:</strong> button reveals full entry detail (effective end, change summary, permitted salary/audit detail); label and <code>aria-expanded</code> update.</li><li><strong>Add:</strong> page/profile Add action opens the Job History form with Employee No. prefilled and read-only.</li><li><strong>Edit:</strong> entry action opens the same form prefilled; retain focus context on cancel.</li><li><strong>Mark inactive:</strong> explicit confirmation names the job record, explains soft deletion and Restore availability.</li><li><strong>Restore:</strong> confirmation or immediate action follows the approved soft-delete pattern and right.</li></ul></div>
+      <div><h3>After save</h3><div class="panel" style="padding:14px;background:var(--green-soft);border-color:#a7f3d0"><strong>Job history updated.</strong><p>HR Manager · Human Resources · Effective 1 Mar 2026</p></div><ul><li>Keep the user on the timeline and refresh the ordered entries.</li><li>New entry appears at its effective-date position, not necessarily at top if future-dated.</li><li>Announce success in a polite live region.</li><li>Return focus to the invoking Add/Edit control or saved entry heading.</li><li>On error, preserve form values and show inline error; do not show success.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>9. Responsive rules: ~900px and ~560px</h2></div></div>
+    <div class="grid2"><div class="panel"><h3>Tablet · about 900px</h3><ul><li>Vertical timeline remains default with full-width cards.</li><li>Move entry actions to a separate footer row if metadata wraps.</li><li>Show one timeline column; avoid a two-sided alternating chronology.</li><li>Compact list may be used in a profile summary but must link to full history.</li><li>Use horizontal variant only in wide overview spaces and provide keyboard-scroll affordance.</li></ul></div><div class="panel"><h3>Mobile · about 560px</h3><ul><li>Single-column vertical timeline; line and marker remain visible.</li><li>Date, title, department, current status, and action are not clipped.</li><li>Metadata wraps; salary can move below department or be hidden by authorization.</li><li>Actions wrap to new line; minimum touch target 40px.</li><li>Prefer “Show earlier history” paging to a nested scrolling list on small screens.</li><li>Use 16px minimum page gutters and no horizontal page overflow.</li></ul></div></div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>10. Accessibility, formatting, props, and design rules</h2></div></div>
+    <div class="grid2">
+      <div class="panel"><h3>Accessibility and reading order</h3><ul><li>Render separate labeled lists: Scheduled earliest first, then Current, then Past newest first. Represent entries with <code>&lt;ol&gt;</code> and <code>&lt;li&gt;</code>.</li><li>Each item’s accessible sentence starts with current/state, then role, department, and date range: “Current. HR Manager, Human Resources, from 1 March 2026.”</li><li>Current remains a visible text badge; marker fill is supplemental.</li><li>Keyboard order: Add (if allowed), entry heading/details toggle, Edit, Mark inactive/Restore, Show earlier history.</li><li>Use semantic headings and buttons, clear labels, <code>aria-expanded</code>, and polite status announcements.</li><li>Text contrast is at least 4.5:1; status labels use dark text on light tint. Minimum 40px interactive targets.</li><li>Restricted Salary must not be sent to unauthorized clients; show `Salary: Restricted` only if policy permits that disclosure, otherwise omit the row.</li></ul></div>
+      <div class="panel"><h3>Date and money format</h3><ul><li>Date: `D MMM YYYY`, e.g. `1 Mar 2026`; range `1 Mar 2026 — Present`.</li><li>Use a consistent viewer timezone for stamps; show time for audit ordering.</li><li>Currency: `PHP 92,000.00 / month`; currency code + thousands separators + exactly 2 decimals.</li><li>Use tabular numerals for amounts. Do not infer the currency if the employee record lacks one; display `Currency not set` and flag the data question.</li><li>Salary hidden without Salary view permission; no placeholder amount, zero, or screen-reader-only exposure.</li></ul></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Developer props spec</h3><p class="caption">Illustrative framework-neutral contract; authorization is enforced server-side and actions are also hidden/disabled in the UI when not allowed.</p>
+      <div style="overflow-x:auto"><table class="sample-table"><thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+        <tr><td><code>entries</code></td><td><code>JobTimelineEntry[]</code></td><td>Complete authorized entries; server classification determines Scheduled, Current, and Past sections.</td></tr><tr><td><code>role</code></td><td><code>'superadmin' | 'admin' | 'user'</code></td><td>Role context; does not replace permission checks.</td></tr><tr><td><code>permissions</code></td><td><code>{ viewSalary, viewStamp, viewStatus, add, edit, deactivate, restore }</code></td><td>Boolean capability map; default deny when absent.</td></tr><tr><td><code>onAdd</code></td><td><code>() =&gt; void</code></td><td>Open form with current employee context.</td></tr><tr><td><code>onEdit</code></td><td><code>(entry) =&gt; void</code></td><td>Open edit form for entry.</td></tr><tr><td><code>onDeactivate</code></td><td><code>(entry) =&gt; void</code></td><td>Begin explicit soft-delete confirmation.</td></tr><tr><td><code>onRestore</code></td><td><code>(entry) =&gt; void</code></td><td>Restore an inactive entry.</td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td>Shows skeleton and announces loading.</td></tr><tr><td><code>error</code></td><td><code>string | null</code></td><td>Shows an actionable error state and Retry callback (recommended <code>onRetry</code>).</td></tr><tr><td><code>variant</code></td><td><code>'vertical' | 'compact' | 'horizontal'</code></td><td>Default vertical; horizontal is overview-only.</td></tr><tr><td><code>employee</code></td><td><code>{ id, employeeNo, firstName, lastName }</code></td><td>Identity/context for labelled title and Add form.</td></tr><tr><td><code>onRetry</code></td><td><code>() =&gt; void</code></td><td>Retry loading after error.</td></tr>
+      </tbody></table></div>
+      <h3 style="margin-top:18px">Data shape</h3>
+      <pre style="overflow:auto;padding:14px;border-radius:8px;background:#f8fafc;border:1px solid var(--border)"><code>type JobTimelineEntry = {
+  id: string;
+  effectiveDate: string;        // ISO date YYYY-MM-DD
+  endDate?: string | null;      // null for current/open assignment
+  job: { id: string; code: string; title: string };
+  department: { id: string; code: string; name: string };
+  salary?: { amount: number; currency: string; cadence: 'hour' | 'month' | 'year' };
+  status: 'scheduled' | 'active' | 'inactive';
+  stamp?: { verb: 'created' | 'edited' | 'deactivated'; actor: string; at: string };
+  changeSummary?: string;       // explicit text, permission-filtered
+  isCurrent?: boolean;          // server-derived; never trusts client position
+  isScheduled?: boolean;        // server-derived from effectiveDate/asOfDate
+  durationLabel?: string;       // optional server value; otherwise derived
+};</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>Do and Don't</h2></div></div>
+    <div class="rule-grid">
+      <div class="panel do"><h3>Do</h3><ul><li>Show “Current” as visible text and expose it in the dedicated Current section.</li><li>Describe transitions: “Job: Accountant to Senior Accountant.”</li><li>Pair arrows with words and before/after values.</li><li>Use Scheduled → Current → Past order and clear date ranges.</li><li>Keep inactive history auditable for permitted Admin views.</li><li>Omit salary for unauthorized viewers, including assistive output.</li></ul></div>
+      <div class="panel dont"><h3>Don't</h3><ul><li>Don't rely on blue/green/red marker color to convey state or change.</li><li>Don't display a filled current dot without the Current badge.</li><li>Don't use salary color/position as the only change cue.</li><li>Don't show Stamp or inactive history to a regular User.</li><li>Don't make row actions appear only on hover.</li><li>Don't silently correct gaps, overlaps, or invalid date ranges.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><div><h2>Open questions / decisions to confirm</h2></div></div>
+    <div class="panel"><ol>
+      <li>Confirm that the explicit Task 3 palette (#1e40bf, #0ea5e9, #10b981, #ef4444, #f59e0b, #e2e8f0) overrides the Evergreen color tokens shown in the Sprint 2 HTML mockup.</li>
+      <li>Which currency and salary cadence are authoritative? The examples use PHP / month as illustrative.</li>
+      <li>Should salary changes be shown to an authorized salary viewer as exact values, delta only, or both?</li>
+      <li>Are end dates inclusive, and should duration round down to whole calendar months?</li>
+      <li>Should a gap or overlap warning block save, require acknowledgement, or remain informational?</li>
+      <li>Does Restore use the same permission as Mark inactive, or a dedicated Restore permission?</li>
+      <li>Should inactive history be accessible to any regular User with history-view permission, or Admin/Superadmin only?</li>
+      <li>Should loading of a long history use “Show earlier history” pagination or automatic loading on scroll?</li>
+    </ol></div>
+  </section>
+</main>
+</body>
+</html>
