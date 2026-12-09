@@ -1,0 +1,344 @@
+
+# Final Review, Retrospective, and Project Report
+
+## 1. Project Overview
+
+**Project Name:** Hope Inc. ERP System  
+**Repository:** Yawa16/info_management  
+**Sprint:** Sprint 4  
+**Prepared By:** Scrum Master  
+**Date:** [Insert Date]
+
+### 1.1 Project Description
+
+The Hope Inc. ERP System is a web-based enterprise resource planning system developed to support and organize the company's business operations. It includes modules for managing customers, products, employees, sales transactions, payments, price history, reports, and administrative activities.
+
+This report documents the final project review, system completion status, testing results, team retrospective, individual contributions, challenges, lessons learned, and overall project outcomes.
+
+### 1.2 Purpose of the Report
+
+The purpose of this report is to:
+
+- Evaluate the final condition and functionality of the ERP system.
+- Review the completion of project tasks and deliverables.
+- Document the results of final system testing.
+- Identify unresolved issues and known limitations.
+- Evaluate the team's performance and collaboration.
+- Record lessons learned throughout all development sprints.
+- Present the final project outcomes to the team and appropriate recipient.
+
+---
+
+## 2. Final Sprint Review
+
+### 2.1 Sprint 4 Task Review
+
+Review all completed Sprint 4 tasks and deliverables.
+
+| Issue / Task | Responsible Member | Expected Deliverable | Completion Status | Remarks |
+|---|---|---|---|---|
+| [Issue #] | [Name] | [Deliverable] | [Completed/Pending] | [Remarks] |
+| [Issue #] | [Name] | [Deliverable] | [Completed/Pending] | [Remarks] |
+| [Issue #] | [Name] | [Deliverable] | [Completed/Pending] | [Remarks] |
+| [Issue #] | [Name] | [Deliverable] | [Completed/Pending] | [Remarks] |
+
+### 2.2 Sprint 4 Deliverables Summary
+
+**Completed Deliverables:**
+- [List completed tasks and deliverables.]
+- [List completed documentation.]
+- [List completed testing and verification activities.]
+
+**Incomplete or Carried-Over Deliverables:**
+- [List unfinished tasks.]
+- [Explain their current status and reason for delay.]
+
+---
+
+## 3. Final Project Module Review
+
+Verify the completion and functionality of all major ERP system modules.
+
+| Module | Expected Functionality | Completion Status | Verification Remarks |
+|---|---|---|---|
+| Customer Management | Manage customer information, search, filtering, and records. | [Completed/Pending] | [Remarks] |
+| Product Management | Manage product information and records. | [Completed/Pending] | [Remarks] |
+| Price History | Maintain and review historical product pricing. | [Completed/Pending] | [Remarks] |
+| Human Resources | Manage employee and related HR records. | [Completed/Pending] | [Remarks] |
+| Sales Management | Process sales transactions and manage sales line items. | [Completed/Pending] | [Remarks] |
+| Payment Management | Record payments and monitor customer balances. | [Completed/Pending] | [Remarks] |
+| Reports | Generate and display the required seven system reports. | [Completed/Pending] | [Remarks] |
+| User Roles and Permissions | Restrict access according to assigned user roles. | [Completed/Pending] | [Remarks] |
+| Superadmin Audit Log | Record and review relevant administrative activities. | [Completed/Pending] | [Remarks] |
+
+*Only mark a module as completed after verifying its implemented functionality.*
+
+---
+
+## 4. Final System Features and Functionality
+
+Summarize the major features delivered in the final ERP system.
+
+| Feature | Description | Final Status |
+|---|---|---|
+| Customer Management | Supports customer record management and related operations. | [Verified/Pending] |
+| Product Management | Supports product information and inventory-related records. | [Verified/Pending] |
+| Price History | Maintains historical pricing information. | [Verified/Pending] |
+| Employee Management | Supports employee and HR record management. | [Verified/Pending] |
+| Sales Transactions | Handles sales transactions and their corresponding line items. | [Verified/Pending] |
+| Payment Processing | Records payments and supports customer balance monitoring. | [Verified/Pending] |
+| System Reports | Provides the required business reports. | [Verified/Pending] |
+| Role-Based Access | Controls access to system functions based on user permissions. | [Verified/Pending] |
+| Audit Logging | Provides records of relevant administrative activities. | [Verified/Pending] |
+
+### 4.1 Overall System Assessment
+
+**Summary:**
+
+[Describe how the completed ERP system supports Hope Inc.'s business processes. Discuss the major modules, their integration, and the system's overall usability based on actual testing.]
+
+---
+
+## 5. Final Testing Results and Sign-Off Recommendations
+
+### 5.1 Testing Summary
+
+| Testing Area | Test Performed | Result | Remarks |
+|---|---|---|---|
+| Customer Module | Verify customer operations. | [Passed/Failed/Not Tested] | [Remarks] |
+| Product Module | Verify product operations. | [Passed/Failed/Not Tested] | [Remarks] |
+| Price History | Verify historical pricing records. | [Passed/Failed/Not Tested] | [Remarks] |
+| HR Module | Verify employee record operations. | [Passed/Failed/Not Tested] | [Remarks] |
+| Sales Module | Verify transaction and line-item processing. | [Passed/Failed/Not Tested] | [Remarks] |
+| Payment Module | Verify payment recording and customer balances. | [Passed/Failed/Not Tested] | [Remarks] |
+| Reports | Verify the seven required reports. | [Passed/Failed/Not Tested] | [Remarks] |
+| Permissions | Verify role-based access restrictions. | [Passed/Failed/Not Tested] | [Remarks] |
+| Audit Log | Verify administrative activity records. | [Passed/Failed/Not Tested] | [Remarks] |
+
+### 5.2 Final Testing Observations
+
+**Successful Tests:**
+- [List successfully tested functions.]
+
+**Failed Tests:**
+- [List failed tests and their corresponding issues.]
+
+**Tests Not Conducted:**
+- [List functions that have not yet been tested.]
+
+### 5.3 Sign-Off Recommendation
+
+Select the appropriate recommendation based on the actual test results:
+
+- [ ] Recommended for final acceptance.
+- [ ] Recommended for acceptance after minor corrections.
+- [ ] Requires additional testing and corrections before acceptance.
+
+**Testing Summary:** [Insert overall findings.]
+
+**Reviewed By:** [Name / Role]  
+**Review Date:** [Insert Date]
+
+---
+
+## 6. Unresolved Issues and Known Limitations
+
+Document remaining issues, incomplete functionality, and known system limitations.
+
+| Issue | Description | Impact | Current Status | Recommended Action |
+|---|---|---|---|---|
+| [Issue 1] | [Description] | [Low/Medium/High] | [Open/Resolved] | [Action] |
+| [Issue 2] | [Description] | [Low/Medium/High] | [Open/Resolved] | [Action] |
+| [Issue 3] | [Description] | [Low/Medium/High] | [Open/Resolved] | [Action] |
+
+### 6.1 Known Limitations
+
+- [Document limitations in the current system.]
+- [Identify features that may require future improvements.]
+- [Mention any constraints discovered during final testing.]
+
+If no unresolved issues remain, indicate this only after checking the project's issue tracker and final testing records.
+
+---
+
+## 7. Final Team Retrospective
+
+The final retrospective evaluates the team's overall development experience and collaboration throughout the project.
+
+### 7.1 What Went Well
+
+Document the successful practices and achievements of the team.
+
+- [Successful teamwork practice.]
+- [Effective communication or coordination.]
+- [Successful completion of project tasks.]
+- [Positive development or testing experience.]
+
+### 7.2 Challenges Encountered
+
+Document the difficulties experienced during development.
+
+- [Technical or programming challenges.]
+- [Database or integration problems.]
+- [Communication or coordination difficulties.]
+- [Task delays or workload concerns.]
+
+### 7.3 Areas for Improvement
+
+Identify practices that could be improved in future projects.
+
+- Improve communication and progress reporting.
+- Raise blockers and technical concerns earlier.
+- Distribute responsibilities clearly among team members.
+- Improve time management and task estimation.
+- Conduct regular testing throughout development.
+- Maintain updated documentation and project records.
+
+### 7.4 Retrospective Action Items
+
+| Improvement Action | Reason | Responsible Person | Target Date | Status |
+|---|---|---|---|---|
+| [Action 1] | [Reason] | [Name] | [Date] | [Pending/Completed] |
+| [Action 2] | [Reason] | [Name] | [Date] | [Pending/Completed] |
+| [Action 3] | [Reason] | [Name] | [Date] | [Pending/Completed] |
+
+---
+
+## 8. Lessons Learned from All Sprints
+
+Summarize the team's experiences and improvements throughout the project.
+
+| Sprint | Main Activities | Challenges or Observations | Lessons Learned |
+|---|---|---|---|
+| Sprint 1 | Project setup, planning, and initial development. | [Actual observations] | [Lessons learned] |
+| Sprint 2 | Continued development and implementation of system features. | [Actual observations] | [Lessons learned] |
+| Sprint 3 | Further module development, integration, and progress monitoring. | [Actual observations] | [Lessons learned] |
+| Sprint 4 | Final development, testing, documentation, and release preparation. | [Actual observations] | [Lessons learned] |
+
+### 8.1 Overall Lessons
+
+- Proper planning helps the team understand priorities and responsibilities.
+- Regular communication helps prevent misunderstandings and delays.
+- Frequent testing helps identify defects earlier.
+- Clear task assignments improve accountability.
+- Documentation supports project tracking and future maintenance.
+- Collaboration is important when resolving technical and development challenges.
+
+*Adjust these lessons to reflect the team's actual experiences.*
+
+---
+
+## 9. Individual and Team Contributions
+
+### 9.1 Individual Contributions
+
+| Team Member | Assigned Role | Major Contributions | Final Remarks |
+|---|---|---|---|
+| [Member 1] | Scrum Master | [Actual contributions] | [Remarks] |
+| [Member 2] | Developer | [Actual contributions] | [Remarks] |
+| [Member 3] | Database Administrator | [Actual contributions] | [Remarks] |
+| [Member 4] | Tester | [Actual contributions] | [Remarks] |
+| [Member 5] | UI/UX Designer | [Actual contributions] | [Remarks] |
+| [Member 6] | [Role] | [Actual contributions] | [Remarks] |
+
+*Update the roles and names based on the actual team structure. Include shared responsibilities where applicable.*
+
+### 9.2 Overall Team Contribution
+
+**Summary:**
+
+[Explain how the team worked together to plan, develop, test, document, and complete the Hope Inc. ERP System.]
+
+---
+
+## 10. Project Evidence and Screenshots
+
+Include relevant screenshots and supporting evidence demonstrating the system's development and final functionality.
+
+| Evidence | Description | Screenshot / File |
+|---|---|---|
+| Customer Management | Customer module interface and functionality. | [Insert Screenshot] |
+| Product Management | Product module interface and functionality. | [Insert Screenshot] |
+| Price History | Historical product pricing interface. | [Insert Screenshot] |
+| HR Module | Employee management interface. | [Insert Screenshot] |
+| Sales Module | Sales transaction and line-item interface. | [Insert Screenshot] |
+| Payment Module | Payment records and customer balance interface. | [Insert Screenshot] |
+| Reports | Screenshots of the required system reports. | [Insert Screenshots] |
+| User Permissions | Role and access control evidence. | [Insert Screenshot] |
+| Audit Log | Superadmin audit log interface. | [Insert Screenshot] |
+| Testing Evidence | Test results and verification records. | [Insert Files] |
+| Project Board | Completed tasks and sprint tracking evidence. | [Insert Screenshot] |
+
+**Evidence Storage Location:** [Insert Folder or Repository Link]
+
+Ensure that screenshots are current, readable, and do not expose passwords, private credentials, or sensitive personal information.
+
+---
+
+## 11. Final Project Outcome
+
+### 11.1 Project Achievements
+
+- [Major system achievement 1]
+- [Major system achievement 2]
+- [Major system achievement 3]
+- [Major team achievement]
+
+### 11.2 Overall Project Status
+
+**Project Completion Status:** [Completed / Partially Completed]
+
+**Final Assessment:**
+
+[Provide an objective summary of the project's completion, system functionality, testing outcomes, and remaining limitations.]
+
+### 11.3 Recommendations for Future Development
+
+- Improve existing system features based on user feedback.
+- Continue monitoring system performance and reliability.
+- Address remaining defects and limitations.
+- Strengthen system security and access control.
+- Maintain regular database backups and documentation.
+- Consider additional features based on future business requirements.
+
+---
+
+## 12. Final Report Submission
+
+| Submission Detail | Information |
+|---|---|
+| Report Title | Hope Inc. ERP System – Final Project Report |
+| Prepared By | [Scrum Master / Team Name] |
+| Date Prepared | [Insert Date] |
+| Submitted To | [Instructor / Project Adviser] |
+| Report Location | [Insert Repository or Drive Link] |
+| Presentation / Review Date | [Insert Date] |
+
+### Final Distribution Checklist
+
+- [ ] Sprint 4 tasks and deliverables reviewed.
+- [ ] All project modules checked.
+- [ ] Final system features documented.
+- [ ] Testing results and sign-off recommendations recorded.
+- [ ] Unresolved issues and limitations documented.
+- [ ] Final team retrospective conducted.
+- [ ] Achievements and challenges recorded.
+- [ ] Lessons learned from all sprints documented.
+- [ ] Individual and team contributions summarized.
+- [ ] Screenshots and supporting evidence included.
+- [ ] Final project report completed.
+- [ ] Report shared with the team.
+- [ ] Report submitted to the appropriate recipient.
+
+---
+
+## 13. Conclusion
+
+The Hope Inc. ERP System project provided the team with an opportunity to apply project planning, system development, database management, testing, documentation, and teamwork practices.
+
+This final review and retrospective document records the project's overall outcomes, evaluates the completed system, recognizes team contributions, and identifies lessons that can guide future development projects.
+
+**Final Report Status:** [Draft / For Review / Submitted]
+
+**Prepared By:** [Name]  
+**Date:** [Insert Date]
