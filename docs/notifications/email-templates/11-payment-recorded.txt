@@ -1,0 +1,10 @@
+Payment recorded
+
+Payment: {{payment_no}}
+Sale: {{transaction_no}}
+Amount: {{amount}}
+
+Remaining balance: {{balance}}
+View transaction: {{transaction_url}}
+
+This notification is sent only to users with transaction view permission.
