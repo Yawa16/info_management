@@ -173,13 +173,12 @@ changed or missing.
 npm run db:seed
 ```
 
-Expected output:
-
-```text
-No seed files found. Add idempotent SQL seeds when the schema is ready.
-```
-
-There are no seed files yet. When added, seed files must be idempotent (for example, use `INSERT ... ON CONFLICT DO NOTHING`) and the seed runner executes each in its own transaction.
+Seed files must be idempotent (for example, use `INSERT ... ON CONFLICT DO
+NOTHING`) and the seed runner executes each in its own transaction. The
+runner refuses `NODE_ENV=production`, requires `DEV_DATABASE_NAME` to match
+the target database, and requires a localhost or exact `DEV_ALLOWED_HOSTS`
+match. The HR demo data and its validation command are documented in
+[`s3-dba-05-hr-demo-data.md`](./s3-dba-05-hr-demo-data.md).
 
 ### 8. Verify the database
 
@@ -201,7 +200,9 @@ database name). The second query lists the recorded migration history.
 | --- | --- |
 | `npm run db:status` | Shows applied and pending migration files; fails if applied checksums differ or files are missing |
 | `npm run db:migrate` | Creates the tracking table and applies pending migrations in filename order |
-| `npm run db:seed` | Runs each idempotent seed SQL file in its own transaction |
+| `npm run db:seed` | Runs idempotent seed SQL in separate transactions, only on the configured Development database |
+| `npm run db:verify-s3-dba-05` | Runs rollback-only HR demo seed and integrity verification on Development |
+| `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
 
 ### Reset a local development database
