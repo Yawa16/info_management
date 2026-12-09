@@ -22,8 +22,8 @@ row, and job history remains unchanged.
 
 RLS was enabled on employee, department, job, and jobhistory, but disabled on
 sales. The base schema migration already enables RLS on sales. The new
-migration restores that intended state while retaining the existing
-`sales_active` view as the public read path.
+migration restores that intended state without changing the existing
+`sales_active` view.
 
 ## Migration
 
@@ -57,6 +57,9 @@ one transaction ending in `ROLLBACK`. It verifies:
   rows when isolated inside the transaction.
 - All fixture rows, audit entries, trigger-state changes, and migration
   changes roll back.
+
+Run it with `psql` against the allowlisted Development database; the script
+uses `\ir` to include the migration and enables `ON_ERROR_STOP`.
 
 The migration and verification are intended to be run only against
 Development. A successful rollback-only verification does not persist the
