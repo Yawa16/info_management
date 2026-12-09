@@ -54,6 +54,13 @@ BEGIN
     RAISE EXCEPTION 'Test requires an active Product with a valid product code.';
   END IF;
 
+  BEGIN
+    PERFORM public.get_current_product_price(product_code, NULL);
+    RAISE EXCEPTION 'Test failed: NULL as-of date was accepted.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid as-of date.' THEN RAISE; END IF;
+  END;
+
   FOR days_back IN 1..3650 LOOP
     older_date := current_date - days_back;
     zero_date := older_date + 1;
