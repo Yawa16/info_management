@@ -1,0 +1,232 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const { classifyMigrationHistory, sameChecksum } = require("./migration-reconciliation");
+const { migrationFiles } = require("./lib");
+
+const productFile = {
+  filename: "20261123100000_product_soft_delete.sql",
+  checksum: "3800c2197e030cfc47a48addbb80384344a44757474000a1bf40bee9375995af",
+};
+const customerReplacement = {
+  filename: "20261203235900_customer_manual_number_replacement.sql",
+  checksum: "customer-replacement",
+};
+const productReplacement = {
+  filename: "20261204010000_product_soft_delete_replacement.sql",
+  checksum: "product-replacement",
+};
+const dashboardReplacement = {
+  filename: "20261206160000_dashboard_product_creation_count_replacement.sql",
+  checksum: "dashboard-replacement",
+};
+const displayCodesReplacement = {
+  filename: "20261210100100_hr_display_codes_replacement.sql",
+  checksum: "display-codes-replacement",
+};
+const sourceUnavailableFilename = "20261129250000_customer_manual_number.sql";
+const dashboardSourceUnavailableFilename = "20261202150000_dashboard_product_creation_count.sql";
+const displayCodesSourceUnavailableFilename = "20261208002000_hr_display_codes.sql";
+const reconciliation = {
+  entries: [
+    {
+      filename: productFile.filename,
+      type: "checksum_defect",
+      recordedChecksum: "3800c2197e030cfc47a48adbb80384344a44757474000a1bf40bee9375995af",
+      sourceChecksums: [productFile.checksum],
+      replacementMigration: productReplacement.filename,
+      replacementChecksum: productReplacement.checksum,
+      reason: "Pinned checksum defect for the shared development database.",
+    },
+    {
+      filename: sourceUnavailableFilename,
+      type: "source_unavailable",
+      recordedChecksum: "1cf25a8e0f36021749c62be77a4f7dece4dc19d3e842339c1c3a7778520335ff",
+      replacementMigration: customerReplacement.filename,
+      replacementChecksum: customerReplacement.checksum,
+      reason: "Pinned applied checksum with an explicit forward replacement.",
+    },
+    {
+      filename: dashboardSourceUnavailableFilename,
+      type: "source_unavailable",
+      recordedChecksum: "dashboard-source-checksum",
+      replacementMigration: dashboardReplacement.filename,
+      replacementChecksum: dashboardReplacement.checksum,
+      reason: "Pinned applied checksum with an explicit forward replacement.",
+    },
+    {
+      filename: displayCodesSourceUnavailableFilename,
+      type: "source_unavailable",
+      recordedChecksum: "display-codes-source-checksum",
+      replacementMigration: displayCodesReplacement.filename,
+      replacementChecksum: displayCodesReplacement.checksum,
+      reason: "Pinned applied checksum with a catalog-verified forward replacement.",
+    },
+  ],
+};
+
+test("accepts only pinned historical source/checksum exceptions", () => {
+  const applied = new Map([
+    [productFile.filename, { checksum: reconciliation.entries[0].recordedChecksum }],
+    [sourceUnavailableFilename, { checksum: reconciliation.entries[1].recordedChecksum }],
+    [dashboardSourceUnavailableFilename, { checksum: reconciliation.entries[2].recordedChecksum }],
+    [displayCodesSourceUnavailableFilename, { checksum: reconciliation.entries[3].recordedChecksum }],
+  ]);
+  const state = classifyMigrationHistory(
+    [productFile, customerReplacement, productReplacement, dashboardReplacement, displayCodesReplacement],
+    applied,
+    reconciliation,
+  );
+
+  assert.deepEqual(state.missing, []);
+  assert.deepEqual(state.mismatched, []);
+  assert.deepEqual(
+    state.reconciled.map((entry) => entry.filename).sort(),
+    [
+      productFile.filename,
+      sourceUnavailableFilename,
+      dashboardSourceUnavailableFilename,
+      displayCodesSourceUnavailableFilename,
+    ].sort(),
+  );
+});
+
+test("does not accept an unknown checksum for an applied migration", () => {
+  const applied = new Map([
+    [productFile.filename, { checksum: "unknown-checksum" }],
+  ]);
+  const state = classifyMigrationHistory(
+    [productFile, customerReplacement, productReplacement, dashboardReplacement, displayCodesReplacement],
+    applied,
+    reconciliation,
+  );
+
+  assert.deepEqual(state.mismatched, [productFile]);
+  assert.deepEqual(state.reconciled, []);
+});
+
+test("treats SHA-256 hex capitalization as the same checksum", () => {
+  const file = {
+    filename: "20261208001400_job_management.sql",
+    checksum: "a6ead174ffe754478e54261ea0fb871f4348ff90854a072999615e1dafa77682",
+  };
+  const state = classifyMigrationHistory(
+    [file],
+    new Map([[file.filename, { checksum: file.checksum.toUpperCase() }]]),
+    { entries: [] },
+  );
+
+  assert.deepEqual(state.missing, []);
+  assert.deepEqual(state.mismatched, []);
+  assert.deepEqual(state.reconciled, []);
+  assert.equal(sameChecksum("not-a-sha256", "NOT-A-SHA256"), false);
+});
+
+test("accepts a pinned CRLF-only checksum difference", () => {
+  const lineEndingFile = {
+    filename: "003_create_user_management_schema.sql",
+    checksum: "lf-checksum",
+    crlfChecksum: "crlf-checksum",
+  };
+  const entry = {
+    filename: lineEndingFile.filename,
+    type: "line_ending_only",
+    recordedChecksum: "crlf-checksum",
+    sourceChecksum: "lf-checksum",
+    crlfChecksum: "crlf-checksum",
+    reason: "Exact source with CRLF line endings.",
+  };
+  const state = classifyMigrationHistory(
+    [lineEndingFile],
+    new Map([[lineEndingFile.filename, { checksum: "crlf-checksum" }]]),
+    { entries: [entry] },
+  );
+
+  assert.deepEqual(state.mismatched, []);
+  assert.deepEqual(state.reconciled, [entry]);
+});
+
+test("does not accept a SQL-content difference as a line-ending-only checksum", () => {
+  const lineEndingFile = {
+    filename: "20261231120000_line_endings_only.sql",
+    checksum: "lf-checksum",
+    crlfChecksum: "crlf-checksum",
+  };
+  const entry = {
+    filename: lineEndingFile.filename,
+    type: "line_ending_only",
+    recordedChecksum: "crlf-checksum",
+    sourceChecksum: "lf-checksum",
+    crlfChecksum: "crlf-checksum",
+    reason: "Exact source with CRLF line endings.",
+  };
+  const state = classifyMigrationHistory(
+    [lineEndingFile],
+    new Map([[lineEndingFile.filename, { checksum: "different-content" }]]),
+    { entries: [entry] },
+  );
+
+  assert.deepEqual(state.mismatched, [lineEndingFile]);
+  assert.deepEqual(state.reconciled, []);
+});
+
+test("computes stable LF checksums for SQL files with either line ending", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "migration-checksum-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const filename = path.join(directory, "001_line_endings.sql");
+
+  fs.writeFileSync(filename, "SELECT 1;\n", "utf8");
+  const lfFile = migrationFiles(directory)[0];
+  fs.writeFileSync(filename, "SELECT 1;\r\n", "utf8");
+  const crlfFile = migrationFiles(directory)[0];
+
+  assert.equal(lfFile.checksum, crlfFile.checksum);
+  assert.equal(lfFile.crlfChecksum, crlfFile.crlfChecksum);
+  assert.notEqual(lfFile.checksum, lfFile.crlfChecksum);
+});
+
+test("allows only the explicitly documented duplicate migration number", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "migration-duplicate-number-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const approvedNames = [
+    "20261208001700_employee_form.sql",
+    "20261208001700_s3_dba_01_employee_current_views.sql",
+  ];
+  for (const name of approvedNames) fs.writeFileSync(path.join(directory, name), "SELECT 1;\n", "utf8");
+
+  assert.deepEqual(
+    migrationFiles(directory, { "20261208001700": approvedNames }).map((file) => file.filename),
+    approvedNames,
+  );
+  assert.throws(() => migrationFiles(directory), /Duplicate SQL file number/);
+  fs.writeFileSync(path.join(directory, "20261208001700_extra.sql"), "SELECT 2;\n", "utf8");
+  assert.throws(
+    () => migrationFiles(directory, { "20261208001700": approvedNames }),
+    /does not match its exact filenames/,
+  );
+});
+
+test("does not allow a source-unavailable migration to be silently skipped on a fresh database", () => {
+  const state = classifyMigrationHistory(
+    [customerReplacement, productReplacement, dashboardReplacement, displayCodesReplacement],
+    new Map(),
+    reconciliation,
+  );
+
+  assert.ok(state.missing.includes(sourceUnavailableFilename));
+  assert.ok(state.missing.includes(dashboardSourceUnavailableFilename));
+  assert.ok(state.missing.includes(displayCodesSourceUnavailableFilename));
+});
+
+test("requires every reconciled entry's forward replacement", () => {
+  assert.throws(
+    () => classifyMigrationHistory(
+      [productFile, customerReplacement, dashboardReplacement, displayCodesReplacement],
+      new Map(),
+      reconciliation,
+    ),
+    /requires 20261204010000_product_soft_delete_replacement\.sql/,
+  );
+});

@@ -1,5 +1,6 @@
 const path = require("node:path");
 const readline = require("node:readline/promises");
+const reconciliation = require("../migration-history-reconciliation.json");
 const {
   createClient,
   databaseUrl,
@@ -9,6 +10,7 @@ const {
   quoteIdentifier,
   repoRoot,
 } = require("./lib");
+const { classifyMigrationHistory, sameChecksum } = require("./migration-reconciliation");
 
 const migrationsDirectory = path.join(repoRoot, "db", "migrations");
 const advisoryLockKey = 684219;
@@ -23,33 +25,31 @@ async function migrationState(client, files) {
     "SELECT filename, checksum, applied_at FROM public.schema_migrations ORDER BY filename",
   );
   const applied = recordsByFilename(appliedResult);
-  const localNames = new Set(files.map((file) => file.filename));
-  const missing = [...applied.keys()].filter((filename) => !localNames.has(filename));
-  const mismatched = files.filter((file) => {
-    const record = applied.get(file.filename);
-    return record && record.checksum !== file.checksum;
-  });
-
-  return { applied, missing, mismatched };
+  const history = classifyMigrationHistory(files, applied, reconciliation);
+  return { applied, ...history };
 }
 
 function assertChecksumsUnchanged(state) {
   if (state.mismatched.length || state.missing.length) {
     const details = [
       ...state.mismatched.map((file) => `${file.filename}: checksum differs from the applied version`),
-      ...state.missing.map((filename) => `${filename}: applied migration is missing from db/migrations`),
+      ...state.missing.map((filename) => `${filename}: required migration source is missing locally or not recorded as applied`),
     ];
     throw new Error(
-      `Migration history does not match the repository:\n- ${details.join("\n- ")}\nRestore the original migration; never edit or remove an applied migration.`,
+      `Migration history does not match the repository:\n- ${details.join("\n- ")}\nRestore the original migration or add a specifically reviewed reconciliation entry; never silently skip an applied migration.`,
     );
   }
 }
 
 async function showStatus(client, files) {
-  const { applied, missing, mismatched } = await migrationState(client, files);
+  const { applied, missing, mismatched, reconciled } = await migrationState(client, files);
+  const reconciledNames = new Set(reconciled.map((entry) => entry.filename));
   const connection = databaseUrl();
   console.log(`Database: ${connection.database} (${connection.host})`);
   console.log("Migrations:");
+  for (const entry of reconciled) {
+    console.log(`  [reconciled] ${entry.filename}: ${entry.reason}`);
+  }
   if (files.length === 0 && missing.length === 0) {
     console.log("  No migration files found.");
   }
@@ -57,8 +57,10 @@ async function showStatus(client, files) {
     const record = applied.get(file.filename);
     if (!record) {
       console.log(`  [pending] ${file.filename}`);
-    } else if (record.checksum !== file.checksum) {
+    } else if (!sameChecksum(record.checksum, file.checksum) && !reconciledNames.has(file.filename)) {
       console.log(`  [checksum mismatch] ${file.filename}`);
+    } else if (!sameChecksum(record.checksum, file.checksum)) {
+      console.log(`  [applied; reconciled checksum] ${file.filename} (${record.applied_at.toISOString()})`);
     } else {
       console.log(`  [applied] ${file.filename} (${record.applied_at.toISOString()})`);
     }
@@ -86,7 +88,12 @@ async function applyMigrations(client, files) {
         [file.filename],
       );
       if (existing.rowCount > 0) {
-        if (existing.rows[0].checksum !== file.checksum) {
+        if (!sameChecksum(existing.rows[0].checksum, file.checksum)) {
+          if (state.reconciled.some((entry) => entry.filename === file.filename)) {
+            await client.query("COMMIT");
+            console.log(`Already applied (documented reconciliation): ${file.filename}`);
+            continue;
+          }
           throw new Error(
             `${file.filename} was applied with a different checksum. Restore the original migration; do not edit applied migrations.`,
           );
@@ -196,7 +203,7 @@ async function main() {
     throw new Error("Usage: npm run db:migrate | npm run db:status | npm run db:reset");
   }
 
-  const files = migrationFiles(migrationsDirectory);
+  const files = migrationFiles(migrationsDirectory, reconciliation.allowedDuplicateNumbers);
   await withDatabase(async (client) => {
     if (command === "status") {
       await showStatus(client, files);
