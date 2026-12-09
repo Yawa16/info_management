@@ -12,6 +12,63 @@ export type ProductDeleteResult = { status: "success" } | { status: "error"; mes
 export type ProductRestoreResult = ProductDeleteResult;
 export type ProductPriceResult = { status: "success" } | { status: "error"; message: string };
 
+export async function editProductPrice(
+  productCode: string,
+  originalEffectiveDate: string,
+  formData: FormData,
+): Promise<ProductPriceResult> {
+  const { user } = await requireApprovedUser();
+  if (typeof productCode !== "string" || !/^P-[0-9]{1,8}$/i.test(productCode)) {
+    return { status: "error", message: "Invalid product code." };
+  }
+  if (!(await hasRight(user.id, "products", "price_edit"))) {
+    return { status: "error", message: "You do not have permission to edit prices." };
+  }
+
+  const effectiveDate = String(formData.get("effectiveDate") ?? "").trim();
+  const unitPriceText = String(formData.get("unitPrice") ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(originalEffectiveDate) || !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+    return { status: "error", message: "A valid effective date is required." };
+  }
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(unitPriceText)) {
+    return { status: "error", message: "Enter a valid unit price with up to two decimal places." };
+  }
+  const unitPrice = Number(unitPriceText);
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { status: "error", message: "Unit price must be greater than 0 and no more than 99,999,999.99." };
+  }
+
+  for (const date of [originalEffectiveDate, effectiveDate]) {
+    const parsed = new Date(`${date}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return { status: "error", message: "A valid effective date is required." };
+    }
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("edit_product_price", {
+    p_actor_id: user.id,
+    p_prod_code: productCode.toUpperCase(),
+    p_original_eff_date: originalEffectiveDate,
+    p_eff_date: effectiveDate,
+    p_unit_price: unitPrice,
+  });
+  if (error) {
+    console.error("Unable to edit product price.", { code: error.code, message: error.message });
+    if (error.message.includes("future")) {
+      return { status: "error", message: "The effective date cannot be in the future." };
+    }
+    if (error.message.includes("already exists")) {
+      return { status: "error", message: "A price already exists for this effective date." };
+    }
+    if (error.message.includes("not found")) {
+      return { status: "error", message: "This product price could not be found." };
+    }
+    return { status: "error", message: "Could not edit this price. Please try again." };
+  }
+  revalidatePath("/products");
+  return { status: "success" };
+}
+
 export async function addProductPrice(
   productCode: string,
   formData: FormData,

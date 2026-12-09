@@ -11,6 +11,11 @@ export type Product = {
   stamp?: string;
 };
 
+export type ProductPrice = {
+  effectiveDate: string;
+  unitPrice: number;
+};
+
 const PAGE_SIZE = 50;
 const SEARCH_COLUMNS = ["prod_code", "description", "unit"];
 
@@ -65,12 +70,16 @@ export async function loadProducts(
     return query;
   };
 
-  const [rows, active, inactive] = await Promise.all([
+  const [rows, active, inactive, priceRows] = await Promise.all([
     rowsQuery.overrideTypes<Product[], { merge: false }>(),
     isManager ? countStatus("Active") : Promise.resolve(null),
     isManager ? countStatus("Inactive") : Promise.resolve(null),
+    client
+      .from("pricehist")
+      .select("*")
+      .overrideTypes<Record<string, unknown>[], { merge: false }>(),
   ]);
-  const error = rows.error ?? active?.error ?? inactive?.error;
+  const error = rows.error ?? active?.error ?? inactive?.error ?? priceRows.error;
   if (error || rows.count === null || (isManager && (active?.count == null || inactive?.count == null))) {
     console.error("Unable to load Product Management.", {
       code: error?.code,
@@ -79,37 +88,28 @@ export async function loadProducts(
     throw new Error("Unable to load products.");
   }
 
-  const productCodes = rows.data.map((product) => product.prod_code);
-  const prices = productCodes.length
-    ? await client
-        .from("pricehist")
-        .select("prodcode,effdate,unitprice")
-        .in("prodcode", productCodes)
-        .eq("is_deleted", false)
-        .lte("effdate", new Date().toISOString().slice(0, 10))
-        .order("effdate", { ascending: false })
-        .overrideTypes<Array<{ prodcode: string; effdate: string; unitprice: number }>>()
-    : null;
-  if (prices?.error) {
-    console.error("Unable to load Product Management prices.", {
-      code: prices.error.code,
-      message: prices.error.message,
-    });
-    throw new Error("Unable to load products.");
-  }
-
-  const currentPrices = new Map<string, number>();
-  for (const price of prices?.data ?? []) {
-    if (!currentPrices.has(price.prodcode)) {
-      currentPrices.set(price.prodcode, Number(price.unitprice));
+  const today = new Date().toISOString().slice(0, 10);
+  const prices: Record<string, ProductPrice> = {};
+  const productCodes = new Set(rows.data.map((product) => product.prod_code));
+  for (const row of priceRows.data ?? []) {
+    const productCode = String(row.prod_code ?? row.prodcode ?? "");
+    if (!productCodes.has(productCode)) continue;
+    if (row.is_deleted === true || row.status === "Inactive") continue;
+    const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
+    const unitPrice = Number(row.unit_price ?? row.unitprice);
+    if (!effectiveDate || effectiveDate > today || !Number.isFinite(unitPrice)) continue;
+    const current = prices[productCode];
+    if (!current || effectiveDate > current.effectiveDate) {
+      prices[productCode] = { effectiveDate, unitPrice };
     }
   }
 
   return {
     products: rows.data.map((product) => ({
       ...product,
-      current_price: currentPrices.get(product.prod_code) ?? null,
+      current_price: prices[product.prod_code]?.unitPrice ?? null,
     })),
+    prices,
     total: rows.count,
     pageSize: PAGE_SIZE,
     counts: isManager

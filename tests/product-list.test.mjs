@@ -31,9 +31,11 @@ test("regular users only query active products and never select status or stamp"
   const options = productListOptions(false, { status: "All" });
   const result = await loadProducts(mockClient(requests), false, { ...options, status: "All" });
 
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
-  assert.equal(requests[0].request.searchParams.get("select"), "prod_code,description,unit");
+  const productRequests = requests.filter(({ request }) => request.pathname.endsWith("/product"));
+  assert.equal(productRequests.length, 1);
+  assert.equal(productRequests[0].request.searchParams.get("status"), "eq.Active");
+  assert.equal(productRequests[0].request.searchParams.get("select"), "prod_code,description,unit");
+  assert.ok(requests.some(({ request }) => request.pathname.endsWith("/pricehist")));
   assert.equal(result.counts, null);
 });
 
@@ -43,22 +45,25 @@ test("managers get status tabs with counts, metadata, and the Inactive filter", 
   const result = await loadProducts(mockClient(requests), true, options);
 
   assert.deepEqual(result.counts, { Active: 4, Inactive: 1, All: 5 });
-  const rows = requests.find(({ method }) => method === "GET").request;
+  const productRequests = requests.filter(({ request }) => request.pathname.endsWith("/product"));
+  const rows = productRequests.find(({ method }) => method === "GET").request;
   assert.equal(rows.searchParams.get("status"), "eq.Inactive");
   assert.match(rows.searchParams.get("select"), /status,stamp/);
   assert.equal(rows.searchParams.get("offset"), "50");
-  for (const { request } of requests) {
+  for (const { request } of productRequests) {
     assert.equal(request.searchParams.get("or"), '(prod_code.ilike."%glove%",description.ilike."%glove%",unit.ilike."%glove%")');
   }
+  assert.ok(requests.some(({ request }) => request.pathname.endsWith("/pricehist")));
 });
 
 test("non-managers cannot choose a status and search syntax is escaped", async () => {
   assert.equal(productListOptions(false, { status: "Inactive" }).status, "Active");
   const requests = [];
   await loadProducts(mockClient(requests), true, productListOptions(true, { q: 'a",status.eq.Inactive%_\\' }));
-  const filter = requests[0].request.searchParams.get("or");
+  const productRequest = requests.find(({ request }) => request.pathname.endsWith("/product"));
+  const filter = productRequest.request.searchParams.get("or");
   assert.ok(filter.includes('a\\",status.eq.Inactive\\%\\_\\\\'));
-  assert.equal(requests[0].request.searchParams.get("status"), "eq.Active");
+  assert.equal(productRequest.request.searchParams.get("status"), "eq.Active");
 });
 
 test("the latest effective active price is attached to each product", async () => {
@@ -88,7 +93,5 @@ test("the latest effective active price is attached to each product", async () =
   const result = await loadProducts(client, true, productListOptions(true, {}));
 
   assert.equal(result.products[0].current_price, 48.5);
-  const priceRequest = requests.find(({ request }) => request.pathname.endsWith("/pricehist")).request;
-  assert.equal(priceRequest.searchParams.get("is_deleted"), "eq.false");
-  assert.equal(priceRequest.searchParams.get("effdate"), `lte.${new Date().toISOString().slice(0, 10)}`);
+  assert.deepEqual(result.prices["P-001"], { effectiveDate: "2026-11-20", unitPrice: 48.5 });
 });

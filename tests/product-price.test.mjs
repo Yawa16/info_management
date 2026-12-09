@@ -85,6 +85,74 @@ test("invalid effective dates and prices are rejected", async () => {
   assert.match((await exports.addProductPrice("P-001", form("2026-11-29", "10.123"))).message, /decimal/i);
 });
 
+test("server refuses edit price without PRODUCT_PRICE_EDIT", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => false },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({ rpc: async () => ({ error: null }) }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-29", form("2026-11-29", "130.25"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /permission/);
+  assert.equal(calls.length, 0);
+});
+
+test("authorized edit passes original date, new date and price to edit_product_price", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-20", form("2026-11-29", "130.25"));
+  assert.equal(result.status, "success");
+  assert.equal(calls[0].name, "edit_product_price");
+  assert.equal(calls[0].args.p_actor_id, "actor-id");
+  assert.equal(calls[0].args.p_prod_code, "P-001");
+  assert.equal(calls[0].args.p_original_eff_date, "2026-11-20");
+  assert.equal(calls[0].args.p_eff_date, "2026-11-29");
+  assert.equal(calls[0].args.p_unit_price, 130.25);
+  assert.deepEqual(calls.at(-1), { revalidate: "/products" });
+});
+
+test("edit price rejects zero in the server action and browser form", async () => {
+  const calls = [];
+  const exports = loadAction({
+    "next/cache": { revalidatePath: (path) => calls.push(path) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/permissions": { hasRight: async () => true },
+    "@/lib/auth/rights-check": { isManagerRole: () => false },
+    "@/lib/products/form": { validateProductForm: () => ({}) },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      rpc: async () => {
+        calls.push("rpc");
+        return { error: null };
+      },
+    }) },
+  });
+
+  const result = await exports.editProductPrice("P-001", "2026-11-29", form("2026-11-29", "0"));
+  assert.equal(result.status, "error");
+  assert.match(result.message, /greater than 0/i);
+  assert.deepEqual(calls, []);
+  const source = fs.readFileSync(new URL("../components/ProductPriceEditForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /min="0\.01"/);
+});
+
 test("price input prevents zero in the browser", () => {
   const source = fs.readFileSync(new URL("../components/ProductPriceForm.tsx", import.meta.url), "utf8");
   assert.match(source, /min="0\.01"/);
