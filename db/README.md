@@ -228,6 +228,15 @@ Sales or SalesDetail rows. The `supabase/tests/payment_recording.sql` script
 checks RLS, server-only view/RPC access, rights enforcement, and that totals
 are derived from Active payment rows without changing business data.
 
+### S4-DEV-04 Product and employee reports
+
+These read-only reports use the existing `REPORT_PRODUCT_MASTER_LIST`,
+`REPORT_ACTIVE_EMPLOYEES`, and `REPORT_ALL_EMPLOYEES` rights and existing
+RLS-protected tables/views; no schema migration is required. The verification
+script `supabase/tests/product_employee_reports.sql` checks that RLS stays
+enabled, the employee projection remains server-only, and all three report
+rights exist. The script is read-only and has not been run as part of this change.
+
 ### S4-DEV-02 Sale detail lines
 
 The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on
