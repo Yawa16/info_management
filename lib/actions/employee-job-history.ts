@@ -41,15 +41,15 @@ export async function loadEmployeeJobHistory(
   employeeNo: string,
 ): Promise<EmployeeJobHistoryResult> {
   const { user, role } = await requireApprovedUser();
-  if (!isValidEmployeeNo(employeeNo)) {
-    return { status: "error", message: "Invalid employee number." };
-  }
   const [canReadEmployees, canViewHistory] = await Promise.all([
     hasRight(user.id, "human-resources", "employee_read"),
     hasRight(user.id, "human-resources", "job_history_view"),
   ]);
   if (!canReadEmployees || !canViewHistory) {
     return { status: "error", message: "You do not have permission to view Job History." };
+  }
+  if (!isValidEmployeeNo(employeeNo)) {
+    return { status: "error", message: "Invalid employee number." };
   }
 
   const client = createSupabaseAdminClient();
