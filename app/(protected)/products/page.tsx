@@ -87,9 +87,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <td>{product.prod_code}</td><td>{product.description ?? "—"}</td>
                   <td>{product.unit ?? "—"}</td>
                   <td>
-                    {result.prices[product.prod_code]
-                      ? new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(result.prices[product.prod_code].unitPrice)
-                      : "—"}
+                    {product.current_price == null
+                      ? "—"
+                      : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(product.current_price)}
                   </td>
                   {isManager && (
                     <>

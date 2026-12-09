@@ -6,6 +6,7 @@ export type Product = {
   prod_code: string;
   description: string | null;
   unit: string | null;
+  current_price: number | null;
   status?: "Active" | "Inactive";
   stamp?: string;
 };
@@ -89,9 +90,10 @@ export async function loadProducts(
 
   const today = new Date().toISOString().slice(0, 10);
   const prices: Record<string, ProductPrice> = {};
+  const productCodes = new Set(rows.data.map((product) => product.prod_code));
   for (const row of priceRows.data ?? []) {
     const productCode = String(row.prod_code ?? row.prodcode ?? "");
-    if (!rows.data.some((product) => product.prod_code === productCode)) continue;
+    if (!productCodes.has(productCode)) continue;
     if (row.is_deleted === true || row.status === "Inactive") continue;
     const effectiveDate = String(row.eff_date ?? row.effdate ?? "");
     const unitPrice = Number(row.unit_price ?? row.unitprice);
@@ -103,7 +105,10 @@ export async function loadProducts(
   }
 
   return {
-    products: rows.data,
+    products: rows.data.map((product) => ({
+      ...product,
+      current_price: prices[product.prod_code]?.unitPrice ?? null,
+    })),
     prices,
     total: rows.count,
     pageSize: PAGE_SIZE,
