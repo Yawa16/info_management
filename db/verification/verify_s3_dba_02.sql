@@ -28,12 +28,15 @@ DECLARE
     test_date DATE := CURRENT_DATE + 10000;
     active_duplicate_rejected BOOLEAN := FALSE;
     restore_duplicate_rejected BOOLEAN := FALSE;
+    validation_message TEXT;
     null_date_rejected BOOLEAN := FALSE;
     negative_salary_rejected BOOLEAN := FALSE;
     employee_fk_rejected BOOLEAN := FALSE;
     job_fk_rejected BOOLEAN := FALSE;
     department_fk_rejected BOOLEAN := FALSE;
     index_is_unique BOOLEAN;
+    duplicate_trigger_is_secdef BOOLEAN;
+    trigger_owner_bypasses_rls BOOLEAN;
     foreign_key_count INTEGER;
     rls_enabled BOOLEAN;
     candidate_date_in_use BOOLEAN;
@@ -165,6 +168,21 @@ BEGIN
         RAISE EXCEPTION 'The active employee/effective-date unique index is missing.';
     END IF;
 
+    SELECT function_row.prosecdef,
+           owner_role.rolsuper OR owner_role.rolbypassrls
+               OR (function_row.proowner = relation_row.relowner
+                   AND NOT relation_row.relforcerowsecurity)
+      INTO duplicate_trigger_is_secdef, trigger_owner_bypasses_rls
+      FROM pg_proc AS function_row
+      JOIN pg_roles AS owner_role ON owner_role.oid = function_row.proowner
+      JOIN pg_class AS relation_row ON relation_row.oid = jobhistory_oid
+     WHERE function_row.oid =
+           to_regprocedure('public.reject_duplicate_active_jobhistory_date()');
+    IF duplicate_trigger_is_secdef IS DISTINCT FROM TRUE
+       OR trigger_owner_bypasses_rls IS DISTINCT FROM TRUE THEN
+        RAISE EXCEPTION 'The duplicate-message trigger must run with a role that can inspect rows protected by RLS.';
+    END IF;
+
     SELECT count(*)::INTEGER
       INTO foreign_key_count
       FROM pg_constraint AS constraint_row
@@ -259,6 +277,11 @@ BEGIN
         RAISE EXCEPTION 'A second active entry for the same employee/date was accepted.';
     EXCEPTION
         WHEN unique_violation THEN
+            GET STACKED DIAGNOSTICS validation_message = MESSAGE_TEXT;
+            IF validation_message <>
+               'An active job-history entry already exists for this employee and effective date.' THEN
+                RAISE EXCEPTION 'Duplicate insert returned an unclear validation message: %', validation_message;
+            END IF;
             active_duplicate_rejected := TRUE;
     END;
 
@@ -290,6 +313,11 @@ BEGIN
         RAISE EXCEPTION 'Restoring a colliding job-history entry was accepted.';
     EXCEPTION
         WHEN unique_violation THEN
+            GET STACKED DIAGNOSTICS validation_message = MESSAGE_TEXT;
+            IF validation_message <>
+               'An active job-history entry already exists for this employee and effective date.' THEN
+                RAISE EXCEPTION 'Conflicting restore returned an unclear validation message: %', validation_message;
+            END IF;
             restore_duplicate_rejected := TRUE;
     END;
 

@@ -291,3 +291,148 @@ BEGIN
         'S3-DBA-02: prevents active job-history rows from sharing an employee and effective date; soft-deleted rows are excluded.';
 END;
 $$;
+
+    CREATE OR REPLACE FUNCTION public.reject_duplicate_active_jobhistory_date()
+    RETURNS TRIGGER
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = pg_catalog, public
+    AS $$
+    DECLARE
+        employee_column TEXT;
+        job_column TEXT;
+        effective_date_column TEXT;
+        active_column TEXT;
+        active_column_type TEXT;
+        active_predicate TEXT;
+        new_row JSONB := to_jsonb(NEW);
+        old_row JSONB;
+        employee_value TEXT;
+        effective_date_value DATE;
+        old_employee_value TEXT;
+        old_job_value TEXT;
+        old_effective_date_value DATE;
+        duplicate_exists BOOLEAN;
+        active_row BOOLEAN;
+    BEGIN
+        SELECT column_name
+          INTO employee_column
+          FROM information_schema.columns
+         WHERE table_schema = TG_TABLE_SCHEMA
+           AND table_name = TG_TABLE_NAME
+           AND column_name IN ('emp_no', 'empno')
+         ORDER BY CASE column_name WHEN 'emp_no' THEN 1 ELSE 2 END
+         LIMIT 1;
+
+        SELECT column_name
+          INTO job_column
+          FROM information_schema.columns
+         WHERE table_schema = TG_TABLE_SCHEMA
+           AND table_name = TG_TABLE_NAME
+           AND column_name IN ('job_code', 'jobcode')
+         ORDER BY CASE column_name WHEN 'job_code' THEN 1 ELSE 2 END
+         LIMIT 1;
+
+        SELECT column_name
+          INTO effective_date_column
+          FROM information_schema.columns
+         WHERE table_schema = TG_TABLE_SCHEMA
+           AND table_name = TG_TABLE_NAME
+           AND column_name IN ('eff_date', 'effdate', 'effDate')
+         ORDER BY CASE column_name
+             WHEN 'eff_date' THEN 1
+             WHEN 'effdate' THEN 2
+             ELSE 3
+         END
+         LIMIT 1;
+
+        SELECT column_name, data_type
+          INTO active_column, active_column_type
+          FROM information_schema.columns
+         WHERE table_schema = TG_TABLE_SCHEMA
+           AND table_name = TG_TABLE_NAME
+           AND column_name IN ('status', 'is_deleted')
+         ORDER BY CASE column_name WHEN 'status' THEN 1 ELSE 2 END
+         LIMIT 1;
+
+        IF employee_column IS NULL OR job_column IS NULL
+           OR effective_date_column IS NULL OR active_column IS NULL THEN
+            RAISE EXCEPTION 'Cannot validate duplicate job-history dates: required columns are missing.';
+        END IF;
+
+        employee_value := new_row ->> employee_column;
+        effective_date_value := (new_row ->> effective_date_column)::DATE;
+        IF active_column = 'status' THEN
+            active_row := new_row ->> active_column = 'Active';
+            active_predicate := format('candidate.%I = %L', active_column, 'Active');
+        ELSIF active_column_type = 'boolean' THEN
+            active_row := NOT coalesce((new_row ->> active_column)::BOOLEAN, FALSE);
+            active_predicate := format('candidate.%I IS FALSE', active_column);
+        ELSE
+            RAISE EXCEPTION 'Cannot validate duplicate job-history dates: is_deleted must be boolean.';
+        END IF;
+
+        IF NOT active_row OR employee_value IS NULL OR effective_date_value IS NULL THEN
+            RETURN NEW;
+        END IF;
+
+        PERFORM pg_advisory_xact_lock(
+            hashtextextended(
+                TG_TABLE_SCHEMA || '.' || TG_TABLE_NAME || ':' ||
+                employee_value || ':' || effective_date_value::TEXT,
+                0
+            )
+        );
+
+        IF TG_OP = 'UPDATE' THEN
+            old_row := to_jsonb(OLD);
+            old_employee_value := old_row ->> employee_column;
+            old_job_value := old_row ->> job_column;
+            old_effective_date_value := (old_row ->> effective_date_column)::DATE;
+        END IF;
+
+        EXECUTE format(
+            'SELECT EXISTS ('
+            '  SELECT 1 FROM %I.%I AS candidate '
+            '  WHERE candidate.%I = $1 '
+            '    AND candidate.%I = $2 '
+            '    AND %s '
+            '    AND ($3 IS NULL OR NOT ('
+            '      candidate.%I = $3 AND candidate.%I = $4 AND candidate.%I = $5'
+            '    ))'
+            ')',
+            TG_TABLE_SCHEMA,
+            TG_TABLE_NAME,
+            employee_column,
+            effective_date_column,
+            active_predicate,
+            employee_column,
+            job_column,
+            effective_date_column
+        )
+        INTO duplicate_exists
+        USING employee_value,
+              effective_date_value,
+              old_employee_value,
+              old_job_value,
+              old_effective_date_value;
+
+        IF duplicate_exists THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23505',
+                MESSAGE = 'An active job-history entry already exists for this employee and effective date.',
+                CONSTRAINT = 'jobhistory_active_employee_effective_date_uidx';
+        END IF;
+
+        RETURN NEW;
+    END;
+    $$;
+
+    DROP TRIGGER IF EXISTS jobhistory_s3_dba02_duplicate_date_message ON public.jobhistory;
+    CREATE TRIGGER jobhistory_s3_dba02_duplicate_date_message
+    BEFORE INSERT OR UPDATE ON public.jobhistory
+    FOR EACH ROW
+    EXECUTE FUNCTION public.reject_duplicate_active_jobhistory_date();
+
+    COMMENT ON FUNCTION public.reject_duplicate_active_jobhistory_date() IS
+        'Raises a clear unique-violation message for duplicate active employee/effective-date job-history rows; the unique index remains the final integrity guard.';
