@@ -392,6 +392,4 @@ REVOKE ALL ON FUNCTION public.delete_product_price(uuid, text, date)
 GRANT EXECUTE ON FUNCTION public.delete_product_price(uuid, text, date)
   TO service_role;
 
-REVOKE ALL ON TABLE public.pricehist FROM PUBLIC, anon, authenticated;
-
 NOTIFY pgrst, 'reload schema';

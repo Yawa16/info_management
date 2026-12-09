@@ -164,8 +164,10 @@ The first status lists applied and pending files. After migration, status
 should show the reviewed files as applied. The runner creates
 `public.schema_migrations` if missing. It applies numbered SQL files in
 filename order, each in a transaction, and records the filename and SHA-256
-checksum in the same transaction. It fails if an applied migration's file is
-changed or missing.
+checksum in the same transaction. It fails closed for unknown missing sources
+or checksum mismatches. Development-only exceptions must be pinned in
+`migration-history-reconciliation.json` and include a verified forward
+replacement when the original applied source is unavailable.
 
 ### 7. Run seeds
 
@@ -240,7 +242,7 @@ Rollback for this setup is by recreating a disposable development database/proje
 - Keep one migration per pull request.
 - Pull the latest branch before choosing a migration number.
 - Use zero-padded increasing numbers and snake_case, such as `001_create_customer.sql`.
-- If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration.
+- If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration. Existing duplicate numbers are accepted only when the exact filenames are listed in the reconciliation manifest.
 - Do not add `BEGIN` or `COMMIT`; the runner wraps each migration and its tracking insert in one transaction.
 - Keep seeds idempotent. Seeds are not recorded in `schema_migrations`, so the runner may execute them again.
 - Never commit `.env`, `.env.local`, passwords, connection strings, or service-role keys.

@@ -1,0 +1,94 @@
+{
+  "title": "Explicit reconciliation of already-applied development migrations",
+  "allowedDuplicateNumbers": {
+    "20261208001700": [
+      "20261208001700_employee_form.sql",
+      "20261208001700_s3_dba_01_employee_current_views.sql"
+    ]
+  },
+  "entries": [
+    {
+      "filename": "003_create_user_management_schema.sql",
+      "type": "line_ending_only",
+      "recordedChecksum": "2a35c0decf15218bac6c59cf80bccfe6ffa7b47844f776434381cf41fef2dacb",
+      "sourceChecksum": "b4cd10cd48b5eb55a8a3cca685f4c1004657248a4f5fec224f787ebe393c8256",
+      "crlfChecksum": "2a35c0decf15218bac6c59cf80bccfe6ffa7b47844f776434381cf41fef2dacb",
+      "reason": "The recorded checksum matches the exact source with CRLF line endings; SQL source content is unchanged."
+    },
+    {
+      "filename": "004_create_password_reset_token.sql",
+      "type": "line_ending_only",
+      "recordedChecksum": "43d6344ef24b2f3d18191c598563b16fdf50fdd0b198e62df8d185986abbf0b9",
+      "sourceChecksum": "22ad8f6baa702c702c91231bb4aecfa53187a34ad8343486bd2a5cf73117e89e",
+      "crlfChecksum": "43d6344ef24b2f3d18191c598563b16fdf50fdd0b198e62df8d185986abbf0b9",
+      "reason": "The recorded checksum matches the exact source with CRLF line endings; SQL source content is unchanged."
+    },
+    {
+      "filename": "005_create_audit_log.sql",
+      "type": "line_ending_only",
+      "recordedChecksum": "9d90417dbdb9cd7213cef8c75ad55d107937dbf79a5c0db6a15d143e95b8925f",
+      "sourceChecksum": "0da7359ccd7cd1539a1e22d461f09fb1cb47178252d523a2d36b2beaa4971916",
+      "crlfChecksum": "9d90417dbdb9cd7213cef8c75ad55d107937dbf79a5c0db6a15d143e95b8925f",
+      "reason": "The recorded checksum matches the exact source with CRLF line endings; SQL source content is unchanged."
+    },
+    {
+      "filename": "006_audit_legacy_soft_delete_tables.sql",
+      "type": "line_ending_only",
+      "recordedChecksum": "6a51fb311deab287a0c8b4f13ebffed84459d741bdd417a6fd747dbb4f6b0f0c",
+      "sourceChecksum": "4c6102672bb39f441d969069f1be1d4ead00a4f0b9626c4147f6ee8a3f69b8fc",
+      "crlfChecksum": "6a51fb311deab287a0c8b4f13ebffed84459d741bdd417a6fd747dbb4f6b0f0c",
+      "reason": "The recorded checksum matches the exact source with CRLF line endings; SQL source content is unchanged."
+    },
+    {
+      "filename": "20261129241000_product_price_legacy_active_guards.sql",
+      "type": "line_ending_only",
+      "recordedChecksum": "f6f86b16fb3ea23bcd4b34e6a729017b6d49db9c7605a12bdb13ecd2650ac2d7",
+      "sourceChecksum": "697344f6ac192ef727f1a5c644f0d213c6581eb9810e2e1d066baf25b2144498",
+      "crlfChecksum": "f6f86b16fb3ea23bcd4b34e6a729017b6d49db9c7605a12bdb13ecd2650ac2d7",
+      "reason": "The recorded checksum matches the exact source with CRLF line endings; SQL source content is unchanged."
+    },
+    {
+      "filename": "20261123100000_product_soft_delete.sql",
+      "type": "checksum_defect",
+      "recordedChecksum": "3800c2197e030cfc47a48adbb80384344a44757474000a1bf40bee9375995af",
+      "sourceChecksums": [
+        "3800c2197e030cfc47a48addbb80384344a44757474000a1bf40bee9375995af"
+      ],
+      "replacementMigration": "20261204010000_product_soft_delete_replacement.sql",
+      "replacementChecksum": "c7c72c6b47f349ac1cb1cd0932d89a000470ffbfd7b4293aafe5fc25a88475db",
+      "reason": "The shared development ledger contains a 63-character checksum. The checked-in historical source has the pinned 64-character SHA-256; the replacement reasserts the deployed delete/restore RPCs."
+    },
+    {
+      "filename": "20261129250000_customer_manual_number.sql",
+      "type": "source_unavailable",
+      "recordedChecksum": "1cf25a8e0f36021749c62be77a4f7dece4dc19d3e842339c1c3a7778520335ff",
+      "replacementMigration": "20261203235900_customer_manual_number_replacement.sql",
+      "replacementChecksum": "2bc6b7997cf7ca5a7edd1f0c8c2de69fdbc6cd9a8456bb9da1178203ced3aef6",
+      "reason": "The applied source file is unavailable. Supabase retained the deployed Customer form function statements; the forward replacement reasserts their behavior without claiming to reproduce the original file."
+    },
+    {
+      "filename": "20261202150000_dashboard_product_creation_count.sql",
+      "type": "source_unavailable",
+      "recordedChecksum": "a8cfbab4b3dd6cfab4ffa7ad144a0c7f3b30aca64244d69c7af28e4ebb9f8d2a",
+      "replacementMigration": "20261206160000_dashboard_product_creation_count_replacement.sql",
+      "replacementChecksum": "6a7916756ebb77b2a779fbec076773f3acb9553ba81726e12b5b7e37599d036b",
+      "reason": "The original source is unavailable. The deployed function definition, comment, and grants were recovered from Supabase; the forward replacement reasserts those semantics without claiming the original checksum."
+    },
+    {
+      "filename": "20261208001600_employee_list.sql",
+      "type": "source_unavailable",
+      "recordedChecksum": "4b216e2e47964871cf87180770615cb520d0332d2dce2a8e19c02bbb093a67d2",
+      "replacementMigration": "20261208001700_s3_dba_01_employee_current_views.sql",
+      "replacementChecksum": "95a3ab4d54b49f51f838aa1b3c08f639d292e1ef6778cc3816797349d69e65bf",
+      "reason": "The applied source is unavailable. Deployed employee list view definitions and grants were inspected; this forward migration replaces unsafe legacy view access with role- and right-gated employee/current-assignment views."
+    },
+    {
+      "filename": "20261208002000_hr_display_codes.sql",
+      "type": "source_unavailable",
+      "recordedChecksum": "2f1bcbf740c639ff2ed330c68dc1833090e42504acd8ff8b7ef73deb91e6b8ab",
+      "replacementMigration": "20261210100100_hr_display_codes_replacement.sql",
+      "replacementChecksum": "0851747a88de723ede9ff7a74863e6d3c33b33e2e335dc7d6599b7214d3fafb3",
+      "reason": "The applied source is unavailable in Git. Development catalog definitions were inspected; the forward replacement reasserts the allocator and insert triggers without modifying existing display-code mappings."
+    }
+  ]
+}
