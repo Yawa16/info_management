@@ -4,8 +4,10 @@ BEGIN;
 
 DO $$
 DECLARE
-  manager uuid;
-  regular_user uuid;
+  manager uuid := gen_random_uuid();
+  regular_user uuid := gen_random_uuid();
+  manager_email text := gen_random_uuid()::text || '@example.test';
+  regular_user_email text := gen_random_uuid()::text || '@example.test';
   add_right bigint;
   edit_right bigint;
   delete_right bigint;
@@ -23,17 +25,6 @@ DECLARE
   history_after jsonb;
   deleted_stamp text;
 BEGIN
-  SELECT id INTO manager
-  FROM public.profiles
-  WHERE role IN ('admin', 'superadmin') AND NOT is_blocked
-    AND approval_status IN ('active', 'approved')
-  ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END
-  LIMIT 1;
-  SELECT id INTO regular_user
-  FROM public.profiles
-  WHERE role = 'user' AND NOT is_blocked
-    AND approval_status IN ('active', 'approved')
-  LIMIT 1;
   SELECT id INTO add_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_ADD';
   SELECT id INTO edit_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_EDIT';
   SELECT id INTO delete_right FROM public.rights WHERE code = 'HR_JOB_HISTORY_DELETE';
@@ -51,11 +42,10 @@ BEGIN
   SELECT emp_no_max_length INTO employee_no_limit
   FROM public.employee_form_config;
 
-  IF manager IS NULL OR regular_user IS NULL
-    OR add_right IS NULL OR edit_right IS NULL OR delete_right IS NULL
+  IF add_right IS NULL OR edit_right IS NULL OR delete_right IS NULL
     OR employee_delete_right IS NULL OR active_job IS NULL OR active_department IS NULL
     OR employee_no_limit IS NULL OR employee_no_limit < 2 THEN
-    RAISE EXCEPTION 'Test requires an active manager and User, Employee and Job History rights, an active Job and Department, and an Employee number width of at least two characters.';
+    RAISE EXCEPTION 'Test requires Employee and Job History rights, an active Job and Department, and an Employee number width of at least two characters.';
   END IF;
   IF to_regprocedure('public.save_employee_form(uuid,text,text,text,text,date,date,date,text,text,date,numeric,boolean)') IS NULL
     OR to_regprocedure('public.soft_delete_employee(uuid,text)') IS NULL
@@ -66,6 +56,56 @@ BEGIN
     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.jobhistory'::regclass) THEN
     RAISE EXCEPTION 'Employee and JobHistory RLS must remain enabled.';
   END IF;
+
+  INSERT INTO auth.users (
+    id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    created_at,
+    updated_at,
+    raw_app_meta_data,
+    raw_user_meta_data
+  )
+  VALUES
+    (
+      manager,
+      'authenticated',
+      'authenticated',
+      manager_email,
+      '',
+      now(),
+      now(),
+      now(),
+      '{}'::jsonb,
+      '{}'::jsonb
+    ),
+    (
+      regular_user,
+      'authenticated',
+      'authenticated',
+      regular_user_email,
+      '',
+      now(),
+      now(),
+      now(),
+      '{}'::jsonb,
+      '{}'::jsonb
+    );
+  INSERT INTO public.profiles (
+    id,
+    first_name,
+    last_name,
+    email,
+    role,
+    approval_status,
+    is_blocked
+  )
+  VALUES
+    (manager, 'Test', 'Admin', manager_email, 'admin', 'approved', false),
+    (regular_user, 'Test', 'User', regular_user_email, 'user', 'approved', false);
 
   DELETE FROM public.user_rights
   WHERE user_id = regular_user AND right_id IN (add_right, edit_right, delete_right);
