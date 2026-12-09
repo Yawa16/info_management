@@ -255,14 +255,16 @@ grants. Run the focused application tests with `npm run test:employees`.
 ### Employee create and edit
 
 The migrations
-`db/migrations/20261208001750_employee_job_history_add_right.sql` and
-`db/migrations/20261208001760_employee_job_history_edit_right.sql` ensure the
-`HR_JOB_HISTORY_ADD` and `HR_JOB_HISTORY_EDIT` rights are available in the Human
-Resources permission catalog. They are safe to reapply and do not grant rights
-to individual users. Use the existing User Management rights dialog to grant
-them as needed. Verify the catalog entries with
-`supabase/tests/employee_job_history_add_right.sql` and
-`supabase/tests/employee_job_history_edit_right.sql`.
+`db/migrations/20261208001750_employee_job_history_add_right.sql`,
+`db/migrations/20261208001760_employee_job_history_edit_right.sql`, and
+`db/migrations/20261208001770_employee_job_history_delete_right.sql` ensure the
+`HR_JOB_HISTORY_ADD`, `HR_JOB_HISTORY_EDIT`, and `HR_JOB_HISTORY_DELETE` rights
+are available in the Human Resources permission catalog. They are safe to
+reapply and do not grant rights to individual users. Use the existing User
+Management rights dialog to grant them as needed. Verify the catalog entries
+with `supabase/tests/employee_job_history_add_right.sql`,
+`supabase/tests/employee_job_history_edit_right.sql`, and
+`supabase/tests/employee_job_history_delete_right.sql`.
 
 Users with `HR_EMPLOYEE_ADD` can create employees and initial JobHistory
 assignments; users with `HR_EMPLOYEE_EDIT` can edit active employees. Employee
