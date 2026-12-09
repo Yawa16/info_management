@@ -1,6 +1,7 @@
 import Link from "next/link";
 import EmployeeForm from "@/components/EmployeeForm";
 import EmployeeStatusButton from "@/components/EmployeeStatusButton";
+import EmployeeJobHistoryMenu from "@/components/EmployeeJobHistoryMenu";
 import ListSearch from "@/components/ListSearch";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
@@ -45,13 +46,16 @@ export default async function EmployeesPage({
   const canAdd = canAccessModule(snapshot, "human-resources", "employee_add");
   const canEdit = canAccessModule(snapshot, "human-resources", "employee_edit");
   const canDelete = canAccessModule(snapshot, "human-resources", "employee_delete");
+  const canAddHistory = canAccessModule(snapshot, "human-resources", "job_history_add");
+  const canEditHistory = canAccessModule(snapshot, "human-resources", "job_history_edit");
+  const canDeleteHistory = canAccessModule(snapshot, "human-resources", "job_history_delete");
   const options = employeeListOptions(isManager, await searchParams);
   let result: Awaited<ReturnType<typeof loadEmployees>> | null = null;
   let formOptions: EmployeeFormOptions | null = null;
   let assignments = new Map<string, EmployeeAssignment>();
   try {
     result = await loadEmployees(createSupabaseAdminClient(), isManager, options);
-    if (canAdd || canEdit) {
+    if (canAdd || canEdit || canAddHistory || canEditHistory) {
       const client = createSupabaseAdminClient();
       formOptions = await loadEmployeeFormOptions(client);
       if (canEdit) {
@@ -87,10 +91,10 @@ export default async function EmployeesPage({
         )}
       </header>
       <section className="customer-panel" aria-label="Employee list">
-        {(canAdd || canEdit) && formOptions
+        {(canAdd || canEdit || canAddHistory || canEditHistory) && formOptions
           && (formOptions.jobs.length === 0 || formOptions.departments.length === 0) && (
           <p className="customer-error" role="alert">
-            Employee forms require at least one active Job and Department.
+            Employee and Job History forms require at least one active Job and Department.
           </p>
         )}
         <ListSearch
@@ -129,7 +133,8 @@ export default async function EmployeesPage({
                     <th scope="col">Stamp</th>
                   </>
                 )}
-                {(canEdit || canDelete || isManager) && <th scope="col">Actions</th>}
+                {(canEdit || canDelete || canAddHistory || canEditHistory || canDeleteHistory || isManager)
+                  && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -159,19 +164,30 @@ export default async function EmployeesPage({
                       <td>{employee.stamp}</td>
                     </>
                   )}
-                  {(canEdit || canDelete || isManager) && (
+                  {(canEdit || canDelete || canAddHistory || canEditHistory || canDeleteHistory || isManager) && (
                     <td className="customer-actions">
+                      <EmployeeJobHistoryMenu
+                        canAdd={canAddHistory}
+                        canEdit={canEditHistory}
+                        canDelete={canDeleteHistory}
+                        employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ")}
+                        employeeNo={employee.emp_no}
+                        employeeHireDate={employee.hire_date}
+                        employeeActive={employee.status !== "Inactive"}
+                        jobs={formOptions?.jobs ?? []}
+                        departments={formOptions?.departments ?? []}
+                      />
                       {employee.status !== "Inactive" && formOptions
                         && canEdit
                         && formOptions.jobs.length > 0 && formOptions.departments.length > 0 && (
-                        <EmployeeForm
-                          employee={{
-                            ...employee,
-                            assignment: assignments.get(employee.emp_no) ?? null,
-                          }}
-                          options={formOptions}
-                        />
-                      )}
+                          <EmployeeForm
+                            employee={{
+                              ...employee,
+                              assignment: assignments.get(employee.emp_no) ?? null,
+                            }}
+                            options={formOptions}
+                          />
+                        )}
                       {employee.status !== "Inactive" && canDelete && (
                         <EmployeeStatusButton
                           employeeNo={employee.emp_no}
