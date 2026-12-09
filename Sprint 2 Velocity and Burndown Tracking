@@ -1,0 +1,119 @@
+
+# S2-SM-04 — Sprint 2 Velocity and Burndown Tracking
+
+## 1. Overview
+
+This document monitors the team's Sprint 2 delivery progress through completed tasks, remaining work, and sprint velocity.
+
+It provides a record of completed activities, tracks the team's progress over the sprint period, and identifies tasks that may affect the successful completion of Sprint 2.
+
+**Sprint:** Sprint 2  
+**Responsible:** Scrum Master (@Yawa16)  
+**Repository:** Yawa16/info_management
+
+## 2. Sprint Progress Summary
+
+| Metric | Recorded Value |
+|---|---|
+| Total Sprint 2 Tasks | To be updated |
+| Completed Tasks | To be updated |
+| In-Progress Tasks | To be updated |
+| Not-Started Tasks | To be updated |
+| Remaining Tasks | To be updated |
+| Completed Story Points | To be updated, if applicable |
+| Remaining Story Points | To be updated, if applicable |
+
+**Note:** Update the values using the current GitHub Project Board. Do not count closed issues as completed deliverables without verifying their actual completion.
+
+## 3. Completed Sprint 2 Tasks
+
+Record the tasks that have been completed and verified during Sprint 2.
+
+| Task ID | Task Description | Assigned Member | Completion Status |
+|---|---|---|---|
+| | | | |
+| | | | |
+| | | | |
+
+## 4. Remaining Sprint 2 Tasks
+
+Monitor unfinished work to determine what still needs to be accomplished before the end of the sprint.
+
+| Task ID | Task Description | Assigned Member | Current Status | Remarks |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+
+## 5. Sprint Velocity Tracking
+
+Sprint velocity measures the amount of work completed by the team during a sprint.
+
+If the team uses story points, record the estimated points of completed tasks using the team's agreed estimation method.
+
+| Sprint | Planned Story Points | Completed Story Points | Remaining Story Points |
+|---|---|---|---|
+| Sprint 2 | To be updated | To be updated | To be updated |
+
+**Calculation:**
+
+Completed Story Points = Sum of story points from completed tasks.
+
+Remaining Story Points = Planned Story Points - Completed Story Points.
+
+If story points are not used by the team, track completed tasks instead.
+
+## 6. Sprint Burndown Tracking
+
+The burndown tracker monitors how much work remains throughout Sprint 2.
+
+| Sprint Day / Date | Remaining Work | Progress Remarks |
+|---|---|---|
+| Sprint Start | To be recorded | Initial planned workload |
+| Day 1 | To be updated | |
+| Day 2 | To be updated | |
+| Day 3 | To be updated | |
+| Day 4 | To be updated | |
+| Day 5 | To be updated | |
+| Final Sprint Day | To be updated | Final remaining work |
+
+**Burndown Monitoring:**
+- Record the remaining work at the end of each sprint day.
+- Update the tracker whenever tasks are completed.
+- Compare actual remaining work against the expected progress.
+- Identify tasks that are falling behind schedule.
+
+## 7. Tasks That May Affect Sprint Completion
+
+Record tasks that require additional attention because of delays, dependencies, or incomplete implementation.
+
+| Task ID | Potential Concern | Assigned Member | Recommended Action | Status |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+
+## 8. Sprint Progress Monitoring Checklist
+
+- [ ] Review the current GitHub Project Board.
+- [ ] Record completed Sprint 2 tasks.
+- [ ] Update remaining tasks and their statuses.
+- [ ] Calculate completed story points, if applicable.
+- [ ] Update the sprint burndown tracker.
+- [ ] Compare actual progress against planned progress.
+- [ ] Identify tasks that may affect sprint completion.
+- [ ] Follow up with responsible team members.
+- [ ] Update the progress summary.
+
+## 9. Progress Summary
+
+Sprint 2 velocity and burndown tracking will provide an overview of the team's delivery progress and remaining workload.
+
+The Scrum Master will regularly review completed tasks, update the remaining work, and monitor whether the team is progressing according to the sprint plan.
+
+Any tasks that may affect sprint completion will be identified and communicated to the responsible team members for appropriate follow-up.
+
+**Overall Status:** In Progress
+
+**Prepared by:** Scrum Master (@Yawa16)
+
+**Task:** S2-SM-04 — Update Sprint Velocity and Burndown Tracking
