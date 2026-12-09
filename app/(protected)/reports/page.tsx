@@ -21,6 +21,24 @@ const reports = [
     title: "All Employees",
     description: "All employees, including separated employees.",
   },
+  {
+    action: "top_customers",
+    href: "/reports/top-customers",
+    title: "Top Customers",
+    description: "Customers ranked by sales amount in a date range.",
+  },
+  {
+    action: "top_products",
+    href: "/reports/top-products",
+    title: "Top Products",
+    description: "Products ranked by quantity and sales amount.",
+  },
+  {
+    action: "top_sales",
+    href: "/reports/top-sales",
+    title: "Top Sales",
+    description: "Individual sales ranked by calculated active detail totals.",
+  },
 ] as const;
 
 export default async function ReportsPage() {

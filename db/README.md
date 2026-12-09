@@ -237,6 +237,14 @@ script `supabase/tests/product_employee_reports.sql` checks that RLS stays
 enabled, the employee projection remains server-only, and all three report
 rights exist. The script is read-only and has not been run as part of this change.
 
+### S4-DEV-05 Top sales reports
+
+Top Customers, Top Products, and Top Sales use the existing server-only
+`sales_management` and `sales_detail_management` projections and the
+effective-dated `get_price_as_of` function. No schema migration is required.
+The read-only `supabase/tests/top_sales_reports.sql` verification checks RLS,
+view grants, effective-price support, and the three report rights.
+
 ### S4-DEV-02 Sale detail lines
 
 The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on
