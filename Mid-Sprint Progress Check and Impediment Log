@@ -1,0 +1,111 @@
+
+# S2-SM-03 — Mid-Sprint Progress Check and Impediment Log
+
+## 1. Overview
+
+This document records the team's Sprint 2 progress, monitors assigned tasks, and identifies possible delays or blockers affecting development.
+
+The purpose of this review is to ensure that team members are progressing with their assigned responsibilities, task statuses are updated, and impediments are properly documented and addressed.
+
+**Sprint:** Sprint 2  
+**Responsible:** Scrum Master (@Yawa16)  
+**Review Date:** December 10, 2026
+
+## 2. Sprint 2 Progress Overview
+
+The Sprint 2 tasks are divided among the following team roles:
+
+| Team Role | Assigned Member | Main Responsibilities |
+|---|---|---|
+| Developer | @z1eki | Customer and Product Management features |
+| Database Administrator | @KhenzzzZ | Database views, queries, constraints, and optimization |
+| Tester | @lanceabad-hash | Test cases, regression testing, and bug verification |
+| UI/UX Designer | @rabinaaron70-tech | Wireframes, mockups, and usability reviews |
+| Scrum Master | @Yawa16 | Sprint monitoring, coordination, and documentation |
+
+## 3. GitHub Issue Status Review
+
+The following is the GitHub issue status snapshot retrieved during this review.
+
+| Task | Assigned Member | GitHub Issue Status |
+|---|---|---|
+| Customer List with Search and Filter (#72) | @z1eki | Closed |
+| Customer Create and Edit (#73) | @z1eki | Open |
+| Customer Soft Delete and Restore (#74) | @z1eki | Open |
+| Product List with Search and Filter (#75) | @z1eki | Open |
+| Product Create and Edit (#76) | @z1eki | Open |
+| Product Soft Delete and Restore (#77) | @z1eki | Open |
+| Product Price History (#78) | @z1eki | Open |
+| Current Price and Permissions (#79) | @z1eki | Open |
+| Database Active Views and Indexes (#80) | @KhenzzzZ | Open |
+| Current Product Price Query (#81) | @KhenzzzZ | Open |
+| Database Validation Constraints (#82) | @KhenzzzZ | Open |
+| Child-Record Delete Restrictions (#84) | @KhenzzzZ | Open |
+| Demo Data Preparation (#85) | @KhenzzzZ | Open |
+| Search Performance Optimization (#86) | @KhenzzzZ | Open |
+| Customer Module Test Cases (#87) | @lanceabad-hash | Open |
+| Product and Price History Test Cases (#88) | @lanceabad-hash / @KhenzzzZ | Open |
+| Soft Delete and Restore Tests (#89) | @lanceabad-hash | Open |
+| Permission Tests (#90) | @lanceabad-hash | Open |
+| Sprint 1 Regression Testing (#91) | @lanceabad-hash | Open |
+| Bug Reports and Verification (#92) | @lanceabad-hash | Open |
+| Customer Management Wireframes (#93) | @rabinaaron70-tech | Open |
+| Product and Price History Wireframes (#94) | @rabinaaron70-tech | Open |
+| High-Fidelity Mockups (#95) | @rabinaaron70-tech | Open |
+| Empty, Error, and Delete States (#96) | @rabinaaron70-tech | Open |
+| Customer and Product Usability Review (#97) | @rabinaaron70-tech | Open |
+
+**Status Note:** Open and Closed refer to GitHub issue states, not necessarily the actual progress of each task. Verify the Project Board and follow up with assignees before marking tasks as completed, ongoing, delayed, or not started.
+
+## 4. Impediment Log
+
+This section records blockers and concerns that may affect the team's ability to complete Sprint 2 tasks.
+
+| ID | Impediment / Concern | Affected Member | Required Action | Status |
+|---|---|---|---|---|
+| IMP-01 | No confirmed blocker recorded during this initial review. | All Members | Ask team members to report any difficulties or delays. | For Monitoring |
+
+**Note:** This is an initial tracking entry. Update this table whenever a team member reports an impediment.
+
+## 5. Team Follow-Up and Progress Monitoring
+
+| Team Member | Follow-Up Activity | Expected Update |
+|---|---|---|
+| @z1eki | Check the progress of Customer and Product features. | Completed features, pending tasks, and development issues. |
+| @KhenzzzZ | Check database implementation and validation tasks. | Database progress, query results, and technical blockers. |
+| @lanceabad-hash | Check testing activities and test documentation. | Completed test cases, failed tests, and reported bugs. |
+| @rabinaaron70-tech | Check wireframes, mockups, and usability reviews. | Completed designs and pending design deliverables. |
+
+## 6. Blocker Resolution Tracker
+
+| Impediment ID | Action Required | Person Responsible | Resolution Status |
+|---|---|---|---|
+| IMP-01 | Confirm whether team members are experiencing blockers. | Scrum Master (@Yawa16) | Pending Follow-Up |
+
+Update this section when blockers are identified and assigned for resolution.
+
+## 7. Mid-Sprint Review Checklist
+
+- [x] Review Sprint 2 GitHub Issues and their current states.
+- [ ] Verify completed tasks through the GitHub Project Board.
+- [ ] Identify ongoing and not-started tasks.
+- [ ] Follow up with all assigned team members.
+- [ ] Identify delayed or at-risk activities.
+- [ ] Record reported impediments and their causes.
+- [ ] Assign responsible members to address blockers.
+- [ ] Monitor the resolution of identified impediments.
+- [ ] Update the Project Board and communicate progress to the team.
+
+## 8. Progress Summary
+
+The initial Sprint 2 review shows that the Customer List with Search and Filter task (#72) is closed, while the other reviewed Sprint 2 tasks remain open in GitHub.
+
+Further follow-up with team members is necessary to verify actual implementation progress, identify possible delays, and confirm whether any blockers require attention.
+
+The Scrum Master will continue monitoring task updates, maintaining the impediment log, and coordinating with the team to help ensure that Sprint 2 objectives are achieved.
+
+**Overall Review Status:** In Progress
+
+**Prepared by:** Scrum Master (@Yawa16)
+
+**Task:** S2-SM-03 — Conduct Mid-Sprint Progress Check and Maintain Impediment Log
