@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState, type FormEvent } from "react";
-import { approvePendingUser } from "@/lib/actions/users";
-import { initialApprovalState } from "@/lib/actions/users-types";
+import {
+  approvePendingUser,
+  initialApprovalState,
+} from "@/lib/actions/users";
 import {
   rejectPendingUser,
 } from "@/lib/actions/superadmin";
