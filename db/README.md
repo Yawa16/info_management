@@ -202,6 +202,14 @@ The migration retains SalesDetail and Payment history, blocks physical deletes
 and truncates on all three tables, and preserves their existing non-cascading
 foreign keys and RLS.
 
+### Final database review
+
+The S4-DBA-06 schema contract and clean rebuild, backup, and restore runbook
+are documented in
+[`s4-dba-06-final-database-review.md`](./s4-dba-06-final-database-review.md).
+Run its read-only verifier only after the required prerequisite migrations are
+integrated and applied to a Development or isolated scratch database.
+
 ## Commands
 
 | Command | Effect |
@@ -212,6 +220,8 @@ foreign keys and RLS.
 | `npm run db:verify-s3-dba-05` | Runs rollback-only HR demo seed and integrity verification on Development |
 | `npm run db:verify-s4-dba-02` | Verifies the payment-balance view on Development and rolls back |
 | `npm run db:verify-s4-dba-05` | Verifies Sales soft-delete/restore and history protection on Development; rolls back |
+| `npm run db:verify-s4-dba-06` | Checks the final schema contract in a read-only Development transaction |
+| `npm run db:test-s4-dba-06-guard` | Tests that the final verifier rejects Production and unapproved databases |
 | `npm run db:test-s4-dba-05-guard` | Tests that the Sales verifier rejects Production and a mismatched database |
 | `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
