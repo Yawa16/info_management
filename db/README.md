@@ -196,6 +196,32 @@ ORDER BY filename;
 Expected: `current_database()` returns `postgres` (or the configured project
 database name). The second query lists the recorded migration history.
 
+### Audit log query
+
+Migration `20261210140000_s4_dba_04_audit_log_query.sql` provides the
+read-only `public.get_audit_log_filtered` function for an authenticated,
+active, unblocked Superadmin. Its optional filters are inclusive start/end
+calendar dates in `Asia/Manila`, actor, entity table, and action. Actor and
+entity comparisons are case-insensitive exact matches; the action is one of
+`CREATED`, `EDITED`, `DELETED`, or `RESTORED`. Results are ordered by
+`occurred_at DESC, id DESC` and paginated with a page size from 1 to 100.
+
+The audit schema has a `table_name` field but no module field or table-to-module
+mapping, so the entity/table filter is the available equivalent. The result
+includes the event key and before/after values needed to inspect an audit
+event, strips credential keys from JSON, and omits the database login
+(`db_user`). The function runs as the caller, keeps audit-log RLS enabled, and
+grants direct reads only to the function's required columns.
+
+Apply and verify this migration only on the approved Development database.
+The verifier exercises filters, role restrictions, ordering, and pagination
+inside a transaction, then rolls it back:
+
+```powershell
+npm run db:verify-s4-dba-04
+npm run db:test-audit-query-guard
+```
+
 ### Sales deletion and restoration
 
 Sales soft delete/restore and its rollback-only Development verifier are
@@ -221,10 +247,15 @@ integrated and applied to a Development or isolated scratch database.
 | `npm run db:seed` | Runs idempotent seed SQL in separate transactions, only on the configured Development database |
 | `npm run db:verify-s3-dba-05` | Runs rollback-only HR demo seed and integrity verification on Development |
 | `npm run db:verify-s4-dba-02` | Verifies the payment-balance view on Development and rolls back |
+| `npm run db:verify-s4-dba-03` | Verifies Product Master List, employee, and Top N report queries on Development and rolls back |
+| `npm run db:verify-s4-dba-04` | Verifies the filtered audit query on Development and rolls back |
 | `npm run db:verify-s4-dba-05` | Verifies Sales soft-delete/restore and history protection on Development; rolls back |
 | `npm run db:verify-s4-dba-06` | Checks the final schema contract in a read-only Development transaction |
-| `npm run db:test-s4-dba-06-guard` | Tests that the final verifier rejects Production and unapproved databases |
+| `npm run db:test-backup-restore` | Tests backup/restore safety checks and manifest validation |
+| `npm run db:test-s3-dba-06-migration` | Verifies S3-DBA-06 migration prerequisites in a rollback-only Development transaction |
+| `npm run db:test-audit-query-guard` | Tests that the audit-query verifier rejects Production and a mismatched database |
 | `npm run db:test-s4-dba-05-guard` | Tests that the Sales verifier rejects Production and a mismatched database |
+| `npm run db:test-s4-dba-06-guard` | Tests that the final verifier rejects Production and unapproved databases |
 | `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
 
