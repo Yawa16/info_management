@@ -46,6 +46,7 @@ export default async function EmployeesPage({
   const canAdd = canAccessModule(snapshot, "human-resources", "employee_add");
   const canEdit = canAccessModule(snapshot, "human-resources", "employee_edit");
   const canDelete = canAccessModule(snapshot, "human-resources", "employee_delete");
+  const canViewHistory = canAccessModule(snapshot, "human-resources", "job_history_view");
   const canAddHistory = canAccessModule(snapshot, "human-resources", "job_history_add");
   const canEditHistory = canAccessModule(snapshot, "human-resources", "job_history_edit");
   const canDeleteHistory = canAccessModule(snapshot, "human-resources", "job_history_delete");
@@ -62,6 +63,7 @@ export default async function EmployeesPage({
         assignments = await loadEmployeeAssignments(
           client,
           result.employees.map((employee) => employee.emp_no),
+          canViewHistory,
         );
       }
     }
@@ -133,7 +135,7 @@ export default async function EmployeesPage({
                     <th scope="col">Stamp</th>
                   </>
                 )}
-                {(canEdit || canDelete || canAddHistory || canEditHistory || canDeleteHistory || isManager)
+                {(canEdit || canDelete || canViewHistory || canAddHistory || canEditHistory || canDeleteHistory || isManager)
                   && <th scope="col">Actions</th>}
               </tr>
             </thead>
@@ -143,7 +145,11 @@ export default async function EmployeesPage({
                   key={employee.emp_no}
                   className={employee.status === "Inactive" ? "customer-inactive" : undefined}
                 >
-                  <td>{employee.emp_no}</td>
+                  <td>
+                    <Link href={`/human-resources/employees/${encodeURIComponent(employee.emp_no)}`}>
+                      {employee.emp_no}
+                    </Link>
+                  </td>
                   <td>{employee.last_name ?? "—"}</td>
                   <td>{employee.first_name ?? "—"}</td>
                   <td>{employee.gender ?? "—"}</td>
@@ -164,20 +170,24 @@ export default async function EmployeesPage({
                       <td>{employee.stamp}</td>
                     </>
                   )}
-                  {(canEdit || canDelete || canAddHistory || canEditHistory || canDeleteHistory || isManager) && (
+                  {(canEdit || canDelete || canViewHistory || canAddHistory || canEditHistory || canDeleteHistory || isManager) && (
                     <td className="customer-actions">
-                      <EmployeeJobHistoryMenu
-                        canAdd={canAddHistory}
-                        canEdit={canEditHistory}
-                        canDelete={canDeleteHistory}
-                        employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ")}
-                        employeeNo={employee.emp_no}
-                        employeeHireDate={employee.hire_date}
-                        employeeActive={employee.status !== "Inactive"}
-                        jobs={formOptions?.jobs ?? []}
-                        departments={formOptions?.departments ?? []}
-                      />
-                      {employee.status !== "Inactive" && formOptions
+                      {(canViewHistory || canAddHistory || canEditHistory || canDeleteHistory) && (
+                        <EmployeeJobHistoryMenu
+                          canAdd={canAddHistory}
+                          canEdit={canEditHistory}
+                          canDelete={canDeleteHistory}
+                          canView={canViewHistory}
+                          canViewInactive={isManager}
+                          employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ")}
+                          employeeNo={employee.emp_no}
+                          employeeHireDate={employee.hire_date}
+                          employeeActive={employee.status !== "Inactive"}
+                          jobs={formOptions?.jobs ?? []}
+                          departments={formOptions?.departments ?? []}
+                        />
+                      )}
+                      {(canEdit || canDelete || isManager) && employee.status !== "Inactive" && formOptions
                         && canEdit
                         && formOptions.jobs.length > 0 && formOptions.departments.length > 0 && (
                           <EmployeeForm
@@ -188,14 +198,14 @@ export default async function EmployeesPage({
                             options={formOptions}
                           />
                         )}
-                      {employee.status !== "Inactive" && canDelete && (
+                      {(canEdit || canDelete || isManager) && employee.status !== "Inactive" && canDelete && (
                         <EmployeeStatusButton
                           employeeNo={employee.emp_no}
                           employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ") || null}
                           operation="delete"
                         />
                       )}
-                      {employee.status === "Inactive" && isManager && (
+                      {(canEdit || canDelete || isManager) && employee.status === "Inactive" && isManager && (
                         <EmployeeStatusButton
                           employeeNo={employee.emp_no}
                           employeeName={[employee.first_name, employee.last_name].filter(Boolean).join(" ") || null}

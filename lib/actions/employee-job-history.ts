@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireApprovedUser } from "@/lib/auth/access";
 import { hasRight } from "@/lib/auth/permissions";
+import { isManagerRole } from "@/lib/auth/rights-check";
 import { validateEmployeeJobHistoryForm } from "@/lib/human-resources/employee-job-history-form";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -39,20 +40,44 @@ function isValidEmployeeNo(value: unknown): value is string {
 export async function loadEmployeeJobHistory(
   employeeNo: string,
 ): Promise<EmployeeJobHistoryResult> {
-  const { user } = await requireApprovedUser();
+  const { user, role } = await requireApprovedUser();
   if (!isValidEmployeeNo(employeeNo)) {
     return { status: "error", message: "Invalid employee number." };
   }
-  if (!(await hasRight(user.id, "human-resources", "employee_read"))) {
+  const [canReadEmployees, canViewHistory] = await Promise.all([
+    hasRight(user.id, "human-resources", "employee_read"),
+    hasRight(user.id, "human-resources", "job_history_view"),
+  ]);
+  if (!canReadEmployees || !canViewHistory) {
     return { status: "error", message: "You do not have permission to view Job History." };
   }
 
-  const { data, error } = await createSupabaseAdminClient()
+  const client = createSupabaseAdminClient();
+  const employee = await client
+    .from("employee_management")
+    .select("emp_no,status")
+    .eq("emp_no", employeeNo)
+    .maybeSingle();
+  if (employee.error) {
+    console.error("Unable to verify Employee visibility for Job History.", {
+      code: employee.error.code,
+      message: employee.error.message,
+    });
+    return { status: "error", message: "Could not load Job History. Please try again." };
+  }
+  const isManager = isManagerRole(role);
+  if (!employee.data || (employee.data.status !== "Active" && !isManager)) {
+    return { status: "error", message: "You do not have permission to view Job History." };
+  }
+
+  let historyQuery = client
     .from("employee_job_history_management")
     .select("effective_date,job_code,job_desc,dept_code,dept_name,salary,status,stamp,is_current")
     .eq("emp_no", employeeNo)
     .order("effective_date", { ascending: true })
-    .order("job_code", { ascending: true })
+    .order("job_code", { ascending: true });
+  if (!isManager) historyQuery = historyQuery.eq("status", "Active");
+  const { data, error } = await historyQuery
     .overrideTypes<EmployeeJobHistoryEntry[], { merge: false }>();
   if (error || !data) {
     console.error("Unable to load Employee Job History.", {
@@ -61,7 +86,12 @@ export async function loadEmployeeJobHistory(
     });
     return { status: "error", message: "Could not load Job History. Please try again." };
   }
-  return { status: "success", rows: data };
+  return {
+    status: "success",
+    rows: isManager
+      ? data
+      : data.map((entry) => ({ ...entry, status: "Active" as const, stamp: "" })),
+  };
 }
 
 export async function saveEmployeeJobHistory(

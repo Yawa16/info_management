@@ -163,14 +163,19 @@ export async function loadEmployeeFormOptions(client: SupabaseClient) {
 export async function loadEmployeeAssignments(
   client: SupabaseClient,
   employeeNumbers: string[],
+  includeSalary: boolean,
 ) {
   if (employeeNumbers.length === 0) return new Map<string, EmployeeAssignment>();
 
   const { data, error } = await client
     .from("employee_form_current_assignments")
-    .select("emp_no,job_code,dept_code,eff_date,salary")
+    .select(includeSalary
+      ? "emp_no,job_code,dept_code,eff_date,salary"
+      : "emp_no,job_code,dept_code,eff_date")
     .in("emp_no", employeeNumbers)
-    .overrideTypes<Array<EmployeeAssignment & { emp_no: string }>, { merge: false }>();
+    .overrideTypes<Array<
+      Omit<EmployeeAssignment, "salary"> & { emp_no: string; salary?: number | null }
+    >, { merge: false }>();
   if (error) {
     console.error("Unable to load current Employee assignments.", {
       code: error.code,
@@ -178,5 +183,8 @@ export async function loadEmployeeAssignments(
     });
     throw new Error("Unable to load current Employee assignments.");
   }
-  return new Map(data.map(({ emp_no, ...assignment }) => [emp_no, assignment]));
+  return new Map(data.map(({ emp_no, ...assignment }) => [
+    emp_no,
+    { ...assignment, salary: includeSalary ? assignment.salary ?? null : null },
+  ]));
 }
