@@ -10,7 +10,11 @@ const {
   quoteIdentifier,
   repoRoot,
 } = require("./lib");
-const { classifyMigrationHistory, sameChecksum } = require("./migration-reconciliation");
+const {
+  classifyMigrationHistory,
+  freshBootstrapAllowed,
+  sameChecksum,
+} = require("./migration-reconciliation");
 
 const migrationsDirectory = path.join(repoRoot, "db", "migrations");
 const advisoryLockKey = 684219;
@@ -25,7 +29,19 @@ async function migrationState(client, files) {
     "SELECT filename, checksum, applied_at FROM public.schema_migrations ORDER BY filename",
   );
   const applied = recordsByFilename(appliedResult);
-  const history = classifyMigrationHistory(files, applied, reconciliation);
+  const target = databaseUrl();
+  const allowFreshBootstrap = freshBootstrapAllowed(
+    applied,
+    target,
+    process.env,
+    hostIsAllowedForReset(target.host),
+  );
+  const history = classifyMigrationHistory(
+    files,
+    applied,
+    reconciliation,
+    { allowFreshBootstrap },
+  );
   return { applied, ...history };
 }
 

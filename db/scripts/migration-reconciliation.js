@@ -9,7 +9,40 @@ function sameChecksum(left, right) {
     && left.toLowerCase() === right.toLowerCase();
 }
 
-function classifyMigrationHistory(files, applied, reconciliation) {
+function freshBootstrapAllowed(applied, target, env, hostAllowed) {
+  if (
+    applied.size !== 0
+    || env.ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS !== "true"
+  ) {
+    return false;
+  }
+
+  if (
+    env.NODE_ENV !== "development"
+    || !target.database
+    || !/scratch/i.test(target.database)
+    || env.SCRATCH_DATABASE_NAME !== target.database
+    || env.DEV_DATABASE_NAME !== target.database
+    || !hostAllowed
+  ) {
+    throw new Error(
+      "Fresh bootstrap replacements require an empty ledger on an allowlisted Development scratch database.",
+    );
+  }
+
+  return true;
+}
+
+function classifyMigrationHistory(
+  files,
+  applied,
+  reconciliation,
+  { allowFreshBootstrap = false } = {},
+) {
+  if (allowFreshBootstrap && applied.size !== 0) {
+    throw new Error("Fresh bootstrap replacements require an empty migration ledger.");
+  }
+
   const fileByName = new Map(files.map((file) => [file.filename, file]));
   const entryByName = new Map();
   for (const entry of reconciliation.entries) {
@@ -19,6 +52,21 @@ function classifyMigrationHistory(files, applied, reconciliation) {
     if (entry.type === "line_ending_only") {
       entryByName.set(entry.filename, entry);
       continue;
+    }
+
+    if (entry.type === "source_recovered") {
+      const source = fileByName.get(entry.filename);
+      if (!source || source.checksum !== entry.recordedChecksum) {
+        throw new Error(
+          `Recovered migration source for ${entry.filename} does not match the recorded checksum.`,
+        );
+      }
+      entryByName.set(entry.filename, entry);
+      continue;
+    }
+
+    if (!["checksum_defect", "source_unavailable", "bootstrap_replacement"].includes(entry.type)) {
+      throw new Error(`Unsupported migration reconciliation type: ${entry.type}.`);
     }
 
     const replacement = fileByName.get(entry.replacementMigration);
@@ -72,9 +120,13 @@ function classifyMigrationHistory(files, applied, reconciliation) {
     const entry = entryByName.get(filename);
     if (
       entry?.type === "source_unavailable"
-      && record.checksum === entry.recordedChecksum
+      || entry?.type === "bootstrap_replacement"
     ) {
-      reconciled.push(entry);
+      if (record.checksum === entry.recordedChecksum) {
+        reconciled.push(entry);
+      } else {
+        missing.push(filename);
+      }
     } else {
       missing.push(filename);
     }
@@ -83,10 +135,26 @@ function classifyMigrationHistory(files, applied, reconciliation) {
   for (const entry of reconciliation.entries) {
     if (entry.type === "source_unavailable" && !applied.has(entry.filename)) {
       missing.push(entry.filename);
+    } else if (entry.type === "bootstrap_replacement" && !applied.has(entry.filename)) {
+      const replacementRecord = applied.get(entry.replacementMigration);
+      if (
+        replacementRecord
+        && sameChecksum(replacementRecord.checksum, entry.replacementChecksum)
+      ) {
+        reconciled.push(entry);
+      } else if (allowFreshBootstrap) {
+        reconciled.push(entry);
+      } else {
+        missing.push(entry.filename);
+      }
     }
   }
 
   return { missing, mismatched, reconciled };
 }
 
-module.exports = { classifyMigrationHistory, sameChecksum };
+module.exports = {
+  classifyMigrationHistory,
+  freshBootstrapAllowed,
+  sameChecksum,
+};

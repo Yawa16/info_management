@@ -3,7 +3,11 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
-const { classifyMigrationHistory, sameChecksum } = require("./migration-reconciliation");
+const {
+  classifyMigrationHistory,
+  freshBootstrapAllowed,
+  sameChecksum,
+} = require("./migration-reconciliation");
 const { migrationFiles } = require("./lib");
 
 const productFile = {
@@ -29,6 +33,16 @@ const displayCodesReplacement = {
 const sourceUnavailableFilename = "20261129250000_customer_manual_number.sql";
 const dashboardSourceUnavailableFilename = "20261202150000_dashboard_product_creation_count.sql";
 const displayCodesSourceUnavailableFilename = "20261208002000_hr_display_codes.sql";
+const bootstrapSourceFilename = "20261129250000_customer_manual_number.sql";
+const bootstrapEntry = {
+  filename: bootstrapSourceFilename,
+  type: "bootstrap_replacement",
+  recordedChecksum: "1cf25a8e0f36021749c62be77a4f7dece4dc19d3e842339c1c3a7778520335ff",
+  replacementMigration: customerReplacement.filename,
+  replacementChecksum: customerReplacement.checksum,
+  reason: "Approved clean-scratch bootstrap replacement.",
+};
+const bootstrapReconciliation = { entries: [bootstrapEntry] };
 const reconciliation = {
   entries: [
     {
@@ -105,6 +119,142 @@ test("does not accept an unknown checksum for an applied migration", () => {
 
   assert.deepEqual(state.mismatched, [productFile]);
   assert.deepEqual(state.reconciled, []);
+});
+
+test("keeps bootstrap replacements blocked unless an explicit fresh-ledger opt-in is passed", () => {
+  const files = [customerReplacement];
+  const state = classifyMigrationHistory(
+    files,
+    new Map(),
+    bootstrapReconciliation,
+  );
+
+  assert.deepEqual(state.missing, [bootstrapSourceFilename]);
+  assert.deepEqual(state.reconciled, []);
+});
+
+test("allows a pinned bootstrap replacement only for an explicitly opted-in empty ledger", () => {
+  const files = [customerReplacement];
+  const freshState = classifyMigrationHistory(
+    files,
+    new Map(),
+    bootstrapReconciliation,
+    { allowFreshBootstrap: true },
+  );
+
+  assert.deepEqual(freshState.missing, []);
+  assert.deepEqual(freshState.reconciled, [bootstrapEntry]);
+  assert.throws(
+    () => classifyMigrationHistory(
+      files,
+      new Map([["20261118040000_customer_create_edit.sql", { checksum: "already-applied" }]]),
+      bootstrapReconciliation,
+      { allowFreshBootstrap: true },
+    ),
+    /empty migration ledger/,
+  );
+});
+
+test("accepts a bootstrap replacement after its exact forward migration is recorded", () => {
+  const state = classifyMigrationHistory(
+    [customerReplacement],
+    new Map([[customerReplacement.filename, { checksum: customerReplacement.checksum }]]),
+    bootstrapReconciliation,
+  );
+
+  assert.deepEqual(state.missing, []);
+  assert.deepEqual(state.mismatched, []);
+  assert.deepEqual(state.reconciled, [bootstrapEntry]);
+});
+
+test("rejects an unknown applied checksum for a bootstrap source", () => {
+  const state = classifyMigrationHistory(
+    [customerReplacement],
+    new Map([[bootstrapSourceFilename, { checksum: "unknown-source-checksum" }]]),
+    bootstrapReconciliation,
+  );
+
+  assert.deepEqual(state.missing, [bootstrapSourceFilename]);
+  assert.deepEqual(state.reconciled, []);
+});
+
+test("rejects a changed bootstrap replacement migration", () => {
+  assert.throws(
+    () => classifyMigrationHistory(
+      [{ ...customerReplacement, checksum: "changed-replacement-checksum" }],
+      new Map(),
+      bootstrapReconciliation,
+      { allowFreshBootstrap: true },
+    ),
+    /unexpected replacement checksum/,
+  );
+});
+
+test("fresh bootstrap opt-in requires the exact allowlisted Development scratch target", () => {
+  const target = { database: "hope_erp_scratch", host: "scratch-db.example.invalid" };
+  const env = {
+    ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS: "true",
+    NODE_ENV: "development",
+    SCRATCH_DATABASE_NAME: target.database,
+    DEV_DATABASE_NAME: target.database,
+  };
+
+  assert.equal(
+    freshBootstrapAllowed(new Map(), target, env, true),
+    true,
+  );
+  assert.throws(
+    () => freshBootstrapAllowed(new Map(), target, { ...env, DEV_DATABASE_NAME: "hope_erp_dev" }, true),
+    /allowlisted Development scratch database/,
+  );
+  assert.throws(
+    () => freshBootstrapAllowed(new Map(), target, env, false),
+    /allowlisted Development scratch database/,
+  );
+});
+
+test("accepts a recovered historical source on a clean database only at its recorded checksum", () => {
+  const source = {
+    filename: "20261202150000_dashboard_product_creation_count.sql",
+    checksum: "a8cfbab4b3dd6cfab4ffa7ad144a0c7f3b30aca64244d69c7af28e4ebb9f8d2a",
+  };
+  const sourceRecovery = {
+    entries: [{
+      filename: source.filename,
+      type: "source_recovered",
+      recordedChecksum: source.checksum,
+      reason: "Source restored and checksum verified.",
+    }],
+  };
+
+  const state = classifyMigrationHistory(
+    [source],
+    new Map(),
+    sourceRecovery,
+  );
+
+  assert.deepEqual(state.missing, []);
+  assert.deepEqual(state.mismatched, []);
+});
+
+test("rejects a recovered historical source with changed SQL", () => {
+  const source = {
+    filename: "20261202150000_dashboard_product_creation_count.sql",
+    checksum: "changed-source",
+  };
+  const sourceRecovery = {
+    entries: [{
+      filename: source.filename,
+      type: "source_recovered",
+      recordedChecksum: "a8cfbab4b3dd6cfab4ffa7ad144a0c7f3b30aca64244d69c7af28e4ebb9f8d2a",
+      reason: "Source restored and checksum verified.",
+    }],
+  };
+
+  assert.throws(
+    () => classifyMigrationHistory([source], new Map(), sourceRecovery),
+    /does not match the recorded checksum/,
+  );
 });
 
 test("treats SHA-256 hex capitalization as the same checksum", () => {

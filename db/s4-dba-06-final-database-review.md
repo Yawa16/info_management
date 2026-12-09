@@ -32,19 +32,44 @@ Use a new, disposable Development Supabase project or isolated local database
 with the Supabase Auth objects required by the migrations. Do not reset a
 shared Development database and never use Production for this test.
 
-1. Keep the scratch connection details in an ignored local `.env.local`; do
-   not paste or commit credentials.
-2. Set `NODE_ENV=development`, `DATABASE_URL` to the scratch database,
-   `DEV_DATABASE_NAME` to its exact name, and `DEV_ALLOWED_HOSTS` to its exact
-   host. Keep SSL enabled for hosted Supabase.
-3. Install the locked dependencies and inspect the database migration ledger:
+1. Provision a separate disposable Development database. Its actual database
+   name must contain `scratch`; never use Production or the shared Development
+   database as the rebuild target.
+2. Keep its connection details in an ignored `.env.local` at the Task 6
+   worktree root; do not paste or commit credentials. Set `DATABASE_URL` to
+   this database; set `NODE_ENV=development`, `DEV_DATABASE_NAME`,
+   `SCRATCH_DATABASE_NAME`, and `RESTORE_CONFIRM_DATABASE` to its exact name,
+   and `DEV_ALLOWED_HOSTS` to its exact host. Keep `DATABASE_SSL=true` for
+   hosted PostgreSQL.
+   The database name in the connection URL must contain `scratch`; a project
+   label alone is not enough.
+
+   ```dotenv
+   NODE_ENV=development
+   DATABASE_URL=postgresql://<db-user>:<password>@<host>:5432/hope_erp_scratch
+   DATABASE_SSL=true
+   DEV_DATABASE_NAME=hope_erp_scratch
+   DEV_ALLOWED_HOSTS=<exact-host>
+   SCRATCH_DATABASE_NAME=hope_erp_scratch
+   RESTORE_CONFIRM_DATABASE=hope_erp_scratch
+   ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS=true
+   ```
+
+   Replace the placeholders only in the ignored local file. For backup/restore,
+   provision a second scratch database and point `DATABASE_URL` to that target
+   only when performing the restore.
+3. For the first clean migration run only, set
+   `ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS=true`. The runner accepts it only when
+   the migration ledger is empty, the target name matches both development
+   and scratch settings, and its host is allowlisted.
+4. Install the locked dependencies and inspect the database migration ledger:
 
    ```powershell
    npm.cmd ci
    npm.cmd run db:status
    ```
 
-4. Apply the numbered `db/migrations` files with the repository runner, then
+5. Apply the numbered `db/migrations` files with the repository runner, then
    inspect the ledger again:
 
    ```powershell
@@ -58,7 +83,7 @@ shared Development database and never use Production for this test.
    In particular, the Task 7 `user_rights` migration requires the DB Admin's
    `rights` catalogue and `audit_log` migration to be present.
 
-5. Run the task-specific verifiers and the final schema check. Do not seed
+6. Run the task-specific verifiers and the final schema check. Do not seed
    sample data into a shared database solely to satisfy a test.
 
 The migration runner applies each file transactionally and records its
@@ -67,6 +92,16 @@ source from both streams is present, all files apply in dependency order, and
 the final ledger has no pending or checksum-mismatched entries. The exact
 two-stream rebuild has not yet been exercised on an isolated scratch project;
 the instructions above are not evidence that a clean rebuild has passed.
+
+The exact original SQL files `20261129250000_customer_manual_number.sql` and
+`20261208002000_hr_display_codes.sql` could not be recovered. An explicitly
+approved `bootstrap_replacement` policy permits a clean build to proceed only
+with the pinned forward replacements and the one-time scratch opt-in above.
+It does not fabricate the historical files or insert their checksums into the
+ledger. Existing databases still require the recorded original checksum or
+the exact replacement to be applied. The migration and rebuild tests pass,
+but a clean database rebuild remains unverified until the disposable target
+is provisioned and the full migration stream is run.
 
 ## Backup and restore
 

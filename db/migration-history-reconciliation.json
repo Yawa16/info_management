@@ -60,35 +60,31 @@
     },
     {
       "filename": "20261129250000_customer_manual_number.sql",
-      "type": "source_unavailable",
+      "type": "bootstrap_replacement",
       "recordedChecksum": "1cf25a8e0f36021749c62be77a4f7dece4dc19d3e842339c1c3a7778520335ff",
       "replacementMigration": "20261203235900_customer_manual_number_replacement.sql",
       "replacementChecksum": "2bc6b7997cf7ca5a7edd1f0c8c2de69fdbc6cd9a8456bb9da1178203ced3aef6",
-      "reason": "The applied source file is unavailable. Supabase retained the deployed Customer form function statements; the forward replacement reasserts their behavior without claiming to reproduce the original file."
+      "reason": "The original source is unavailable. An approved fresh-bootstrap policy permits this entry only on an empty, explicitly allowlisted Development scratch ledger; the pinned forward replacement reasserts the Customer form functions without claiming to reproduce the original file."
     },
     {
       "filename": "20261202150000_dashboard_product_creation_count.sql",
-      "type": "source_unavailable",
+      "type": "source_recovered",
       "recordedChecksum": "a8cfbab4b3dd6cfab4ffa7ad144a0c7f3b30aca64244d69c7af28e4ebb9f8d2a",
-      "replacementMigration": "20261206160000_dashboard_product_creation_count_replacement.sql",
-      "replacementChecksum": "6a7916756ebb77b2a779fbec076773f3acb9553ba81726e12b5b7e37599d036b",
-      "reason": "The original source is unavailable. The deployed function definition, comment, and grants were recovered from Supabase; the forward replacement reasserts those semantics without claiming the original checksum."
+      "reason": "The original migration was recovered from Git commit 9cc8761 and its SHA-256 matches the recorded Development checksum."
     },
     {
       "filename": "20261208001600_employee_list.sql",
-      "type": "source_unavailable",
+      "type": "source_recovered",
       "recordedChecksum": "4b216e2e47964871cf87180770615cb520d0332d2dce2a8e19c02bbb093a67d2",
-      "replacementMigration": "20261208001700_s3_dba_01_employee_current_views.sql",
-      "replacementChecksum": "95a3ab4d54b49f51f838aa1b3c08f639d292e1ef6778cc3816797349d69e65bf",
-      "reason": "The applied source is unavailable. Deployed employee list view definitions and grants were inspected; this forward migration replaces unsafe legacy view access with role- and right-gated employee/current-assignment views."
+      "reason": "The original migration was recovered from Git commit ffaafe5 and its SHA-256 matches the recorded Development checksum."
     },
     {
       "filename": "20261208002000_hr_display_codes.sql",
-      "type": "source_unavailable",
+      "type": "bootstrap_replacement",
       "recordedChecksum": "2f1bcbf740c639ff2ed330c68dc1833090e42504acd8ff8b7ef73deb91e6b8ab",
       "replacementMigration": "20261210100100_hr_display_codes_replacement.sql",
       "replacementChecksum": "0851747a88de723ede9ff7a74863e6d3c33b33e2e335dc7d6599b7214d3fafb3",
-      "reason": "The applied source is unavailable in Git. Development catalog definitions were inspected; the forward replacement reasserts the allocator and insert triggers without modifying existing display-code mappings."
+      "reason": "The original source is unavailable. An approved fresh-bootstrap policy permits this entry only on an empty, explicitly allowlisted Development scratch ledger; the pinned forward replacement creates the display-code table, allocator, and insert triggers."
     }
   ]
 }
