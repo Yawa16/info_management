@@ -1,0 +1,141 @@
+
+# S2-SM-01 — Repository Setup: Branch Protection, PR and Issue Templates
+
+## 1. Overview
+
+This document outlines the repository configuration and GitHub workflow standards established for the Hope Inc. Website project.
+
+The purpose is to maintain an organized development process, protect the main branch, standardize Pull Request submissions, and ensure consistent task and issue reporting among team members.
+
+**Repository:** Yawa16/info_management  
+**Responsible:** Scrum Master (@Yawa16)  
+**Main Branch:** main
+
+## 2. Branch Protection Rules
+
+The main branch should be protected to prevent unreviewed or unauthorized changes.
+
+| Configuration | Requirement | Purpose |
+|---|---|---|
+| Branch Protection | Enabled for main | Protect the main branch. |
+| Pull Request Reviews | Required before merging | Ensure contributions are reviewed. |
+| Direct Changes | Restricted according to repository permissions | Maintain controlled updates. |
+| Review Approval | At least one approval, if supported and configured | Ensure code quality. |
+
+### Verification Checklist
+
+- [ ] Configure branch protection rules for main.
+- [ ] Require Pull Request reviews before merging.
+- [ ] Verify that the protection rules are active.
+- [ ] Test the rules using an appropriate test Pull Request.
+
+## 3. Pull Request Template
+
+A standardized Pull Request template should be maintained to ensure that contributors provide sufficient information when submitting changes.
+
+**File Location:** `.github/pull_request_template.md`
+
+### Required Sections
+
+The Pull Request template should include:
+
+- Description of changes
+- Files changed
+- How to verify
+- Related GitHub Issue
+- Testing performed
+
+### Pull Request Guidelines
+
+1. Create a separate branch for each assigned task.
+2. Commit changes to the appropriate branch.
+3. Create a Pull Request targeting main.
+4. Provide a clear description of the changes.
+5. Include verification steps and link the related issue.
+6. Request review before merging.
+
+## 4. GitHub Issue Templates
+
+Issue templates should standardize how team members report problems and request new work.
+
+| Template | Purpose | Required Information |
+|---|---|---|
+| Bug Report | Report errors or unexpected behavior. | Description, reproduction steps, expected result, actual result. |
+| Feature Request | Propose new functionality. | Feature description, purpose, expected outcome. |
+| Development Task | Assign development activities. | Task description, scope, acceptance criteria, assignee. |
+
+**File Location:** `.github/ISSUE_TEMPLATE/`
+
+### Template Verification
+
+- [ ] Create a Bug Report template.
+- [ ] Create a Feature Request template.
+- [ ] Create a Development Task template.
+- [ ] Verify that all templates are stored in the correct directory.
+- [ ] Test the templates through GitHub's issue creation interface.
+
+## 5. Repository Directory Structure
+
+The following structure is recommended for organizing repository templates.
+
+    info_management/
+    |
+    └── .github/
+        |
+        ├── ISSUE_TEMPLATE/
+        |   ├── bug_report.md
+        |   ├── feature_request.md
+        |   └── development_task.md
+        |
+        └── pull_request_template.md
+
+## 6. Repository Workflow Guidelines
+
+All team members should follow these procedures when contributing to the project.
+
+| Step | Activity | Description |
+|---|---|---|
+| 1 | Task Assignment | Review assigned GitHub Issues and acceptance criteria. |
+| 2 | Branch Creation | Create a separate branch for the assigned task. |
+| 3 | Development | Implement the required changes. |
+| 4 | Commit Changes | Save and push changes to the working branch. |
+| 5 | Pull Request | Submit a PR targeting main. |
+| 6 | Code Review | Request and address reviewer feedback. |
+| 7 | Merge | Merge approved changes according to repository rules. |
+
+## 7. Configuration and Testing Checklist
+
+### Branch Protection
+- [ ] Main branch protection is configured.
+- [ ] Pull Request review requirements are enabled.
+- [ ] Protection settings are verified.
+
+### Pull Request Template
+- [ ] Template is created.
+- [ ] Template is stored in the `.github` directory.
+- [ ] New Pull Requests display the template correctly.
+
+### Issue Templates
+- [ ] Bug Report template is created.
+- [ ] Feature Request template is created.
+- [ ] Development Task template is created.
+- [ ] All templates are stored in `.github/ISSUE_TEMPLATE/`.
+- [ ] Issue creation templates are tested.
+
+### Documentation
+- [ ] Repository workflow guidelines are documented.
+- [ ] Team members are informed of the repository procedures.
+
+## 8. Summary
+
+The repository setup establishes consistent procedures for managing contributions, reviewing changes, and organizing project tasks.
+
+Branch protection helps safeguard the main branch, while Pull Request and Issue templates provide a standardized process for submitting and reviewing contributions.
+
+The Scrum Master will monitor compliance with these guidelines and ensure that repository configurations remain properly maintained.
+
+**Overall Status:** In Progress
+
+**Prepared by:** Scrum Master (@Yawa16)
+
+**Task:** S2-SM-01 — Repo Setup: Branch Protection, PR and Issue Templates
