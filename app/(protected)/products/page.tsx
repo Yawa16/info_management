@@ -7,6 +7,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import ProductForm from "@/components/ProductForm";
 import ProductDeleteButton from "@/components/ProductDeleteButton";
 import ProductRestoreButton from "@/components/ProductRestoreButton";
+import ProductPriceForm from "@/components/ProductPriceForm";
 import "../customers/customers.css";
 
 type SearchParams = { q?: string | string[]; status?: string | string[]; page?: string | string[] };
@@ -26,6 +27,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const canAdd = canAccessModule(snapshot, "products", "add");
   const canEdit = canAccessModule(snapshot, "products", "edit");
   const canDelete = canAccessModule(snapshot, "products", "delete");
+  const canAddPrice = canAccessModule(snapshot, "products", "price_add");
   const options = productListOptions(isManager, await searchParams);
   let result;
   try {
@@ -90,7 +92,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     </>
                   )}
                   <td className="customer-actions">
-                    <button disabled title="Prices come in a later task">Prices</button>
+                    {product.status !== "Inactive" && canAddPrice && (
+                      <ProductPriceForm productCode={product.prod_code} description={product.description} />
+                    )}
                     {product.status !== "Inactive" && canEdit && <ProductForm product={product} />}
                     {product.status !== "Inactive" && canDelete && (
                       <ProductDeleteButton
