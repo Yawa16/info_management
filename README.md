@@ -86,20 +86,27 @@ the migration; it rolls back its changes. Run focused application tests with
 
 ### Customer-specific Product prices
 
-The Customer list can add an effective-dated price for a Customer + Product
-pair when the user has `CUSTOMER_PRICE_ADD`. The server action checks that
-exact right, and the service-role-only `add_customer_product_price` RPC checks
-it again for regular Users. Unit prices must be greater than zero (minimum
-`0.01`) in the form, server action, RPC, and database constraint. Price records
-are stored in `customer_product_pricehist`, which has RLS enabled, no direct
-client access, and audit stamps attributed to the authenticated actor.
+The Customer list shows the latest active price effective today or earlier for
+each Customer + Product pair. Users with `CUSTOMER_PRICE_ADD` can add a price;
+users with `CUSTOMER_PRICE_EDIT` can edit its effective date or amount. Both
+server actions check the exact right, and their service-role-only RPCs repeat
+the check for regular Users. Unit prices must be greater than zero (minimum
+`0.01`) in both forms, shared server validation, RPCs, and the database
+constraint. Price records are stored in `customer_product_pricehist`, which has
+RLS enabled, no direct client access, and audit stamps attributed to the
+authenticated actor.
 
-The DB Admin must review and apply
-`db/migrations/20261130110000_customer_product_price_add.sql` to the approved
-development project before using Customer Add Price. Do not apply it to a
-shared project without DB Admin approval. Run
-`supabase/tests/customer_product_price_rights.sql` on an approved test
-database after applying the migration; the test rolls back all changes.
+The DB Admin must review and apply the migrations in order:
+`db/migrations/20261130110000_customer_product_price_add.sql`, then
+`db/migrations/20261130120000_customer_product_price_edit.sql`, then
+`db/migrations/20261206231500_customer_product_price_edit_positive.sql`, to
+the approved development project before using Customer price actions. The last
+migration updates an already-deployed Edit RPC to reject zero prices before
+the table constraint is reached. Do not apply them to a shared project without
+DB Admin approval. Run
+`supabase/tests/customer_product_price_rights.sql` and
+`supabase/tests/customer_product_price_edit_rights.sql` on an approved test
+database after applying the migrations; the tests roll back all changes.
 Run focused application tests with
 `node --test tests\customer-price.test.mjs`.
 

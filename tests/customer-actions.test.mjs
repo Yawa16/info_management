@@ -4,6 +4,10 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 import { validateCustomerForm } from "../lib/customers/form.ts";
+import {
+  isValidCustomerPriceDate,
+  validateCustomerProductPriceForm,
+} from "../lib/customers/price-form.ts";
 
 function actionHarness(allowed, { role = "user", rpcError = null } = {}) {
   const calls = [];
@@ -15,6 +19,10 @@ function actionHarness(allowed, { role = "user", rpcError = null } = {}) {
       return allowed;
     } },
     "@/lib/customers/form": { validateCustomerForm },
+    "@/lib/customers/price-form": {
+      isValidCustomerPriceDate,
+      validateCustomerProductPriceForm,
+    },
     "@/lib/auth/rights-check": { isManagerRole: (value) => value === "admin" || value === "superadmin" },
     "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
       rpc: async (name, args) => { calls.push({ name, args }); return { error: rpcError }; },
