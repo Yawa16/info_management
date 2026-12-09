@@ -103,6 +103,14 @@ Files:
 - `10-admin-already-handled`
 - `11-payment-recorded`
 
+Template requirements:
+- `09-admin-new-registration` must label Approve/Reject actions as review
+  actions, use `{{approve_review_url}}` and `{{reject_review_url}}`, and link
+  only to the authenticated review page.
+- Email templates must not include GET action URLs or state-changing tokens.
+- The fallback link must lead to the same review page contract and must not
+  bypass authentication or confirmation.
+
 ## 4. Microcopy table
 
 | Context | Subject/headline | Body | Button | Error/toast |
