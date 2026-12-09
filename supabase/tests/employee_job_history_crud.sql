@@ -110,7 +110,7 @@ BEGIN
   BEGIN
     PERFORM public.manage_employee_job_history(
       regular_user, 'add', test_emp_no, NULL, NULL,
-      'NO_SUCH_JOB', active_department, '2001-01-01', 41000
+      'ZZTEST999', active_department, '2001-01-01', 41000
     );
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Invalid Job History Job or Department.' THEN RAISE; END IF;
@@ -122,7 +122,7 @@ BEGIN
   BEGIN
     PERFORM public.manage_employee_job_history(
       regular_user, 'add', test_emp_no, NULL, NULL,
-      active_job, 'NO_SUCH_DEPT', '2001-01-01', 41000
+      active_job, 'YYTEST999', '2001-01-01', 41000
     );
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'Invalid Job History Job or Department.' THEN RAISE; END IF;
