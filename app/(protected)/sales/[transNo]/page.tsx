@@ -67,6 +67,7 @@ export default async function SaleDetailsPage({
             <p><Link href="/sales">← Back to Sales</Link></p>
             <h1>Sale Details — {sale.trans_no}</h1>
             <p>{sale.sales_date ?? "No sale date"} · {sale.customer_name ?? sale.cust_no ?? "Unknown customer"} · {sale.employee_name ?? sale.emp_no ?? "Unknown employee"}</p>
+            <p><Link href={`/sales/${encodeURIComponent(transactionNumber)}/payments`}>View payment history</Link></p>
           </div>
           {canAdd && <SaleDetailForm transactionNumber={transactionNumber} products={productResult.data ?? []} />}
         </header>
