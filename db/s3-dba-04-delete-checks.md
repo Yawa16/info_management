@@ -59,8 +59,10 @@ one transaction ending in `ROLLBACK`. It verifies:
   changes roll back.
 
 Run it with `psql` against the allowlisted Development database; the script
-uses `\ir` to include the migration and enables `ON_ERROR_STOP`.
+uses `\ir` to include the migration and enables `ON_ERROR_STOP`. It passed
+both before and after the migration was applied to Development.
 
-The migration and verification are intended to be run only against
-Development. A successful rollback-only verification does not persist the
-migration; apply it only after review and approval.
+The migration was applied to Development and its checksum was recorded in
+`schema_migrations`. The post-apply verification confirmed that fixture/data
+counts were unchanged, RLS is enabled on all five affected tables, and the
+migration checksum matches. No production database was changed.
