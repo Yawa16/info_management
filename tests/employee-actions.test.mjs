@@ -5,23 +5,35 @@ import vm from "node:vm";
 import ts from "typescript";
 import { validateEmployeeForm } from "../lib/human-resources/employee-form.ts";
 
-function actionHarness(allowed, { rpcError = null } = {}) {
+function actionHarness(allowed, {
+  rpcError = null,
+  canViewHistory = true,
+  currentSalary = 45000.5,
+} = {}) {
   const calls = [];
   const client = {
     from: (table) => ({
-      select: (columns) => ({
-        single: async () => {
-          calls.push({ table, columns });
-          return {
-            data: {
-              emp_no_max_length: 5,
-              first_name_max_length: 15,
-              last_name_max_length: 15,
+      select: (columns) => {
+        calls.push({ table, columns });
+        return {
+          single: async () => {
+            return {
+              data: {
+                emp_no_max_length: 5,
+                first_name_max_length: 15,
+                last_name_max_length: 15,
+              },
+              error: null,
+            };
+          },
+          eq: (column, value) => ({
+            maybeSingle: async () => {
+              calls.push({ table, filter: [column, value] });
+              return { data: { salary: currentSalary }, error: null };
             },
-            error: null,
-          };
-        },
-      }),
+          }),
+        };
+      },
     }),
     rpc: async (name, args) => {
       calls.push({ name, args });
@@ -34,7 +46,7 @@ function actionHarness(allowed, { rpcError = null } = {}) {
     "@/lib/auth/permissions": {
       hasRight: async (id, module, action) => {
         calls.push({ id, module, action });
-        return allowed;
+        return action === "job_history_view" ? canViewHistory : allowed;
       },
     },
     "@/lib/auth/rights-check": {
@@ -127,6 +139,21 @@ test("invalid values and attempts to change an employee number do not reach the 
   const edit = actionHarness(true);
   assert.equal((await edit.saveEmployee("E1234", validForm())).status, "success");
   assert.equal(edit.calls.find((call) => call.name).args.p_is_edit, true);
+});
+
+test("employee edits without View Job History preserve the current salary server-side", async () => {
+  const harness = actionHarness(true, { canViewHistory: false });
+  const form = validForm();
+  form.set("salary", "");
+
+  const result = await harness.saveEmployee("E1234", form);
+  assert.equal(result.status, "success");
+  const rpc = harness.calls.find((call) => call.name);
+  assert.equal(rpc.args.p_salary, 45000.5);
+  assert.ok(harness.calls.some((call) =>
+    call.table === "employee_form_current_assignments"
+    && call.columns === "salary",
+  ));
 });
 
 test("database failures are surfaced without reporting success or refreshing", async () => {
