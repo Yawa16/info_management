@@ -8,5 +8,5 @@ const fields:Field[]=[{"name":"prod_code","label":"Product code","required":true
 export default async function Page(){
  const {user,role}=await requireApprovedUser(); if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
  const db=createSupabaseAdminClient(); const result=await db.from("pricehist").select("*").order("prod_code",{ascending:true}).limit(500);
- return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Product Price History",description:"Maintain effective-dated unit prices. The latest active price effective on a sale date is used for line totals.",table:"pricehist",key:["prod_code","eff_date"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Product Price History",description:"Maintain effective-dated unit prices. The latest active price effective on a sale date is used for line totals.",table:"pricehist",key:["prod_code","eff_date"],fields,rows:(result.data??[]) as Record<string,unknown>[],error:result.error?.message??null}}/></>;
 }
