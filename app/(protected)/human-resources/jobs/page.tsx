@@ -8,5 +8,5 @@ const fields:Field[]=[{"name":"job_code","label":"Job code","required":true},{"n
 export default async function Page(){
  const {user,role}=await requireApprovedUser(); if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
  const db=createSupabaseAdminClient(); const result=await db.from("job").select("*").order("job_code",{ascending:true}).limit(500);
- return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Job Management",description:"Maintain job titles used in employee job history.",table:"job",key:["job_code"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Job Management",description:"Maintain job titles used in employee job history.",table:"job",key:["job_code"],fields,rows:(result.data??[]) as Record<string,unknown>[],error:result.error?.message??null}}/></>;
 }
