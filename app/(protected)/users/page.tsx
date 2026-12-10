@@ -78,7 +78,11 @@ export default async function UsersPage() {
                 {pendingUser.first_name} {pendingUser.last_name} —{" "}
                 {pendingUser.email}
               </span>
-              <ApproveUserForm userId={pendingUser.id} />
+              <ApproveUserForm
+                userId={pendingUser.id}
+                name={`${pendingUser.first_name} ${pendingUser.last_name}`}
+                email={pendingUser.email}
+              />
             </li>
           ))}
         </ul>

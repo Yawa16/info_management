@@ -204,6 +204,16 @@ Use this state contract wherever a component supports that interaction. States n
 - **States:** default, focus, active, disabled until required input is valid, error with actionable explanation, loading with duplicate submission prevented. Hover follows button states.
 - **Do:** identify the exact person/record and consequences; use “Delete [name]” or “Block [name]”. For soft delete, say that it can be restored. **Don't:** use an ambiguous “Confirm”, put Delete beside a likely click target without separation, or make Block indistinguishable from Delete.
 
+### Confirmation dialog: Account approval and rejection
+
+- **Anatomy:** explicit decision title, applicant identity and email, consequence of the decision, Cancel, and a specifically labeled approval or rejection action.
+- **Entry state:** email Approve/Reject links open an authenticated review page only. GET requests must not change account state or send notification email.
+- **State change:** perform approval or rejection only after an explicit, CSRF-protected POST from the final confirmation action. Keep the selected decision visible and do not mutate state while opening or reviewing the page.
+- **Variants:** Approve uses the primary action style and states that an activation email will be sent once. Reject uses the danger style and states that the applicant receives only a generic notice.
+- **States:** default, focus, active, disabled/loading while the submission is in progress, success with result feedback, and already-handled with no remaining action.
+- **Behavior:** Cancel is the initial focus, Escape cancels, focus remains inside the dialog, and focus returns to the triggering control on close. Prevent duplicate submissions and recheck authorization and pending status on the server.
+- **Do:** show the already-handled state if another administrator completed the request. **Don't:** place state-changing tokens or CSRF tokens in email URLs, expose internal rejection reasons in email, or allow retries to send duplicate emails.
+
 ## 6. Iconography
 
 - Use one consistent, licensed icon family already present in the project; if none exists, select a small stroke-based family before implementation rather than mixing sets.

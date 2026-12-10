@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOutUser } from "@/lib/actions/auth";
+import SignOutActions from "@/components/SignOutActions";
 
 export default function DashboardPage() {
   return (
@@ -9,11 +9,7 @@ export default function DashboardPage() {
       <p>
         <Link href="/users">Manage pending User approvals</Link>
       </p>
-      <form action={signOutUser}>
-        <button className="button button-dark" type="submit">
-          Sign out
-        </button>
-      </form>
+      <SignOutActions />
     </main>
   );
 }

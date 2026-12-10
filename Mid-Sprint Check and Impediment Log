@@ -1,5 +1,6 @@
 
 # Sprint 4 Mid-Sprint Check and Impediment Log
+# Sprint 3 Mid-Sprint Check and Impediment Log
 
 ## 1. Overview
 
@@ -143,5 +144,111 @@ Update the GitHub Project board based on verified task progress.
 ## 12. Summary
 
 The Sprint 4 Mid-Sprint Check and Impediment Log provides an overview of team progress, task completion, and reported blockers. Through regular monitoring, coordination, and follow-up, the Scrum Master helps the team address difficulties early and maintain progress toward the Sprint 4 goal.
+| Sprint | Sprint 3 |
+| Prepared By | Scrum Master |
+| Review Date | [Enter date] |
+| Sprint Status | In Progress |
+| Monitoring Status | Pending Review |
+
+## 2. Purpose
+
+This document records the team's progress during the middle of Sprint 3. It aims to monitor assigned tasks, identify delayed or at-risk activities, document reported impediments, and coordinate actions to resolve blockers.
+
+The Scrum Master will use this report to ensure that the team remains aligned with the sprint goal and that unresolved issues receive proper attention.
+
+## 3. Team Progress Review
+
+Review the progress of every team member based on their assigned Sprint 3 tasks.
+
+| Team Member | Assigned Tasks | Current Progress | Remarks |
+|---|---|---|---|
+| [Member 1] | [Task / Issue] | [Not Started / In Progress / Review / Done] | [Remarks] |
+| [Member 2] | [Task / Issue] | [Not Started / In Progress / Review / Done] | [Remarks] |
+| [Member 3] | [Task / Issue] | [Not Started / In Progress / Review / Done] | [Remarks] |
+
+*Add all team members and update their progress based on verified information.*
+
+## 4. Sprint 3 Task Status
+
+Review the status of all assigned Sprint 3 issues.
+
+| Issue Number | Task Title | Assignee | Current Status | Risk Level |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Status] | [Low / Medium / High] |
+| [#Issue] | [Task title] | [Member] | [Status] | [Low / Medium / High] |
+| [#Issue] | [Task title] | [Member] | [Status] | [Low / Medium / High] |
+
+### Risk Level Guidelines
+
+- **Low:** Task is progressing as expected.
+- **Medium:** Task has minor delays or concerns that may affect completion.
+- **High:** Task is blocked or significantly delayed and requires immediate attention.
+
+## 5. Delayed and At-Risk Tasks
+
+Document tasks that may affect Sprint 3 completion.
+
+| Issue Number | Task Title | Assigned Member | Reason for Delay | Required Action |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Reported reason] | [Action needed] |
+
+If there are no delayed or at-risk tasks, record that the review found none.
+
+## 6. Impediment Log
+
+Record blockers or difficulties reported by team members.
+
+| Date Reported | Issue Number | Impediment / Blocker | Reported Cause | Responsible Member |
+|---|---|---|---|---|
+| [Date] | [#Issue] | [Description] | [Cause] | [Member] |
+
+## 7. Blocker Resolution and Follow-Up
+
+Track the actions taken to address reported impediments.
+
+| Issue Number | Action Required | Person Responsible | Follow-Up Date | Resolution Status |
+|---|---|---|---|---|
+| [#Issue] | [Action] | [Member] | [Date] | [Pending / In Progress / Resolved] |
+
+Unresolved impediments must be monitored until they are addressed or escalated to the appropriate team member.
+
+## 8. GitHub Project Board Updates
+
+The Scrum Master should ensure that the GitHub Project board reflects the team's actual progress.
+
+- Move started tasks to In Progress.
+- Move completed development tasks to Review when awaiting approval.
+- Move reviewed and accepted tasks to Done.
+- Update issue assignments and priorities when necessary.
+- Keep blocked or delayed tasks visible and document their impediments.
+
+## 9. Mid-Sprint Findings
+
+### Progress Summary
+
+[Summarize the team's overall progress and whether Sprint 3 objectives remain achievable.]
+
+### Identified Concerns
+
+[List any delays, blockers, dependencies, or communication issues discovered.]
+
+### Recommended Actions
+
+[Record the actions agreed upon to address concerns and keep the sprint on track.]
+
+## 10. Verification Checklist
+
+- [ ] Progress of every team member reviewed.
+- [ ] Assigned Sprint 3 tasks checked.
+- [ ] Delayed, blocked, and at-risk issues identified.
+- [ ] Reported impediments and causes documented.
+- [ ] Actions to resolve blockers assigned or coordinated.
+- [ ] Unresolved impediments scheduled for follow-up.
+- [ ] GitHub Project board updated.
+- [ ] Mid-sprint findings documented and shared with the team.
+
+## 11. Summary
+
+The Sprint 3 Mid-Sprint Check provides an overview of team performance and task progress. By identifying delays, documenting impediments, and coordinating resolution actions, the Scrum Master can help the team address problems early and maintain progress toward the sprint goal.
 
 **Document Status:** Pending mid-sprint review and team updates.

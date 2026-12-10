@@ -1,0 +1,127 @@
+
+# Sprint 3 Velocity and Sprint 4 Risk Register
+
+## 1. Overview
+
+| Details | Information |
+|---|---|
+| Sprint Reviewed | Sprint 3 |
+| Next Sprint | Sprint 4 |
+| Prepared By | Scrum Master |
+| Review Date | [Enter date] |
+| Document Status | Pending Review |
+
+## 2. Purpose
+
+This document records the team's Sprint 3 performance by tracking completed tasks and calculating the sprint velocity. It also identifies unfinished tasks that may be carried over and possible risks that could affect Sprint 4.
+
+The results will help the team understand its delivery capacity and prepare mitigation strategies before the next sprint begins.
+
+## 3. Sprint 3 Completed Tasks
+
+Record all tasks completed and accepted during Sprint 3.
+
+| Issue Number | Task Title | Assigned Member | Story Points | Completion Status |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Points] | Done |
+| [#Issue] | [Task title] | [Member] | [Points] | Done |
+| [#Issue] | [Task title] | [Member] | [Points] | Done |
+
+**Total Completed Story Points:** [Enter total]
+
+*Only count tasks that meet the team's Definition of Done. Do not count unfinished or unreviewed tasks.*
+
+## 4. Sprint 3 Velocity Calculation
+
+Velocity measures the total story points completed by the team during a sprint.
+
+**Formula:**
+
+Sprint Velocity = Total Story Points of Completed Tasks
+
+| Metric | Result |
+|---|---|
+| Total Planned Story Points | [Enter points] |
+| Total Completed Story Points | [Enter points] |
+| Remaining Story Points | [Enter points] |
+| Sprint 3 Velocity | [Enter points] |
+
+## 5. Previous Sprint Velocity Comparison
+
+Compare Sprint 3 performance with previous sprint results.
+
+| Sprint | Completed Story Points | Remarks |
+|---|---|---|
+| Sprint 1 | [Enter points] | [Remarks] |
+| Sprint 2 | [Enter points] | [Remarks] |
+| Sprint 3 | [Enter points] | [Remarks] |
+
+### Velocity Analysis
+
+[Explain whether the team's velocity increased, decreased, or remained consistent. Identify possible reasons based on actual sprint results.]
+
+## 6. Unfinished Tasks and Potential Carryovers
+
+Identify tasks that were not completed during Sprint 3.
+
+| Issue Number | Task Title | Assigned Member | Remaining Work | Carryover Decision |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Details] | [Carry Over / Do Not Carry Over] |
+| [#Issue] | [Task title] | [Member] | [Details] | [Carry Over / Do Not Carry Over] |
+
+*Carryover decisions should be confirmed during Sprint 4 planning.*
+
+## 7. Sprint 4 Risk Register
+
+Identify potential risks that may affect the team's next sprint.
+
+| Risk ID | Potential Risk | Likelihood | Impact | Risk Level |
+|---|---|---|---|---|
+| R1 | Unfinished Sprint 3 tasks may increase Sprint 4 workload. | Medium | High | High |
+| R2 | Delays in task completion may affect sprint deadlines. | Medium | High | High |
+| R3 | Dependencies between development tasks may delay implementation. | Medium | Medium | Medium |
+| R4 | Insufficient communication may cause misunderstandings or duplicated work. | Medium | Medium | Medium |
+| R5 | Pull Request review delays may slow down task completion. | Medium | Medium | Medium |
+
+*These are potential risks for initial assessment. Confirm their likelihood and impact with the team.*
+
+## 8. Risk Mitigation Plan
+
+Document actions that can reduce or prevent the identified risks.
+
+| Risk ID | Mitigation Action | Responsible Person | Monitoring Method |
+|---|---|---|---|
+| R1 | Review and prioritize unfinished tasks before adding new work. | Scrum Master / Team | Sprint 4 Planning |
+| R2 | Monitor task progress and conduct regular check-ins. | Scrum Master / Developers | GitHub Project Board |
+| R3 | Identify dependencies before assigning development tasks. | Developers | Issue Tracking |
+| R4 | Encourage regular progress updates and clear communication. | All Team Members | Team Discussions |
+| R5 | Encourage timely PR submissions and reviews. | Developers / Reviewers | GitHub Pull Requests |
+
+## 9. Sprint 4 Recommendations
+
+Based on the Sprint 3 results, the following actions are recommended:
+
+- Use actual Sprint 3 velocity as a reference when determining Sprint 4 workload.
+- Avoid committing to more work than the team can reasonably complete.
+- Review unfinished tasks before accepting additional work.
+- Identify dependencies and potential blockers early.
+- Monitor high-priority risks throughout Sprint 4.
+- Encourage timely code reviews and communication.
+
+## 10. Verification Checklist
+
+- [ ] Completed Sprint 3 tasks recorded.
+- [ ] Story point estimates verified.
+- [ ] Sprint 3 velocity calculated.
+- [ ] Previous sprint velocity compared.
+- [ ] Unfinished tasks and potential carryovers identified.
+- [ ] Sprint 4 risks documented.
+- [ ] Risk likelihood and impact assessed.
+- [ ] Mitigation actions assigned.
+- [ ] Updated report shared with the team.
+
+## 11. Summary
+
+The Sprint 3 velocity report provides an overview of the team's completed work and delivery capacity. The Sprint 4 risk register helps identify possible challenges before the next sprint begins and establishes mitigation actions to reduce their impact.
+
+**Document Status:** Pending completion of Sprint 3 review and team confirmation.

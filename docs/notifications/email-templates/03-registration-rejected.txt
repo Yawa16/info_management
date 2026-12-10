@@ -1,0 +1,5 @@
+Registration not approved
+
+The registration request for {{email}} was not approved.
+
+Contact support to ask about eligibility or submit another request if appropriate: {{support_url}}

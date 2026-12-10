@@ -1,0 +1,124 @@
+
+# Sprint 3 Planning Notes and Board
+
+## 1. Sprint Overview
+
+| Details | Information |
+|---|---|
+| Sprint | Sprint 3 |
+| Sprint Goal | Deliver the core Human Resources (HR) management functionality for the Hope Inc. ERP System by developing Department, Job, and Employee Management features; supporting Job History and Employee Profiles; enforcing role-based access; and completing related UI/UX and testing activities. |
+| Start Date | To be confirmed by the team |
+| End Date | To be confirmed by the team |
+| Scrum Master | Yawa16 |
+| Sprint Status | Planning |
+
+## 2. Sprint Objectives
+
+- Develop Department Management features, including listing, searching, creating, editing, soft deletion, and restoration.
+- Develop Job Management features, including listing, searching, creating, editing, soft deletion, and restoration.
+- Develop Employee Management features, including employee listing, search, filtering, forms, soft deletion, restoration, and separation-date handling.
+- Implement Job History records for promotions, transfers, department assignments, and salary changes.
+- Develop Employee Profiles and the Job Timeline.
+- Enforce role-based access to employee records, Job History, and salary information.
+- Prepare wireframes and high-fidelity mockups for HR screens.
+- Conduct usability reviews and testing of the HR modules.
+- Perform regression testing on features from Sprints 1 and 2.
+
+## 3. Sprint Backlog and Task Assignments
+
+| Issue | Task | Assigned Member |
+|---|---|---|
+| #195 | Department List and CRUD | z1eki |
+| #196 | Job List and CRUD | z1eki |
+| #197 | Employee List with Search and Filter | z1eki |
+| #198 | Employee Create and Edit Form | z1eki |
+| #199 | Employee Soft Delete/Restore and Separation Date | z1eki |
+| #200 | Job History Management | z1eki |
+| #201 | Employee Profile with Job Timeline | z1eki |
+| #202 | Job History and Salary Visibility Permissions | z1eki |
+| #209 | Test Cases: Department and Job | lanceabad-hash |
+| #210 | Test Cases: Employee | lanceabad-hash |
+| #211 | Job History Tests | lanceabad-hash |
+| #212 | Salary Visibility and HR Permission Tests | lanceabad-hash |
+| #213 | Regression Test of Sprints 1–2 | lanceabad-hash |
+| #214 | Bug Reports and Fix Verification | lanceabad-hash |
+| #215 | Wireframes: Department and Job Screens | rabinaaron70-tech |
+| #216 | Wireframes: Employee and Profile Screens | rabinaaron70-tech |
+| #217 | Job Timeline Component Design | rabinaaron70-tech |
+| #218 | Hi-Fi Mockups and Handoff Notes | rabinaaron70-tech |
+| #219 | Usability Review of Built Screens | rabinaaron70-tech |
+
+*Task priorities, estimates, deadlines, and actual board statuses must be confirmed with the team and GitHub Project Board.*
+
+## 4. GitHub Project Board Organization
+
+| Status | Description |
+|---|---|
+| To Do | Tasks waiting to be started. |
+| In Progress | Tasks currently being worked on. |
+| Review | Tasks awaiting review or testing. |
+| Done | Tasks that have passed review and meet their acceptance criteria. |
+
+All Sprint 3 tasks must be linked to their corresponding GitHub issues and assigned to the appropriate members.
+
+**GitHub Project Board:** Insert the confirmed Sprint 3 board URL.
+
+## 5. Sprint Planning Meeting Notes
+
+**Meeting Date:** To be confirmed.
+
+**Attendees:** Record the actual participating team members.
+
+### Discussion Points
+
+- Review of previous sprint progress and unfinished work.
+- Review of Department, Job, and Employee Management requirements.
+- Review of Job History and Employee Profile functionality.
+- Review of regression testing requirements.
+- Confirmation of task priorities, assignments, estimates, and deadlines.
+- Review of role-based access requirements.
+- Organization of the Sprint 3 Project Board.
+
+### Decisions Made
+
+| Topic | Decision |
+|---|---|
+| Sprint Goal | Deliver the core HR management functionality of the Hope Inc. ERP System. Formal team confirmation is required. |
+| Sprint Scope | HR development, UI/UX design, testing, regression testing, and Scrum Master activities. |
+| Task Assignments | Refer to the linked GitHub issues. |
+| Task Priorities | Pending team confirmation. |
+| Estimates | Pending team confirmation. |
+| Deadlines | Pending team confirmation. |
+| Project Board | To Do, In Progress, Review, and Done. |
+
+## 6. Team Commitments
+
+Each team member is expected to:
+
+- Complete assigned tasks within agreed deadlines.
+- Follow the team's development and GitHub workflow.
+- Update task progress on the Project Board.
+- Communicate blockers and delays.
+- Submit completed work for review.
+- Participate in sprint check-ins and discussions.
+
+## 7. Sprint Planning Checklist
+
+- [x] Sprint 3 goal drafted from the documented backlog.
+- [x] Sprint 3 objectives documented.
+- [x] Identified Sprint 3 development, testing, and UI/UX tasks listed.
+- [x] Available issue assignments recorded.
+- [ ] Task priorities confirmed.
+- [ ] Estimates and deadlines confirmed.
+- [ ] Sprint start and end dates confirmed.
+- [ ] Actual Project Board statuses verified.
+- [ ] Meeting date and attendees recorded.
+- [ ] Finalized plan shared with the team.
+
+## 8. Summary
+
+Sprint 3 focuses on developing the Human Resources functionality of the Hope Inc. ERP System. The planned work includes Department and Job Management, Employee Management, Job History, Employee Profiles, access control, UI/UX improvements, and related testing activities.
+
+The identified GitHub issues and available assignees are documented above. Sprint dates, priorities, estimates, deadlines, and actual board statuses remain subject to team confirmation.
+
+**Document Status:** Updated draft pending team confirmation.
