@@ -13,7 +13,8 @@ type ProfileAccess =
     }
   | { status: "pending"; role?: undefined }
   | { status: "blocked"; role?: undefined }
-  | { status: "unavailable"; role?: undefined };
+    | { status: "rejected"; role?: undefined }
+    | { status: "unavailable"; role?: undefined };
 
 export async function getProfileAccess(userId: string): Promise<ProfileAccess> {
   let data;
@@ -52,6 +53,10 @@ export async function getProfileAccess(userId: string): Promise<ProfileAccess> {
     return { status: "blocked" };
   }
 
+  if (data.approval_status === "rejected") {
+    return { status: "rejected" };
+  }
+
   if (
     data.approval_status === "pending" &&
     ["superadmin", "admin", "user"].includes(data.role)
@@ -60,7 +65,7 @@ export async function getProfileAccess(userId: string): Promise<ProfileAccess> {
   }
 
   if (
-    data.approval_status !== "approved" ||
+    !["approved", "active"].includes(data.approval_status) ||
     !["superadmin", "admin", "user"].includes(data.role)
   ) {
     console.error("Profile has an unsupported role or approval status.", {
@@ -78,27 +83,22 @@ export async function getProfileAccess(userId: string): Promise<ProfileAccess> {
   };
 }
 
-async function redirectAfterAccessFailure(
-  status: "pending" | "blocked" | "unavailable",
-  userId: string,
-): Promise<never> {
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.error("Unable to sign out account without access.", {
-      code: error.code,
-      message: error.message,
-      userId,
-    });
-  }
-
-  redirect(
-    status === "pending"
-      ? "/login?notice=pending"
-      : status === "blocked"
-        ? "/login?notice=blocked"
-        : "/login?notice=unavailable",
+export function requiresPasswordSetup(access: ProfileAccess) {
+  return (
+    access.status === "approved" &&
+    access.role !== "superadmin" &&
+    access.mustChangePassword
   );
+}
+
+async function redirectAfterAccessFailure(
+  status: "pending" | "blocked" | "rejected" | "unavailable",
+): Promise<never> {
+  redirect(`/auth/sign-out?notice=${status}`);
+}
+
+async function redirectAfterPasswordSetupRequired(): Promise<never> {
+  redirect("/auth/sign-out?notice=password-setup");
 }
 
 export async function redirectSignedInUser() {
@@ -127,17 +127,20 @@ export async function redirectSignedInUser() {
 
   const access = await getProfileAccess(user.id);
   if (access.status === "pending") {
-    return await redirectAfterAccessFailure("pending", user.id);
+    return await redirectAfterAccessFailure("pending");
   }
   if (access.status === "blocked") {
-    return await redirectAfterAccessFailure("blocked", user.id);
+    return await redirectAfterAccessFailure("blocked");
+  }
+  if (access.status === "rejected") {
+    return await redirectAfterAccessFailure("rejected");
   }
   if (access.status === "unavailable") {
-    return await redirectAfterAccessFailure("unavailable", user.id);
+    return await redirectAfterAccessFailure("unavailable");
   }
 
-  if (access.mustChangePassword) {
-    redirect("/set-password");
+  if (requiresPasswordSetup(access)) {
+    return redirectAfterPasswordSetupRequired();
   }
 
   redirect("/dashboard");
@@ -169,51 +172,21 @@ export async function requireApprovedUser() {
 
   const access = await getProfileAccess(user.id);
   if (access.status === "pending") {
-    return await redirectAfterAccessFailure("pending", user.id);
+    return await redirectAfterAccessFailure("pending");
   }
   if (access.status === "blocked") {
-    return await redirectAfterAccessFailure("blocked", user.id);
+    return await redirectAfterAccessFailure("blocked");
+  }
+  if (access.status === "rejected") {
+    return await redirectAfterAccessFailure("rejected");
   }
   if (access.status === "unavailable") {
-    return await redirectAfterAccessFailure("unavailable", user.id);
+    return await redirectAfterAccessFailure("unavailable");
   }
 
-  if (access.mustChangePassword) {
-    redirect("/set-password");
+  if (requiresPasswordSetup(access)) {
+    return redirectAfterPasswordSetupRequired();
   }
 
   return { user, role: access.role };
-}
-
-export async function requirePasswordChangeUser() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error) {
-    console.error("Unable to verify first-login password session.", error);
-  }
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const access = await getProfileAccess(user.id);
-  if (access.status === "pending") {
-    return await redirectAfterAccessFailure("pending", user.id);
-  }
-  if (access.status === "blocked") {
-    return await redirectAfterAccessFailure("blocked", user.id);
-  }
-  if (access.status === "unavailable") {
-    return await redirectAfterAccessFailure("unavailable", user.id);
-  }
-
-  if (!access.mustChangePassword) {
-    redirect("/dashboard");
-  }
-
-  return user;
 }

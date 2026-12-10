@@ -1,15 +1,19 @@
 import "server-only";
 
+import { resolveSiteUrl } from "@/lib/site-url-config";
+
 export function getSiteUrl() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!siteUrl) {
-    throw new Error("Set NEXT_PUBLIC_SITE_URL in .env.local.");
-  }
+  return resolveSiteUrl({
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    vercelEnvironment: process.env.VERCEL_ENV,
+    vercelUrl: process.env.VERCEL_URL,
+    nodeEnvironment: process.env.NODE_ENV,
+  });
+}
 
-  const parsedUrl = new URL(siteUrl);
-  if (process.env.NODE_ENV === "production" && parsedUrl.protocol !== "https:") {
-    throw new Error("NEXT_PUBLIC_SITE_URL must use HTTPS in production.");
-  }
-
-  return parsedUrl.origin;
+export function getPasswordRecoveryRedirectUrl() {
+  return new URL(
+    "/auth/callback?flow=recovery&next=/reset-password/update",
+    getSiteUrl(),
+  ).toString();
 }
