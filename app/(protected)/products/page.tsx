@@ -10,5 +10,5 @@ export default async function Page(){
  if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
  const db=createSupabaseAdminClient();
  const result=await db.from("product").select("*").order("prod_code",{ascending:true}).limit(500);
- return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Product Management",description:"Maintain product catalogue and effective-dated price history.",table:"product",key:["prod_code"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Product Management",description:"Maintain product catalogue and effective-dated price history.",table:"product",key:["prod_code"],fields,rows:(result.data??[]) as Record<string,unknown>[],error:result.error?.message??null}}/></>;
 }
