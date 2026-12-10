@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPasswordRecoveryRedirectUrl } from "@/lib/site-url";
 
 import type { ApprovalState, CreateUserState } from "./users-types";
 
@@ -323,7 +324,7 @@ export async function approvePendingUser(
     .eq("id", targetUserId)
     .eq("role", "user")
     .eq("approval_status", "pending")
-    .select("id");
+    .select("id, email");
 
   if (updateError) {
     console.error("Unable to approve pending user.", {
@@ -346,11 +347,41 @@ export async function approvePendingUser(
     };
   }
 
+  let setupEmailSent = false;
+  const approvedEmail = updatedUsers[0].email;
+  if (typeof approvedEmail === "string" && approvedEmail.length > 0) {
+    try {
+      const { error: emailError } = await supabase.auth.resetPasswordForEmail(
+        approvedEmail,
+        { redirectTo: getPasswordRecoveryRedirectUrl() },
+      );
+      if (emailError) {
+        console.error("Approved user password setup email failed.", {
+          code: emailError.code,
+          message: emailError.message,
+          userId: targetUserId,
+        });
+      } else {
+        setupEmailSent = true;
+      }
+    } catch (error) {
+      console.error("Approved user password setup email request failed.", {
+        error,
+        userId: targetUserId,
+      });
+    }
+  } else {
+    console.error("Approved user has no email for password setup.", {
+      userId: targetUserId,
+    });
+  }
+
   revalidatePath("/users");
   revalidatePath("/dashboard");
   return {
     status: "success",
-    message:
-      "User approved. They can now set their password and sign in to Hope.",
+    message: setupEmailSent
+      ? "User approved. A secure password setup link was sent to their email."
+      : "User approved, but the password setup email could not be sent. Ask them to use Forgot password on the login page.",
   };
 }

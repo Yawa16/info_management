@@ -13,6 +13,8 @@ const notices: Record<string, string> = {
     "We couldn’t verify that link. Request a new confirmation email and try again.",
   "google-error":
     "We couldn’t complete Google authentication. Please try again or contact support.",
+  "password-setup":
+    "Your account is approved. Use the secure password setup link sent to your email before signing in. If you did not receive it, select Forgot password.",
   "password-updated": "Your password was updated. Sign in with your new password.",
 };
 

@@ -37,6 +37,9 @@ function actionHarness(allowed, { rpcError = null } = {}) {
         return allowed;
       },
     },
+    "@/lib/auth/rights-check": {
+      isManagerRole: (role) => role === "admin" || role === "superadmin",
+    },
     "@/lib/human-resources/employee-form": { validateEmployeeForm },
     "@/lib/supabase/admin": { createSupabaseAdminClient: () => client },
   };
