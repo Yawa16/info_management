@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { requireRight } from "@/lib/auth/permissions";
+import { canAccessModule } from "@/lib/auth/rights-check";
+
+const reports = [
+  {
+    action: "product_master_list",
+    href: "/reports/product-master-list",
+    title: "Product Master List",
+    description: "Active products and their latest applicable active prices.",
+  },
+  {
+    action: "active_employees",
+    href: "/reports/active-employees",
+    title: "Active Employees",
+    description: "Employees who have not separated from the company.",
+  },
+  {
+    action: "all_employees",
+    href: "/reports/all-employees",
+    title: "All Employees",
+    description: "All employees, including separated employees.",
+  },
+] as const;
+
+export default async function ReportsPage() {
+  const { snapshot } = await requireRight("reports");
+  const availableReports = reports.filter((report) =>
+    canAccessModule(snapshot, "reports", report.action),
+  );
+
+  return (
+    <main className="reports-page">
+      <header className="reports-heading">
+        <div>
+          <h1>Reports</h1>
+          <p>Read-only reports available to your account.</p>
+        </div>
+        <Link className="reports-back" href="/dashboard">Back to Dashboard</Link>
+      </header>
+      <section className="reports-panel" aria-label="Available reports">
+        <div className="reports-list">
+          {availableReports.map((report) => (
+            <Link className="reports-card" href={report.href} key={report.action}>
+              <strong>{report.title}</strong>
+              <span className="reports-description">{report.description}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
