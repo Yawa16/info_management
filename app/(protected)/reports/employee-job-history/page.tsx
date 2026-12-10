@@ -22,16 +22,32 @@ export default async function EmployeeJobHistoryReport() {
   const canViewSalary = isManager || await hasRight(user.id, "human-resources", "job_history_view");
 
   try {
-    const query = createSupabaseAdminClient()
+    const client = createSupabaseAdminClient();
+    const employeeResult = await client
+      .from("employee_management")
+      .select("emp_no")
+      .eq("status", "Active")
+      .order("emp_no")
+      .overrideTypes<Array<{ emp_no: string }>, { merge: false }>();
+    if (employeeResult.error) {
+      throw new Error("Unable to load active employees for job history.");
+    }
+
+    const activeEmployeeNumbers = employeeResult.data.map((employee) => employee.emp_no);
+    const query = client
       .from("employee_job_history_management")
       .select(
         canViewSalary
           ? "emp_no,effective_date,job_code,job_desc,dept_code,dept_name,salary,status,stamp,is_current"
           : "emp_no,effective_date,job_code,job_desc,dept_code,dept_name,status,stamp,is_current",
       )
+      .eq("status", "Active")
+      .in("emp_no", activeEmployeeNumbers)
       .order("emp_no")
       .order("effective_date", { ascending: false });
-    const result = await query.overrideTypes<JobHistoryRow[], { merge: false }>();
+    const result = activeEmployeeNumbers.length
+      ? await query.overrideTypes<JobHistoryRow[], { merge: false }>()
+      : { data: [] as JobHistoryRow[], error: null };
     if (result.error) {
       console.error("Employee Job History report failed to load.", {
         code: result.error.code,
