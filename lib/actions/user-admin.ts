@@ -18,4 +18,10 @@ export async function updateUserAccount(formData:FormData){
  if(operation==="block"||operation==="unblock"){
   const {error}=await db.from("profiles").update({is_blocked:operation==="block"}).eq("id",id);
   if(error) throw new Error(error.message);
- } else¶»§q«^
+ } else if(operation==="make-admin"||operation==="make-user"){
+  if(role!=="superadmin") throw new Error("Only a Superadmin can change administrator roles.");
+  const {error}=await db.from("profiles").update({role:operation==="make-admin"?"admin":"user"}).eq("id",id);
+  if(error) throw new Error(error.message);
+ } else throw new Error("Unsupported account operation.");
+ revalidatePath("/users"); revalidatePath("/dashboard");
+}
