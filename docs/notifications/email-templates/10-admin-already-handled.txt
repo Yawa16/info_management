@@ -1,0 +1,6 @@
+This request was already handled
+
+{{applicant_name}} ({{applicant_email}}) was already approved or rejected by another administrator.
+
+View pending requests: {{requests_url}}
+No duplicate action is required.

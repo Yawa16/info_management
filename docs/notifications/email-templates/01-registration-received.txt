@@ -1,0 +1,9 @@
+Registration received
+
+We received your registration request for {{email}}.
+
+An Admin or Superadmin must approve the account before you can sign in. This usually takes 1-2 business days.
+
+View registration status: {{status_url}}
+
+If you did not register, ignore this email or contact support: {{support_url}}

@@ -1,0 +1,5 @@
+Account access blocked
+
+Sign-in access for {{email}} is currently blocked.
+
+Contact support for help. This email does not include internal administrator reasons: {{support_url}}

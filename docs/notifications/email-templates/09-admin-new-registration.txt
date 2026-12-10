@@ -1,0 +1,11 @@
+New registration request
+
+Applicant: {{applicant_name}}
+Email: {{applicant_email}}
+Requested: {{requested_at}}
+
+Review and approve: {{approve_review_url}}
+Review and reject: {{reject_review_url}}
+
+Review the request in the pending-approval dashboard.
+The links open an authenticated review page only. The Approve/Reject action requires an explicit CSRF-protected POST and never occurs from a GET or automatic email scan.

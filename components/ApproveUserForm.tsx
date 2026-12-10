@@ -7,8 +7,7 @@ import {
 } from "@/lib/actions/users";
 import {
   rejectPendingUser,
-} from "@/lib/actions/superadmin";
-import { initialUserManagementActionState } from "@/lib/actions/user-management-types";
+} from "@/lib/actions/users";
 
 export default function ApproveUserForm({ userId }: { userId: string }) {
   const [state, action, isPending] = useActionState(
@@ -17,7 +16,7 @@ export default function ApproveUserForm({ userId }: { userId: string }) {
   );
   const [rejectState, rejectAction, isRejectPending] = useActionState(
     rejectPendingUser,
-    initialUserManagementActionState,
+    initialApprovalState,
   );
 
   function confirmRejection(event: FormEvent<HTMLFormElement>) {

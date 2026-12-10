@@ -589,3 +589,17 @@ export async function signOutUser() {
 
   redirect("/login");
 }
+
+export async function signOutOtherSessions() {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signOut({ scope: "others" });
+  if (error) {
+    console.error("Unable to sign out other sessions.", {
+      code: error.code,
+      message: error.message,
+    });
+    throw new Error("Unable to sign out other sessions. Please try again.");
+  }
+
+  redirect("/dashboard?notice=other-sessions-signed-out");
+}

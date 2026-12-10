@@ -1,0 +1,35 @@
+# S2-TST-01 — Customer Module Test Cases
+
+## Test basis and limitations
+
+- **Repository base:** `main` (`Yawa16/info_management`).
+- **Implementation reference:** cumulative Sprint 2 implementation at PR #131, commit `7ef06dba51707c93554829b08d93858906e906c5`.
+- **Scope reviewed:** `/customers`, `CustomerForm`, `saveCustomer`, `changeCustomerStatus`, `customerListOptions`, `loadCustomers`, and the customer migrations.
+- The current `main` branch does not contain the Sprint 2 `/customers` page. Run the manual cases against an integrated build containing the referenced implementation and reviewed migrations, not against `main` alone.
+- No approved Supabase test environment or role test accounts were available. Manual cases below are **Not yet executed**; no production data was used.
+- Focused source-level tests on the PR #131 implementation passed: `npm run test:products` (7/7) and `node --test tests/customer-form.test.mjs tests/customer-list.test.mjs` (6/6). These do not replace browser/database testing. A broader test run had failures; see the separately submitted bug report task.
+
+## Test data and preconditions
+
+Use an approved development/test database and disposable accounts: an approved Admin, an approved Superadmin, and an approved User with the required Customer rights. Prepare active and inactive Customers, one active Customer with an active Sale, and more than 50 Customers for pagination. Do not apply migrations to production.
+
+| ID | Description | Preconditions | Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|---|
+| CUST-01 | Default Customer list | Approved Admin; at least two active Customers with different numbers and one inactive Customer. | Open `/customers` without query parameters. | Active Customers are shown in ascending Customer No. order. Manager columns include Status and Stamp; inactive records are not in the default Active list. | Not yet executed. | Not yet executed |
+| CUST-02 | Manager status filters and counts | Approved Admin; active and inactive Customers exist. | Select Active, Inactive, then All. Compare each list and count with the fixture records. | Each filter returns only the selected status; counts match the filtered search dataset; Inactive rows offer Restore. | Not yet executed. | Not yet executed |
+| CUST-03 | User cannot select inactive records | Approved User with `CUSTOMER` module access; an inactive Customer exists. | Open `/customers?status=Inactive`, then try `/customers?status=All`. | The User still receives Active records only; status, stamp, inactive rows, and Restore are not exposed. | Not yet executed. | Not yet executed |
+| CUST-04 | Search supported Customer fields | Customer fixtures differ by number, name, address, and pay terms. | Search separately by a unique fragment from each field; repeat with leading/trailing spaces. | Search matches Customer No., name, address, or pay terms; surrounding query whitespace does not change the result. | Not yet executed. | Not yet executed |
+| CUST-05 | Search special characters and empty results | Approved account with Customer list access. | Search for literal `%`, `_`, `*`, a quote, and a value with no matching Customer; clear each query. | Search input is treated as text, not as filter syntax; no-match results are clearly empty; clearing the query returns the filtered list. | Not yet executed. | Not yet executed |
+| CUST-06 | Pagination preserves filters | More than 50 Customers match a query; manager account. | Search, choose Inactive or All, move to Next, then Previous. | Pages contain no duplicate/missing records; selected search/status is retained and page navigation reflects the result count. | Not yet executed. | Not yet executed |
+| CUST-07 | Add Customer with valid and optional fields | Approved account with `CUSTOMER_ADD`; a unique test name. | Add a name with surrounding spaces, an address, and each supported pay term; save. Repeat with no address and no pay term. | Save succeeds; values are trimmed; Customer No. is assigned automatically and read-only; blank optional fields are stored/displayed as unspecified. | Not yet executed. | Not yet executed |
+| CUST-08 | Required fields and boundary validation | Approved account with `CUSTOMER_ADD`. | Submit a blank/whitespace name, a 101-character name, a 201-character address, and an unsupported pay term through the form/server action. | Invalid submissions are rejected with an error; no Customer row is created. Boundary values of 100 name characters and 200 address characters are accepted. | Not yet executed. | Not yet executed |
+| CUST-09 | Duplicate Customer name behavior | No unique-name rule is specified in the reviewed schema; use a test account. | Create two Customers with the same name but different addresses. | Both are saved with different generated Customer Nos.; duplicate names do not overwrite either record. Confirm this matches the business rule. | Not yet executed. | Not yet executed |
+| CUST-10 | Generated-number collision/concurrent create | Approved account with `CUSTOMER_ADD`; isolated test database. | Submit two valid create requests concurrently, then inspect the resulting Customer Nos. | Each saved row has a distinct generated Customer No.; neither request silently overwrites another row. | Not yet executed. | Not yet executed |
+| CUST-11 | Edit an active Customer | Approved account with `CUSTOMER_EDIT`; active Customer exists. | Open Edit, change name/address/pay terms, save, and reload the list. | Changes persist; Customer No. remains unchanged and cannot be edited; list reflects saved values. | Not yet executed. | Not yet executed |
+| CUST-12 | Reject invalid or inactive edit | Approved account with `CUSTOMER_EDIT`; inactive Customer exists. | Submit whitespace/over-limit values; then attempt to edit the inactive Customer using a stale form/direct action. | Invalid values are rejected; inactive Customer is not changed; user receives an error and no success-shaped response. | Not yet executed. | Not yet executed |
+| CUST-13 | Delete blocked by active Sale | Approved account with `CUSTOMER_DELETE`; active Customer has an active Sale. | Request Mark Inactive through the Customer action; verify Customer and Sale records afterward. | Delete is blocked; Customer remains Active and the active Sale is unchanged; the user sees the active-related-record error. | Not yet executed. | Not yet executed |
+| CUST-14 | Load failure is not shown as an empty list | Approved account with Customer access; test environment can simulate a failed list request. | Cause the list request to fail, then reload after restoring service. | A visible error is shown instead of “No customers found”; no stale result is presented as a successful response. | Not yet executed. | Not yet executed |
+
+## Execution record
+
+Manual cases: **0 executed; 14 not yet executed**. Focused unit-test evidence is described above and covers only mocked source-level behavior. No screenshots, database queries against a live environment, or runtime results are claimed.
