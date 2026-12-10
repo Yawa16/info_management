@@ -237,6 +237,25 @@ script `supabase/tests/product_employee_reports.sql` checks that RLS stays
 enabled, the employee projection remains server-only, and all three report
 rights exist. The script is read-only and has not been run as part of this change.
 
+### S4-DEV-05 Top sales reports
+
+Top Customers, Top Products, and Top Sales use the existing server-only
+`sales_management` and `sales_detail_management` projections and the
+effective-dated `get_price_as_of` function. No schema migration is required.
+The read-only `supabase/tests/top_sales_reports.sql` verification checks RLS,
+view grants, effective-price support, and the three report rights.
+
+### S4-DEV-06 Transaction and customer balances
+
+The `20261210100500_balance_views.sql` migration creates server-only transaction
+and customer balance projections. It joins pre-aggregated sale totals to
+pre-aggregated active payment totals, then aggregates one transaction row per
+customer to avoid multiplying detail and payment records. It preserves base
+table RLS and grants view access only to `service_role`. Apply the migration
+after the S4-DEV-02 and S4-DEV-03 sources. The read-only
+`supabase/tests/balance_views.sql` script verifies RLS, view grants, and the
+existing Sales module authorization prerequisite.
+
 ### S4-DEV-02 Sale detail lines
 
 The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on
@@ -245,6 +264,17 @@ server-only Add, Edit, and Delete RPCs that check the independent Sale Detail
 rights. The RPCs validate active sales, products, quantities, and effective
 PRICEHIST prices. The `supabase/tests/sale_detail_lines.sql` script verifies
 view exposure, RPC privileges, and right checks without changing business data.
+
+### S4-DEV-07 Sales and sale-detail soft delete and restore
+
+The `20261210100600_sales_delete_restore.sql` migration keeps RLS enabled and
+adds server-only sale-header status and sale-detail restore RPCs. Deleting or
+restoring a sale header does not change child detail lines or payments.
+Delete and restore operations update the applicable status/is_deleted
+compatibility column and the audit stamp. The read-only
+`supabase/tests/sales_delete_restore.sql` verification checks RLS, RPC grants,
+independent header/detail state changes, retained relationships, and
+manager-only restoration.
 
 ### Reset a local development database
 

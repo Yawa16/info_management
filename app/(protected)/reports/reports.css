@@ -8,6 +8,10 @@
 .reports-card:hover, .reports-card:focus-visible { border-color: #397e68; outline-color: #397e68; }
 .reports-card strong { color: #245b4b; }
 .report-tools { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.sales-report-filter-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.sales-report-filter-form label { display: grid; gap: 5px; color: #53605a; font-size: 12px; font-weight: 600; }
+.sales-report-filter-form input, .sales-report-filter-form select { min-height: 36px; padding: 7px 9px; border: 1px solid #dfe3dd; border-radius: 5px; background: white; color: inherit; }
+.sales-report-filter-form button { min-height: 36px; }
 .report-status-tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
 .report-status-tabs a { padding: 8px 0; color: #697571; font-size: 12px; text-decoration: none; }
 .report-status-tabs a.is-current { border-bottom: 2px solid #397e68; color: #245b4b; font-weight: 700; }
