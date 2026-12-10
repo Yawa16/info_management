@@ -67,7 +67,7 @@ test("Product Master List queries active-only prices effective by the report dat
   assert.equal(productSelect.args[0].includes("stamp"), false);
   assert.ok(calls.some((call) => call.table === "product" && call.method === "eq" && call.args[0] === "status" && call.args[1] === "Active"));
   assert.ok(calls.some((call) => call.table === "pricehist" && call.method === "eq" && call.args[0] === "status" && call.args[1] === "Active"));
-  assert.ok(calls.some((call) => call.table === "pricehist" && call.method === "lte" && call.args[0] === "eff_date" && call.args[1] === "2026-12-10"));
+  assert.ok(calls.some((call) => call.table === "pricehist" && call.method === "lte" && call.args[0] === "effdate" && call.args[1] === "2026-12-10"));
 });
 
 test("latest applicable price ignores future and inactive history", () => {
