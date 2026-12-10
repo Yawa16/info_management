@@ -21,10 +21,11 @@ function loadAction(relativePath, dependencies) {
       if (name === "node:crypto") {
         return { randomBytes: () => Buffer.alloc(32) };
       }
-      if (!(name in dependencies)) {
-        throw new Error(`Unexpected dependency: ${name}`);
+      if (name in dependencies) return dependencies[name];
+      if (name === "next/headers") {
+        return { headers: async () => ({ get: () => "https://hope.example" }) };
       }
-      return dependencies[name];
+      throw new Error(`Unexpected dependency: ${name}`);
     },
     console: { error() {} },
   });
