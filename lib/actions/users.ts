@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPasswordRecoveryRedirectUrl } from "@/lib/site-url";
 
 export type ApprovalState = {
   status: "idle" | "error" | "success";
@@ -300,7 +301,7 @@ export async function approvePendingUser(
   if (!actor) {
     return {
       status: "error",
-      message: "Sign in with an Admin or Superadmin account to approve users.",
+      message: "Sign in with an active Superadmin account to approve users.",
     };
   }
 
@@ -325,23 +326,26 @@ export async function approvePendingUser(
 
   if (
     !actorResult.data ||
-    actorResult.data.approval_status !== "approved" ||
+    !["active", "approved"].includes(actorResult.data.approval_status) ||
     actorResult.data.is_blocked ||
-    !["admin", "superadmin"].includes(actorResult.data.role)
+    actorResult.data.role !== "superadmin"
   ) {
     return {
       status: "error",
-      message: "Only an approved, unblocked Admin or Superadmin can approve users.",
+      message: "Only an active, unblocked Superadmin can approve users.",
     };
   }
 
   const { data: updatedUsers, error: updateError } = await adminClient
     .from("profiles")
-    .update({ approval_status: "approved" })
+    .update({
+      approval_status: "active",
+      must_change_password: true,
+    })
     .eq("id", targetUserId)
     .eq("role", "user")
     .eq("approval_status", "pending")
-    .select("id");
+    .select("id, email");
 
   if (updateError) {
     console.error("Unable to approve pending user.", {
@@ -364,11 +368,42 @@ export async function approvePendingUser(
     };
   }
 
+  let setupEmailSent = false;
+  const approvedEmail = updatedUsers[0].email;
+  if (typeof approvedEmail === "string" && approvedEmail.length > 0) {
+    try {
+      const { error: emailError } = await supabase.auth.resetPasswordForEmail(
+        approvedEmail,
+        { redirectTo: getPasswordRecoveryRedirectUrl() },
+      );
+      if (emailError) {
+        console.error("Approved user password setup email failed.", {
+          code: emailError.code,
+          message: emailError.message,
+          userId: targetUserId,
+        });
+      } else {
+        setupEmailSent = true;
+      }
+    } catch (error) {
+      console.error("Approved user password setup email request failed.", {
+        error,
+        userId: targetUserId,
+      });
+    }
+  } else {
+    console.error("Approved user has no email for password setup.", {
+      userId: targetUserId,
+    });
+  }
+
   revalidatePath("/users");
   revalidatePath("/dashboard");
   return {
     status: "success",
-    message: "User approved. They can now sign in to Hope.",
+    message: setupEmailSent
+      ? "User approved. A secure password setup link was sent to their email."
+      : "User approved, but the password setup email could not be sent. Ask them to use Forgot password on the login page.",
   };
 }
 

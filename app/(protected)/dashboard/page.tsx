@@ -1,21 +1,174 @@
 import Link from "next/link";
 import { requireApprovedUser } from "@/lib/auth/access";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import WorkspaceNav from "@/components/WorkspaceNav";
-export const dynamic="force-dynamic";
-export default async function DashboardPage(){
- const {user,role}=await requireApprovedUser(); const db=createSupabaseAdminClient();
- const tables=["customer","product","employee","sales","payment"] as const;
- const results=await Promise.all(tables.map(t=>db.from(t).select("*",{count:"exact",head:true}).eq("status","Active")));
- const labels=["Active customers","Active products","Employees","Sales transactions","Active payments"];
- const month=new Date(); month.setDate(1);
- const payments=await db.from("payment").select("amount").eq("status","Active").gte("pay_date",month.toISOString().slice(0,10));
- const paymentTotal=(payments.data??[]).reduce((n,r)=>n+Number(r.amount??0),0);
- const cards=labels.map((label,i)=>({label,value:i===4?paymentTotal.toLocaleString("en-PH",{style:"currency",currency:"PHP"}):(results[i].count??0).toLocaleString("en-PH"),error:i===4?payments.error?.message:results[i].error?.message}));
- const modules=[["Customers","/customer","Customer records, payment terms and active or inactive status."],["Products","/products","Product catalogue and effective-dated price history."],["Human Resources","/human-resources","Employees, jobs, departments and job history."],["Sales","/sales","Transactions, sale details and payments."],["Reports","/reports","Operational summaries and printable reports."],["User Management","/users","Approvals, account status and role administration."]];
- return <><WorkspaceNav email={user.email??""} role={role}/><main className="container" style={{paddingBlock:"40px 70px"}}>
- <p className="eyebrow">YOUR WORKSPACE</p><h1 style={{fontSize:38,margin:"8px 0"}}>Good work, in sync.</h1><p style={{color:"var(--muted)"}}>Welcome back{user.email?", "+user.email:""}. Here is your business overview.</p>
- <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:14,marginTop:26}}>{cards.map(c=><article key={c.label} style={{background:"#fff",border:"1px solid var(--line)",borderRadius:9,padding:20}}><p style={{color:"var(--muted)",fontSize:13,margin:0}}>{c.label}</p><strong style={{display:"block",fontSize:28,marginTop:12}}>{c.error?"Unavailable":c.value}</strong>{c.error?<small style={{color:"#a63232"}}>Could not load metric.</small>:null}</article>)}</div>
- <h2 style={{fontSize:22,marginTop:38}}>Workspace modules</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:14}}>{modules.filter(([title])=>title!=="User Management"||["admin","superadmin"].includes(role)).map(([title,href,desc])=><Link href={href} key={href} style={{background:"#fff",border:"1px solid var(--line)",borderRadius:9,padding:21}}><h3 style={{margin:"0 0 8px",fontSize:17}}>{title} <span style={{color:"#397e68"}}>↗</span></h3><p style={{color:"var(--muted)",fontSize:13,lineHeight:1.6,margin:0}}>{desc}</p></Link>)}</div>
- </main></>;
+import { MODULES } from "@/lib/auth/modules";
+import { getDashboardStats, getAccessSnapshot } from "@/lib/auth/permissions";
+import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
+
+export const dynamic = "force-dynamic";
+
+type Tile = {
+  key: string;
+  label: string;
+  icon: string;
+  href: string;
+  allowed: boolean;
+  hint: string;
+};
+
+function formatPayments(value: number | null) {
+  if (value === null) return "—";
+  return new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export default async function DashboardPage() {
+  const { role, user } = await requireApprovedUser();
+  const snapshot = (await getAccessSnapshot(user.id)) ?? {
+    role,
+    rightCodes: [],
+    moduleCodes: [],
+  };
+  const stats = await getDashboardStats(snapshot);
+  const firstName =
+    typeof user.user_metadata.first_name === "string"
+      ? user.user_metadata.first_name.trim()
+      : "";
+  const greetingName = firstName || user.email?.split("@")[0] || "there";
+  const isManager = isManagerRole(role);
+  const isSuperadmin = role === "superadmin";
+
+  const tiles: Tile[] = [
+    ...MODULES.map((module) => {
+      const allowed = canAccessModule(snapshot, module.key);
+      return {
+        key: module.key,
+        label: module.tileLabel,
+        icon: module.icon,
+        href: module.href,
+        allowed,
+        hint: "Ask an Admin to grant you access to this module",
+      };
+    }),
+    {
+      key: "users",
+      label: "Manage Users",
+      icon: "▣",
+      href: "/users",
+      allowed: isManager,
+      hint: "Only Admins and Superadmins can manage users",
+    },
+    ...(isSuperadmin
+      ? [
+          {
+            key: "system-settings",
+            label: "System Settings",
+            icon: "⚙",
+            href: "/system-settings",
+            allowed: true,
+            hint: "",
+          },
+        ]
+      : []),
+  ];
+  const metricCards = [
+    {
+      key: "customers",
+      label: "Total Customers",
+      value: stats.customers.value,
+      caption:
+        stats.customers.inactive === null ||
+        stats.customers.inactive === undefined
+          ? "Inactive count unavailable"
+          : `${stats.customers.inactive} inactive`,
+      allowed: canAccessModule(snapshot, "customers"),
+    },
+    {
+      key: "products",
+      label: "Products",
+      value: stats.products.value,
+      caption: stats.products.caption,
+      allowed: canAccessModule(snapshot, "products"),
+    },
+    {
+      key: "employees",
+      label: "Employees",
+      value: stats.employees.value,
+      caption: stats.employees.caption,
+      allowed: canAccessModule(snapshot, "human-resources"),
+    },
+    {
+      key: "sales",
+      label: "Active Sales",
+      value: stats.sales.value,
+      caption: "Active transactions",
+      allowed: canAccessModule(snapshot, "sales"),
+    },
+    {
+      key: "payments",
+      label: "Payments (MTD)",
+      value: formatPayments(stats.payments.value),
+      caption: stats.payments.caption,
+      allowed: canAccessModule(snapshot, "sales"),
+    },
+  ].filter((metric) => metric.allowed);
+
+  return (
+    <main className="erp-dashboard">
+      <header className="erp-page-heading dashboard-page-heading">
+        <h1>Dashboard</h1>
+      </header>
+
+      <section className="erp-welcome">
+        <h2>Welcome back, {greetingName}!</h2>
+        <p>
+          {isSuperadmin
+            ? "You have full system access. You can manage all modules and assign roles to any user."
+            : isManager
+              ? "Manage user accounts and access your available modules."
+              : "Your workspace is ready. Choose an available module to get started."}
+        </p>
+      </section>
+
+      <section aria-label="Business summary" className="erp-metric-grid">
+        {metricCards.map((metric) => (
+          <article className="erp-metric-card" key={metric.key}>
+            <p>{metric.label}</p>
+            <strong>
+              {metric.value === null ? "—" : metric.value}
+            </strong>
+            <small>{metric.caption}</small>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="quick-actions-title" className="erp-quick-actions">
+        <h2 id="quick-actions-title">Quick Actions</h2>
+        <div className="erp-quick-action-grid">
+          {tiles.map((tile) => {
+            return tile.allowed ? (
+              <Link className="erp-quick-action" href={tile.href} key={tile.key}>
+                <span aria-hidden="true">{tile.icon}</span>
+                {tile.label}
+              </Link>
+            ) : (
+              <button
+                aria-disabled="true"
+                className="erp-quick-action"
+                key={tile.key}
+                title={tile.hint}
+                type="button"
+                disabled
+              >
+                <span aria-hidden="true">{tile.icon}</span>
+                {tile.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+  );
 }

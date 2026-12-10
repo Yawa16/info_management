@@ -21,18 +21,18 @@ The source `HopeDB_audit.sql` uses PostgreSQL-specific syntax, so the project da
         └── seed.js
 ```
 
-The runner records applied migrations in `public.schema_migrations`.
-`001_create_hope_base_tables.sql` creates the ten guide tables, and
-`002_seed_hope_sample_data.sql` inserts the guide-based sample records.
-`003_create_user_management_schema.sql` adds roles, users, modules, rights,
-and permissions; `004_create_password_reset_token.sql` adds single-use,
-expiring password setup/reset tokens.
+The runner records migrations in `public.schema_migrations`. The DB Admin's
+previously applied migrations and the Customer migrations are included in
+`db/migrations`. `001_create_hope_base_tables.sql` creates the ten guide
+tables, and `002_seed_hope_sample_data.sql` inserts the guide-based sample
+records. `003_create_user_management_schema.sql` adds roles, users, modules,
+rights, and permissions; `004_create_password_reset_token.sql` adds
+single-use, expiring password setup/reset tokens.
+
 `007_customer_product_access.sql` adds server-enforced Customer, Product, and
 PRICEHIST access rules, safe read views, derived current prices, and
 physical-delete guards. It supports canonical and legacy Product/PRICEHIST
 column names without renaming columns used by foreign keys or audit triggers.
-`db/seeds/001_seed_hope_sample_data.sql` provides the same sample records for
-the repeatable seed command; it uses `ON CONFLICT DO NOTHING`.
 `008_customer_product_active_views.sql` adds the S2-DBA-01 compatibility views
 `v_customer_active`, `v_customer_admin`, `v_product_active`, and
 `v_product_admin`, plus Customer and Product status-count views. The views use
@@ -43,6 +43,9 @@ indexes and the active Price History lookup index.
 The dated Customer/Product compatibility migrations require the previously
 approved audit helper migration that defines `public.audit_record_change`;
 that prerequisite is not included in this Task 1-only change set.
+
+Four historical files use CRLF line endings to match their recorded
+checksums; `.gitattributes` preserves those endings across checkouts.
 
 ## Team database approach
 
@@ -172,7 +175,7 @@ This avoids changing the machine's execution policy. The same applies to the npm
 
 ### 6. Check and apply migrations
 
-Run:
+After the DB Admin confirms the target and reviews pending migrations, run:
 
 ```text
 npm run db:status
@@ -180,31 +183,8 @@ npm run db:migrate
 npm run db:status
 ```
 
-Expected first status output lists the pending migration files:
-
-```text
-Database: postgres (your-db-host)
-Migrations:
-  [pending] 001_create_hope_base_tables.sql
-  [pending] 002_seed_hope_sample_data.sql
-  [pending] 003_create_user_management_schema.sql
-  [pending] 004_create_password_reset_token.sql
-```
-
-Expected migrate output:
-
-```text
-Applying: 001_create_hope_base_tables.sql
-Applied: 001_create_hope_base_tables.sql
-Applying: 002_seed_hope_sample_data.sql
-Applied: 002_seed_hope_sample_data.sql
-Applying: 003_create_user_management_schema.sql
-Applied: 003_create_user_management_schema.sql
-Applying: 004_create_password_reset_token.sql
-Applied: 004_create_password_reset_token.sql
-```
-
-Expected final status shows all four files as applied. The runner creates
+The first status lists applied and pending files. After migration, status
+should show the reviewed files as applied. The runner creates
 `public.schema_migrations` if missing. It applies numbered SQL files in
 filename order, each in a transaction, and records the filename and SHA-256
 checksum in the same transaction. It fails if an applied migration's file is
@@ -219,66 +199,14 @@ npm run db:seed
 Expected output:
 
 ```text
-Running seed: 001_seed_hope_sample_data.sql
-Seed complete: 001_seed_hope_sample_data.sql
+No seed files found. Add idempotent SQL seeds when the schema is ready.
 ```
 
-This sample seed is safe to run repeatedly. The seed runner executes each
-seed file in its own transaction.
+There are no seed files yet. When added, seed files must be idempotent (for example, use `INSERT ... ON CONFLICT DO NOTHING`) and the seed runner executes each in its own transaction.
 
 ### 8. Verify the database
 
-In the Supabase dashboard, open **SQL Editor** and run
-`db/verification/verify_hope_sample_data.sql` from the repository. You can
-also run it with `psql` connected to the same development database:
-
-```text
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_hope_sample_data.sql
-```
-
-In PowerShell, use:
-
-```text
-psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_hope_sample_data.sql
-```
-
-Every `passed` value should be `true`; P-004 should have no current price and
-all foreign-key orphan counts should be zero. Expected row counts are
-employee 4, job 4, department 4, jobhistory 2, customer 5, product 5,
-pricehist 4, sales 4, salesdetail 8, and payment 0. Expected sale totals are
-T-001 234.50, T-002 140.00, T-003 510.00, with active sales totaling 884.50.
-
-The guide specifies T-001's detail rows, but not T-002/T-003 line composition;
-those lines were chosen to match the required totals using the sample prices.
-The guide also does not provide payment rows, so PAYMENT is empty. Audit
-objects (`audit_log`, `audit_user()`, triggers/functions, and active views)
-are deferred to Task 6.
-
-## Source SQL and guide differences
-
-- The source SQL uses legacy key formats such as `C0001`, `AD0001`, and
-  `TR000001`; sample rows use the guide's `C-001`, `E-001`, and `T-001`
-  formats. The schema key widths are widened to fit those IDs.
-- Source table/column names and some widths differ from the guide; the
-  migrations use clear snake_case names and widths that fit the guide's
-  displayed values, including `jobhistory.dept_code`.
-- The source uses a boolean `is_deleted`; the guide requires a constrained
-  `status` of `Active` or `Inactive`. Employee `sep_date` remains separate
-  from soft-delete status.
-- Source payment-term and product-unit vocabularies differ from the guide;
-  the checks and sample values use the guide's payment terms and units.
-- The task's required checks are applied for separation date, positive sales
-  quantity, nonnegative unit price, and positive payment amount. Derived
-  sales totals and current prices remain unstored.
-- The source's audit tables/functions/triggers and active views are not
-  copied; they are deferred to Task 6 so they can be built against the final
-  status/stamp design.
-
-The schema and seed migrations are forward-only. For a disposable development
-database, rollback by recreating the database with the guarded reset command,
-then rerun migrations. Never reset a shared or production database.
-
-To confirm migration tracking, run:
+In the Supabase dashboard, open **SQL Editor** and run:
 
 ```sql
 SELECT current_database();
@@ -288,8 +216,7 @@ ORDER BY filename;
 ```
 
 Expected: `current_database()` returns `postgres` (or the configured project
-database name); after migrations 001-004, the tracking query returns four
-filenames and 64-character SHA-256 checksums.
+database name). The second query lists the recorded migration history.
 
 ## Commands
 
@@ -311,8 +238,7 @@ Rollback for this setup is by recreating a disposable development database/proje
 ## Team migration rules
 
 - Never edit an applied migration; add a new numbered migration instead.
-- Keep each pull request focused on one task. When schema and sample-data
-  migrations are a single task, keep the related numbered files together.
+- Keep one migration per pull request.
 - Pull the latest branch before choosing a migration number.
 - Use zero-padded increasing numbers and snake_case, such as `001_create_customer.sql`.
 - If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration.

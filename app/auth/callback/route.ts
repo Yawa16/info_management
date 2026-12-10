@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getProfileAccess } from "@/lib/auth/access";
-import { getSiteUrl } from "@/lib/site-url";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -31,21 +33,33 @@ async function signOutAfterGoogleProfileFailure(
   }
 }
 
+async function signOutBeforePasswordSetup(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  userId: string,
+) {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Unable to sign out before password setup.", {
+      code: error.code,
+      message: error.message,
+      userId,
+    });
+  }
+}
+
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const googleFlow = requestUrl.searchParams.get("flow");
+  const isEmailRegistration = googleFlow === "email-registration";
+  const isManagedRegistration = googleFlow === "managed-registration";
   const isGoogleRegistration = googleFlow === "registration";
+  const isRegistrationFlow =
+    isEmailRegistration || isManagedRegistration || isGoogleRegistration;
   const isGoogleLogin = googleFlow === "login";
-  let siteOrigin: string;
-  try {
-    siteOrigin = getSiteUrl();
-  } catch (error) {
-    console.error("Email confirmation callback is not configured.", error);
-    return new NextResponse("Email confirmation is temporarily unavailable.", {
-      status: 500,
-    });
-  }
+  // Keep all post-auth redirects on the exact host that received the
+  // callback so the Supabase session cookies remain available to the browser.
+  const siteOrigin = requestUrl.origin;
   const nextPath = getSafeNextPath(
     requestUrl.searchParams.get("next"),
     siteOrigin,
@@ -192,6 +206,12 @@ export async function GET(request: NextRequest) {
 
     const access = await getProfileAccess(data.user.id);
     if (access.status !== "approved") {
+      if (access.status === "pending" && isRegistrationFlow) {
+        return NextResponse.redirect(
+          new URL("/approval-pending", siteOrigin),
+        );
+      }
+
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) {
         console.error("Unable to sign out account after email confirmation.", {
@@ -207,20 +227,22 @@ export async function GET(request: NextRequest) {
             ? "/login?notice=pending"
             : access.status === "blocked"
               ? "/login?notice=blocked"
-              : "/login?notice=unavailable",
+              : access.status === "rejected"
+                ? "/login?notice=rejected"
+                : "/login?notice=unavailable",
           siteOrigin,
         ),
       );
     }
 
-    return NextResponse.redirect(
-      new URL(
-        access.mustChangePassword
-          ? "/set-password"
-          : nextPath,
-        siteOrigin,
-      ),
-    );
+    if (requiresPasswordSetup(access)) {
+      await signOutBeforePasswordSetup(supabase, data.user.id);
+      return NextResponse.redirect(
+        new URL("/login?notice=password-setup", siteOrigin),
+      );
+    }
+
+    return NextResponse.redirect(new URL(nextPath, siteOrigin));
   } catch (error) {
     console.error("Unable to complete email confirmation callback.", error);
     return NextResponse.redirect(new URL(errorPath, siteOrigin));
