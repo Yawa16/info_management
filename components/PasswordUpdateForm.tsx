@@ -1,16 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { setInitialPassword, updatePassword } from "@/lib/actions/auth";
+import { updatePassword } from "@/lib/actions/auth";
 import { initialPasswordUpdateState } from "@/lib/actions/auth-types";
 
-export default function PasswordUpdateForm({
-  mode = "reset",
-}: {
-  mode?: "reset" | "first-login";
-}) {
+export default function PasswordUpdateForm() {
   const [state, formAction, isPending] = useActionState(
-    mode === "first-login" ? setInitialPassword : updatePassword,
+    updatePassword,
     initialPasswordUpdateState,
   );
 
@@ -43,11 +39,7 @@ export default function PasswordUpdateForm({
         />
       </div>
       <button className="button button-dark auth-submit" disabled={isPending}>
-        {isPending
-          ? "Updating…"
-          : mode === "first-login"
-            ? "Set Password"
-            : "Update Password"}
+        {isPending ? "Updating…" : "Update Password"}
       </button>
       <p
         className="auth-status"

@@ -85,8 +85,8 @@ export default function ApprovalPendingStatus() {
             : "Your account is pending approval."}
       </p>
       <span>
-        This page checks automatically. When your account is approved, you’ll
-        be taken to set your password.
+        This page checks automatically. After approval, we’ll email you a
+        secure link to set your password before you sign in.
       </span>
     </div>
   );

@@ -1,19 +1,14 @@
 import { redirect } from "next/navigation";
 import AuthLayout from "@/components/AuthLayout";
 import ApprovalPendingStatus from "@/components/ApprovalPendingStatus";
-import { getProfileAccess } from "@/lib/auth/access";
+import {
+  getProfileAccess,
+  requiresPasswordSetup,
+} from "@/lib/auth/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 async function redirectAfterSignOut(notice: string): Promise<never> {
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.error("Unable to sign out account from approval page.", {
-      code: error.code,
-      message: error.message,
-    });
-  }
-  redirect(`/login?notice=${notice}`);
+  redirect(`/auth/sign-out?notice=${notice}`);
 }
 
 export default async function ApprovalPendingPage() {
@@ -33,7 +28,10 @@ export default async function ApprovalPendingPage() {
 
   const access = await getProfileAccess(user.id);
   if (access.status === "approved") {
-    redirect(access.mustChangePassword ? "/set-password" : "/dashboard");
+    if (requiresPasswordSetup(access)) {
+      return redirectAfterSignOut("password-setup");
+    }
+    redirect("/dashboard");
   }
   if (access.status === "rejected") {
     return redirectAfterSignOut("rejected");

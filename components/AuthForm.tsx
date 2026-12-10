@@ -101,8 +101,8 @@ export default function AuthForm({
           <p>{registerState.message}</p>
           <span>
             Confirm your email if you received a verification link. After a
-            Superadmin approves your account, you’ll be taken to set your
-            password.
+            Superadmin approves your account, we’ll email you a secure link to
+            set your password.
           </span>
         </div>
       ) : (
@@ -231,7 +231,7 @@ export default function AuthForm({
           {isRegister && (
             <p className="form-note">
               New accounts start as a User. A Superadmin must approve your
-              account before you set a password and sign in.
+              account; after approval, we’ll email a secure password setup link.
             </p>
           )}
 

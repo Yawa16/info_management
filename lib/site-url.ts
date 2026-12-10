@@ -13,3 +13,10 @@ export function getSiteUrl() {
 
   return parsedUrl.origin;
 }
+
+export function getPasswordRecoveryRedirectUrl() {
+  return new URL(
+    "/auth/callback?flow=recovery&next=/reset-password/update",
+    getSiteUrl(),
+  ).toString();
+}

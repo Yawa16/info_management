@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireApprovedUser } from "@/lib/auth/access";
 import { hasRight } from "@/lib/auth/permissions";
+import { isManagerRole } from "@/lib/auth/rights-check";
 import { validateEmployeeForm } from "@/lib/human-resources/employee-form";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -97,6 +98,58 @@ export async function saveEmployee(
       return { status: "error", message: "Select an active Job and Department." };
     }
     return { status: "error", message: "Could not save this employee. Please refresh and try again." };
+  }
+
+  revalidatePath("/human-resources");
+  revalidatePath("/human-resources/employees");
+  return { status: "success" };
+}
+
+export async function deleteEmployee(employeeNo: string): Promise<EmployeeActionResult> {
+  const { user } = await requireApprovedUser();
+  if (typeof employeeNo !== "string" || !EMPLOYEE_NO_PATTERN.test(employeeNo)) {
+    return { status: "error", message: "Invalid employee number." };
+  }
+  if (!(await hasRight(user.id, "human-resources", "employee_delete"))) {
+    return { status: "error", message: "You do not have permission to delete employees." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("soft_delete_employee", {
+    p_actor_id: user.id,
+    p_emp_no: employeeNo.toUpperCase(),
+  });
+  if (error) {
+    console.error("Unable to delete employee.", { code: error.code, message: error.message });
+    if (error.message.includes("not found or already inactive")) {
+      return { status: "error", message: "This employee is no longer active. Refresh and try again." };
+    }
+    return { status: "error", message: "Could not delete this employee. Please try again." };
+  }
+
+  revalidatePath("/human-resources");
+  revalidatePath("/human-resources/employees");
+  return { status: "success" };
+}
+
+export async function restoreEmployee(employeeNo: string): Promise<EmployeeActionResult> {
+  const { user, role } = await requireApprovedUser();
+  if (typeof employeeNo !== "string" || !EMPLOYEE_NO_PATTERN.test(employeeNo)) {
+    return { status: "error", message: "Invalid employee number." };
+  }
+  if (!isManagerRole(role)) {
+    return { status: "error", message: "Only an Admin or Superadmin can restore employees." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("restore_employee", {
+    p_actor_id: user.id,
+    p_emp_no: employeeNo.toUpperCase(),
+  });
+  if (error) {
+    console.error("Unable to restore employee.", { code: error.code, message: error.message });
+    if (error.message.includes("not found or already active")) {
+      return { status: "error", message: "This employee is no longer inactive. Refresh and try again." };
+    }
+    return { status: "error", message: "Could not restore this employee. Please try again." };
   }
 
   revalidatePath("/human-resources");
