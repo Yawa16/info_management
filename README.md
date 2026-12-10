@@ -91,29 +91,34 @@ each Customer + Product pair. Users with `CUSTOMER_PRICE_ADD` can add a price;
 users with `CUSTOMER_PRICE_EDIT` can edit its effective date or amount; users
 with `CUSTOMER_PRICE_DELETE` can soft-delete the current price. Each server
 action checks the exact right, and its service-role-only RPC repeats the check
-for regular Users. Price records are stored in `customer_product_pricehist`,
-which has RLS enabled, no direct client access, and audit stamps attributed to
-the authenticated actor.
+for regular Users. Unit prices must be greater than zero (minimum `0.01`) in
+both forms, shared server validation, RPCs, and the database constraint. Price
+records are stored in `customer_product_pricehist`, which has RLS enabled, no
+direct client access, and audit stamps attributed to the authenticated actor.
 
 The DB Admin must review and apply these migrations in order to the approved
-development project before using the price actions:
+development project before using price actions:
 
 1. `db/migrations/20261130110000_customer_product_price_add.sql`
 2. `db/migrations/20261130120000_customer_product_price_edit.sql`
-3. `db/migrations/20261130130000_customer_product_price_delete.sql`
-4. `db/migrations/20261130140000_product_price_rights_consistency.sql`
+3. `db/migrations/20261206231500_customer_product_price_edit_positive.sql`
+4. `db/migrations/20261130130000_customer_product_price_delete.sql`
+5. `db/migrations/20261130140000_product_price_rights_consistency.sql`
 
-The final migration updates the existing Product price RPC checks. Do not apply
-these migrations to a shared project without DB Admin approval. After applying
-them, run the four SQL integration tests below on an approved test database;
-each script rolls back its changes:
+The positive-price migration updates an already-deployed Customer Edit RPC to
+reject zero prices before the table constraint is reached. The final migration
+updates the existing Product price RPC checks. Do not apply these migrations to
+a shared project without DB Admin approval. After applying them, run these SQL
+integration tests on an approved test database; each script rolls back its
+changes:
 
 - `supabase/tests/customer_product_price_rights.sql`
 - `supabase/tests/customer_product_price_edit_rights.sql`
 - `supabase/tests/customer_product_price_delete_rights.sql`
 - `supabase/tests/product_price_rights.sql`
 
-Run the full application test suite with `node --test tests/*.test.mjs`.
+Run focused application tests with
+`node --test tests\customer-price.test.mjs tests\product-price.test.mjs`.
 
 ### Customer delete and restore
 
@@ -300,6 +305,26 @@ Employee schema and existing `HR_EMPLOYEE_DELETE` right before applying it;
 `supabase/tests/employee_delete_restore.sql` rolls back its fixture and
 permission changes. Run the focused application tests with
 `npm run test:employees`.
+
+## Job list and CRUD
+
+The `/human-resources/jobs` page searches Job Code and Job Description. Users
+need the `HR_JOB_READ` right to view active jobs; Job Add, Edit, and Delete are
+checked by the server actions and their service-role-only database functions.
+Only Admins and Superadmins can view inactive jobs, status, and the latest
+stamp or restore a job. Delete changes status to Inactive and preserves the
+record. Job RLS remains enabled with no direct-client access policies; trusted
+server operations use the service-role client after authorization.
+
+The additive migrations seed the missing Job Read right and add the create/edit
+and status RPCs. `20261208001500_job_legacy_compatibility.sql` also exposes a
+service-role-only normalized read view and supports both the legacy Job columns
+(`jobcode`, `jobdesc`, `is_deleted`) and the normalized columns. For the live
+legacy schema, Job Code is limited to 4 characters and Job Description to 20.
+This preserves existing foreign keys and legacy clients while keeping RLS
+enabled on `job`.
+Run `supabase/tests/job_crud.sql` on an approved test database; it rolls back all
+Job and rights changes. Run the focused application tests with `npm run test:jobs`.
 
 ## Supabase scaffold
 

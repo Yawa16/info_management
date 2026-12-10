@@ -81,7 +81,7 @@ export default function CustomerProductPriceEditForm({
             Unit price
             <input
               defaultValue={price.unitPrice.toFixed(2)}
-              min="0"
+              min="0.01"
               name="unitPrice"
               required
               step="0.01"

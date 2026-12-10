@@ -18,6 +18,7 @@
     "test:product-price": "node --test tests/product-price.test.mjs",
     "test:products": "node --test tests/product-list.test.mjs tests/customer-list.test.mjs",
     "test:employees": "node --test tests/employee-list.test.mjs tests/employee-form.test.mjs tests/employee-actions.test.mjs tests/employee-status.test.mjs",
+    "test:jobs": "node --test tests/job-form.test.mjs tests/job-list.test.mjs tests/job-actions.test.mjs",
     "db:migrate": "node db/scripts/migrate.js migrate",
     "db:status": "node db/scripts/migrate.js status",
     "db:reset": "node db/scripts/migrate.js reset",
