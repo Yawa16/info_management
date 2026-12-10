@@ -79,11 +79,11 @@ export async function loadProductMasterList(
     for (let from = 0; ; from += PAGE_SIZE) {
       const result = await client
         .from("pricehist")
-        .select("prod_code,eff_date,unit_price,status")
-        .in("prod_code", batch)
-        .eq("status", "Active")
-        .lte("eff_date", asOfDate)
-        .order("eff_date", { ascending: false })
+        .select("prodcode,effdate,unitprice,is_deleted,stamp")
+        .in("prodcode", batch)
+        .eq("is_deleted", false)
+        .lte("effdate", asOfDate)
+        .order("effdate", { ascending: false })
         .range(from, from + PAGE_SIZE - 1)
         .overrideTypes<Record<string, unknown>[], { merge: false }>();
       if (result.error) {
