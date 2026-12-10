@@ -13,7 +13,7 @@ The source `HopeDB_audit.sql` uses PostgreSQL-specific syntax, so the project da
 ├── README.md
 └── db/
     ├── README.md
-    ├── migrations/       # numbered, forward-only PostgreSQL SQL files
+    ├── migrations/       # numbered/timestamped, forward-only PostgreSQL SQL files
     ├── seeds/            # repeatable, idempotent SQL seed files
     └── scripts/
         ├── lib.js
@@ -43,6 +43,45 @@ the repeatable seed command; it uses `ON CONFLICT DO NOTHING`.
 are still derived from the latest active `PRICEHIST` effective date at query
 time; no price column is stored. The migration also adds partial active-status
 indexes and the active Price History lookup index.
+`20261204000000_s2_dba_04_child_delete_checks.sql` adds catchable customer/product
+soft-delete guards, child-parent restore checks, read-only child-count helpers,
+and physical DELETE/TRUNCATE protection for Customer, Product, PRICEHIST,
+SALES, SALESDETAIL, and PAYMENT. It preserves PRICEHIST rows when a Product is
+soft-deleted and keeps the existing `audit_user()` stamp/audit triggers.
+`20261204020000_app_user_identity_compatibility.sql` lets the existing
+UUID-based server RPCs and email-based request context resolve to the same
+approved `app_user`, including the matching audit email.
+`20261203235900_customer_manual_number_replacement.sql` is a separate,
+forward-only replacement for the unavailable historical Customer-number
+source. It reasserts the deployed form functions and validates customer numbers
+on create while preserving the deployed edit validation. Supabase retained
+the function statements in `pg_stat_statements`, but not the original
+migration's exact file bytes; this replacement does not rewrite or stand in
+for the old ledger entry.
+`20261204010000_product_soft_delete_replacement.sql` is a separate,
+forward-only replacement for the mismatched Product soft-delete source.
+It reasserts the live Product delete/restore RPC behavior and does not change
+or rewrite the old migration ledger checksum.
+
+The Task 4 feature branch carries the exact S2-DBA-02 and S2-DBA-03 migration
+files (`009` and `010`) from their separate feature line because both
+filenames are already recorded in the shared development database. They are
+included unchanged so the migration runner can verify the existing ledger;
+do not bypass missing-file or checksum checks. Fifteen other applied
+migration sources were restored with hashes verified against the database
+ledger, including `20261129241000_product_price_legacy_active_guards.sql`.
+
+The Hope ERP Development ledger has two explicitly approved historical
+exceptions, recorded in `db/migration-history-reconciliation.json`: the
+recorded Product soft-delete checksum is malformed (63 characters), and the
+applied Customer manual-number source is unavailable. The migration runner
+accepts only these pinned records when their designated forward replacements
+match their pinned source checksums; it does not rewrite `schema_migrations`
+or suppress any other mismatch. The Customer and Product replacement
+migrations, `007`, `008`, the S2-DBA-04 migration, and its identity
+compatibility follow-up have been applied to the development database. Confirm
+the current ledger with `npm.cmd run db:status` before applying later
+migrations.
 
 ## Team database approach
 
@@ -337,6 +376,8 @@ Rollback for this setup is by recreating a disposable development database/proje
   migrations are a single task, keep the related numbered files together.
 - Pull the latest branch before choosing a migration number.
 - Use zero-padded increasing numbers and snake_case, such as `001_create_customer.sql`.
+  When extending an existing timestamp-named migration sequence, use
+  `YYYYMMDDHHMMSS_description.sql` so the new file sorts after its prerequisites.
 - If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration.
 - Do not add `BEGIN` or `COMMIT`; the runner wraps each migration and its tracking insert in one transaction.
 - Keep seeds idempotent. Seeds are not recorded in `schema_migrations`, so the runner may execute them again.

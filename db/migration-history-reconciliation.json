@@ -1,0 +1,24 @@
+{
+  "title": "Explicit reconciliation of two already-applied development migrations",
+  "entries": [
+    {
+      "filename": "20261123100000_product_soft_delete.sql",
+      "type": "checksum_defect",
+      "recordedChecksum": "3800c2197e030cfc47a48adbb80384344a44757474000a1bf40bee9375995af",
+      "sourceChecksums": [
+        "3800c2197e030cfc47a48addbb80384344a44757474000a1bf40bee9375995af"
+      ],
+      "replacementMigration": "20261204010000_product_soft_delete_replacement.sql",
+      "replacementChecksum": "c7c72c6b47f349ac1cb1cd0932d89a000470ffbfd7b4293aafe5fc25a88475db",
+      "reason": "The shared development ledger contains a 63-character checksum. The checked-in historical source has the pinned 64-character SHA-256; the replacement reasserts the deployed delete/restore RPCs."
+    },
+    {
+      "filename": "20261129250000_customer_manual_number.sql",
+      "type": "source_unavailable",
+      "recordedChecksum": "1cf25a8e0f36021749c62be77a4f7dece4dc19d3e842339c1c3a7778520335ff",
+      "replacementMigration": "20261203235900_customer_manual_number_replacement.sql",
+      "replacementChecksum": "2bc6b7997cf7ca5a7edd1f0c8c2de69fdbc6cd9a8456bb9da1178203ced3aef6",
+      "reason": "The applied source file is unavailable. Supabase pg_stat_statements retained the deployed Customer form function statements; the forward replacement reasserts their behavior without claiming to reproduce the original file."
+    }
+  ]
+}

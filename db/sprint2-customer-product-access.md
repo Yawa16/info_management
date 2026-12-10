@@ -11,6 +11,9 @@ existing schema and guide-based seed data.
 - The trusted backend starts each request transaction by setting
   `app.current_user` to the authenticated user's email, as documented for
   Task 6. Do not accept that identity from browser input.
+- The identity compatibility migration also resolves the auth UUID used by
+  existing server-only RPCs to that same approved application user and audit
+  email.
 - Application roles and grants are resolved through `app_user`,
   `v_user_effective_rights`, and the existing permission codes. Superadmin
   retains its existing implicit rights; Admin and User require explicit
@@ -63,6 +66,121 @@ Do not grant end users direct database credentials. A PostgreSQL custom
 setting is trusted only because the private backend sets it after
 authentication. Never let a browser choose the view role or transaction
 identity.
+
+## S2-DBA-04 delete and restore rules
+
+The approved rules are enforced by migration
+`20261204000000_s2_dba_04_child_delete_checks.sql`. They apply to direct SQL status
+updates as well as backend RPCs, so hiding a Delete/Restore button is not a
+security control.
+
+| Rule | Decision | Database behavior |
+| --- | --- | --- |
+| R1: Customer has Active SALES | Block delete | Raises SQLSTATE `P0401`; the message includes the active-sale count. |
+| R2: Customer has only Inactive SALES or no SALES | Allow delete | The Customer status changes only; linked history remains. |
+| R3: Product has Active SALESDETAIL lines | Block delete | Raises SQLSTATE `P0402`; the message includes the active-line count. |
+| R4: Product has only PRICEHIST rows | Allow delete | Price rows and their statuses are unchanged. Restoring the Product changes only Product status; it does not restore or cascade to prices. |
+| R5: Child restore has an inactive parent | Block restore | SALES requires an Active Customer; SALESDETAIL requires an Active SALES row and Product; PRICEHIST requires an Active Product; PAYMENT requires an Active SALES row. Restoring a parent never restores children automatically. |
+| R6: Physical DELETE or TRUNCATE | Block | Customer, Product, PRICEHIST, SALES, SALESDETAIL, and PAYMENT are protected by database triggers. |
+
+`count_customer_children(p_cust_no)` returns the number of Active SALES that
+block a Customer delete. `count_product_children(p_prod_code)` returns one row
+with `active_salesdetail_lines` (blocking) and `active_price_rows`
+(non-blocking, preserved history). Both helpers are read-only, require the
+matching delete right, and are intended for the backend/UI confirmation flow;
+the status-transition triggers remain authoritative.
+
+The backend should map `P0401` and `P0402` to friendly delete messages and
+`P0403` to a restore message. The helper counts are advisory: the database
+checks the same rules again during the write to cover changes between the
+confirmation dialog and the request. The triggers use the existing
+transaction-local `app.current_user` audit context; successful transitions
+continue to write `DELETED`/`RESTORED` stamps and audit-log rows.
+
+### Verification
+
+The Task 4 migration is applied to Hope ERP Development. Run the verifier with:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
+```
+
+The script creates any missing guide rows only inside its test transaction,
+then prints PASS/FAIL for the delete/restore rules (including Product RPC
+calls), child counts, email/UUID audit identity, and physical DELETE/TRUNCATE
+protection. It rolls back all fixture rows and audit entries and exits
+non-zero on any failure. The guide sales
+totals are T-001 `234.50`, T-002 `140.00`, and T-003 `510.00` (combined
+`884.50`). Because this development database also contains legacy sales, the
+test compares its full Active-sales total before and after; it does not claim
+that the legacy database's global total is `884.50`.
+
+### Guide gap and server responsibility
+
+The guide’s User views may show Delete buttons, but the server must refuse a
+delete when R1 or R3 applies and must refuse any restore disallowed by R5.
+The UI helper counts may improve the confirmation message but cannot
+authorize or guarantee the write. Physical deletes must not be exposed as an
+application operation.
+
+### Migration-history reconciliation
+
+The shared development ledger contains two narrowly pinned historical
+exceptions in `db/migration-history-reconciliation.json`: a 63-character
+checksum for the applied Product soft-delete migration, and an unavailable
+applied Customer manual-number source. The original Customer source could not
+be recovered; its forward replacement reasserts the deployed behavior
+observed in Supabase. The migration runner accepts only these exact recorded
+values when the designated replacement source checksum also matches. It
+does not modify `schema_migrations`; any unlisted mismatch still blocks.
+Migrations `007`, `008`, the Customer and Product replacements, and Task 4
+have now been applied, along with
+`20261204020000_app_user_identity_compatibility.sql`. `db:status` confirms the
+ledger is current.
+
+The Customer-number replacement verifier is rollback-only:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_customer_manual_number_replacement.sql
+```
+
+### Task 4 files and commands
+
+Added:
+
+- `db/migrations/009_s2_dba_02_price_as_of.sql` (restored unchanged)
+- `db/migrations/010_s2_dba_03_validation_constraints.sql` (restored unchanged)
+- `db/migrations/20261129241000_product_price_legacy_active_guards.sql` (restored unchanged)
+- `db/migrations/20261203235900_customer_manual_number_replacement.sql`
+- `db/migrations/20261204000000_s2_dba_04_child_delete_checks.sql`
+- `db/migrations/20261204010000_product_soft_delete_replacement.sql`
+- `db/migrations/20261204020000_app_user_identity_compatibility.sql`
+- `db/verification/verify_customer_manual_number_replacement.sql`
+- `db/verification/verify_s2_dba_04.sql`
+
+Updated:
+
+- `db/sprint2-customer-product-access.md`
+- `db/README.md`
+
+The migrations are already applied to the approved development database.
+Verify the ledger and Task 4 behavior with:
+
+```powershell
+npm.cmd run db:status
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_04.sql
+```
+
+Migration changes are forward-only. For a disposable development database,
+use the guarded `db:reset` workflow and rerun all migrations; never run reset
+or manually reverse this migration on the shared database. The verification
+script explicitly rolls back its changes.
+
+Suggested commit:
+
+```text
+feat(db): enforce customer and product child delete rules
+```
 
 ## Files and commands
 
@@ -148,22 +266,11 @@ ends with `ROLLBACK` and leaves no fixtures.
 
 ## Current environment validation status
 
-The configured development database has migrations 001-004 applied,
-migrations 005-006 with checksum mismatches, and migration 007 pending. The
-migration runner correctly refuses to continue when an already-applied
-migration's checksum differs. Do not edit or bypass migrations 005-006 to
-force this migration through. Resolve the pre-existing migration-history
-drift with the DB Admin or verify against a clean development database built
-from the canonical migrations.
-
-The configured database also does not currently contain the guide Product
-keys `P-001` through `P-005` (its product table contains legacy records under
-different keys), so the guide-price and sales-total assertions cannot pass
-there. The guarded verifier applies 007 and its assertions in a transaction,
-then rolls everything back; it does not repair migration history or persist
-schema/data changes. Record actual runtime output after the database has the
-guide seed and required test identities. Until then, the PASS lines above are
-expected output only, not a claim of runtime verification.
+Hope ERP Development has all migrations through the S2-DBA-04 identity
+compatibility follow-up applied, with the two documented history exceptions
+above. The rollback-only Task 4 verifier
+uses temporary guide fixtures because the shared database contains a larger
+legacy dataset; it leaves those fixtures and its audit events rolled back.
 
 Suggested commit message:
 
