@@ -73,6 +73,18 @@ interactive confirmation. It leaves database triggers enabled and preserves
 the registry for safe reseeding. Verification and screenshot queries are
 documented in `db/s2-dba-05-demo-data.md`.
 
+`20261206143000_s2_dba_06_search_indexes.sql` adds the Customer and Product
+`pg_trgm` GIN indexes when the extension is available. The development-only
+`npm run db:benchmark-search` command measures the search queries with
+rollback-only synthetic data; query shapes, pagination, measured plans,
+index trade-offs, and cleanup are documented in
+`db/s2-dba-06-search-performance.md`. The forward-only
+`20261206160000_dashboard_product_creation_count_replacement.sql` restores
+the deployed dashboard count function because its original applied migration
+source is unavailable. Migration history uses pinned, explicit reconciliation
+entries and stable LF checksums; existing `schema_migrations` records are not
+rewritten.
+
 The Task 4 feature branch carries the exact S2-DBA-02 and S2-DBA-03 migration
 files (`009` and `010`) from their separate feature line because both
 filenames are already recorded in the shared development database. They are

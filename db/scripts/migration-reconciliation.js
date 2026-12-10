@@ -5,6 +5,11 @@ function classifyMigrationHistory(files, applied, reconciliation) {
     if (entryByName.has(entry.filename)) {
       throw new Error(`Duplicate migration reconciliation entry: ${entry.filename}`);
     }
+    if (entry.type === "line_ending_only") {
+      entryByName.set(entry.filename, entry);
+      continue;
+    }
+
     const replacement = fileByName.get(entry.replacementMigration);
     if (!replacement) {
       throw new Error(
@@ -31,6 +36,13 @@ function classifyMigrationHistory(files, applied, reconciliation) {
 
     const entry = entryByName.get(file.filename);
     if (
+      entry?.type === "line_ending_only"
+      && record.checksum === entry.recordedChecksum
+      && file.checksum === entry.sourceChecksum
+      && file.crlfChecksum === entry.crlfChecksum
+    ) {
+      reconciled.push(entry);
+    } else if (
       entry?.type === "checksum_defect"
       && record.checksum === entry.recordedChecksum
       && entry.sourceChecksums.includes(file.checksum)
