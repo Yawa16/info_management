@@ -38,6 +38,42 @@ development project after confirmation from the DB Admin.
 
 Use `npm run typecheck` and `npm run build` to verify the project.
 
+## Department management
+
+The `/human-resources/departments` page uses the Production `public.department`
+columns `deptcode` (up to 3 characters), `deptname` (up to 20 characters),
+`is_deleted`, and `stamp`. Regular Users need the matching
+`HR_DEPARTMENT_ADD`, `HR_DEPARTMENT_EDIT`, or `HR_DEPARTMENT_DELETE` right;
+Admins and Superadmins manage departments directly.
+
+For projects using the Production `app_user` and `user_permission` schema,
+review and apply these migrations in order:
+
+1. `db/migrations/20261207100000_department_crud.sql`
+2. `db/migrations/20261207110000_app_user_compatibility.sql`
+3. `db/migrations/20261208001300_department_enable_rls.sql`
+
+The compatibility migration preserves the existing physical `profiles` and
+`user_rights` tables, including their foreign keys, policies, grants, and
+triggers, and synchronizes them with `app_user` and `user_permission`. It
+refuses to proceed when matching account or rights data conflicts; reconcile
+those rows explicitly rather than automatically changing roles or grants.
+Review the migration against the target schema before applying it.
+The Hope ERP Development preflight found a matching account whose profile role
+was Admin while its `app_user` role was Superadmin; the data owner reconciled
+that mismatch before the compatibility migration was applied.
+The Department RLS migration enables RLS without direct-client policies; the
+Department page and actions use the server-side service-role client after
+authorization checks. Direct `anon` and `authenticated` table access is denied.
+After these migrations, run `supabase/tests/department_crud.sql`; it exercises
+authorization and create/edit/deactivate/restore behavior in a transaction
+that rolls back its changes. Run `supabase/tests/app_user_compatibility.sql` to
+verify account and permission synchronization; it also rolls back its changes.
+The rollback-only Department and compatibility tests use an active User when
+one exists; otherwise they temporarily treat an active Superadmin as the User
+test account inside their transaction. That role change is not persisted.
+Run the focused application tests with
+`npm run test:departments`.
 ## Customer list
 
 The `/customers` page requires the DB Admin's `public.customer` schema with
