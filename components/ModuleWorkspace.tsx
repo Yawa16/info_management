@@ -58,5 +58,5 @@ export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
   </main>;
 }
 const inputStyle: CSSProperties = {width:"100%",minHeight:40,padding:"9px 10px",border:"1px solid #dfe3dc",borderRadius:6,background:"#fff",color:"#202c29"};
-const thStyle: React.CSSProperties = {textAlign:"left",padding:"11px 10px",borderBottom:"1px solid #e9e9e2",color:"#697571",whiteSpace:"nowrap"};
-const tdStyle: React.CSSProperties = {padding:"12px 10px",borderBottom:"1px solid #eef0eb",verticalAlign:"top"};
+const thStyle: CSSProperties = {textAlign:"left",padding:"11px 10px",borderBottom:"1px solid #e9e9e2",color:"#697571",whiteSpace:"nowrap"};
+const tdStyle: CSSProperties = {padding:"12px 10px",borderBottom:"1px solid #eef0eb",verticalAlign:"top"};
