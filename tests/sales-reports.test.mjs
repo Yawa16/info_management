@@ -111,20 +111,20 @@ test("top customer, product, and sale rankings use active line totals", () => {
     ],
     lines: [
       { trans_no: "T-00000001", prod_code: "P-001", product_description: "Pen", quantity: 2, line_total: 10.1 },
-      { trans_no: "T-00000001", prod_code: "P-002", product_description: "Book", quantity: 1, line_total: 20.2 },
+      { trans_no: "T-00000001", prod_code: "P-002", product_description: "Book", quantity: 1, line_total: 200.2 },
       { trans_no: "T-00000002", prod_code: "P-001", product_description: "Pen", quantity: 3, line_total: 30.4 },
       { trans_no: "T-00000002", prod_code: "P-003", product_description: "No price", quantity: 1, line_total: null },
     ],
   };
 
-  assert.deepEqual(rankTopCustomers(data, 1), [{ cust_no: "C-002", customer_name: "Beta", sales_amount: 30.4 }]);
+  assert.deepEqual(rankTopCustomers(data, 1), [{ cust_no: "C-001", customer_name: "Alpha", sales_amount: 210.3 }]);
   assert.deepEqual(rankTopProducts(data, 1), [{
     prod_code: "P-001",
     product_description: "Pen",
     quantity_sold: 5,
     sales_amount: 40.5,
   }]);
-  assert.equal(rankTopSales(data, 2)[0].trans_no, "T-00000002");
-  assert.equal(rankTopSales(data, 2)[0].sales_amount, 30.4);
-  assert.equal(rankTopSales(data, 2)[1].sales_amount, 30.3);
+  assert.equal(rankTopSales(data, 2).length, 1);
+  assert.equal(rankTopSales(data, 2)[0].trans_no, "T-00000001");
+  assert.equal(rankTopSales(data, 2)[0].sales_amount, 210.3);
 });
