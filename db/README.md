@@ -216,6 +216,27 @@ customer/employee references, and assigns unique transaction numbers. The
 and RPC permissions without changing business data. Apply and verify these
 files only on an approved test database after the prerequisite sales migrations.
 
+### S4-DEV-03 Payments
+
+The `20261210100400_payment_recording.sql` migration keeps RLS enabled on
+Payment, exposes payment history and Active-payment totals to the trusted
+server, and adds a server-only RPC that validates the actor's Add Sale right,
+an Active transaction, a unique official receipt number, a valid payment date,
+and a positive amount. The database audit-stamp trigger generates the latest
+action stamp. Payment history is retained; recording a payment does not modify
+Sales or SalesDetail rows. The `supabase/tests/payment_recording.sql` script
+checks RLS, server-only view/RPC access, rights enforcement, and that totals
+are derived from Active payment rows without changing business data.
+
+### S4-DEV-02 Sale detail lines
+
+The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on
+Sales and SalesDetail, adds the role-visible sale-detail projection, and adds
+server-only Add, Edit, and Delete RPCs that check the independent Sale Detail
+rights. The RPCs validate active sales, products, quantities, and effective
+PRICEHIST prices. The `supabase/tests/sale_detail_lines.sql` script verifies
+view exposure, RPC privileges, and right checks without changing business data.
+
 ### Reset a local development database
 
 Reset permanently deletes all data. It requires `ALLOW_DATABASE_RESET=true`, an exact `DEV_DATABASE_NAME` match, a target host of localhost or an exact hostname in `DEV_ALLOWED_HOSTS`, a separate maintenance `DATABASE_ADMIN_URL` on the same host and port, and an interactive terminal. The runner refuses production mode and non-interactive use.

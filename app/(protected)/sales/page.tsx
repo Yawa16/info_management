@@ -100,6 +100,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
             <thead>
               <tr>
                 <th scope="col">Transaction No</th>
+                <th scope="col">Payments</th>
                 <th scope="col">Sale Date</th>
                 <th scope="col">Customer</th>
                 <th scope="col">Employee</th>
@@ -110,7 +111,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
             <tbody>
               {result.sales.map((sale) => (
                 <tr key={sale.trans_no} className={sale.status === "Inactive" ? "sales-inactive" : undefined}>
-                  <td>{sale.trans_no}</td>
+                  <td>
+                    <Link href={`/sales/${encodeURIComponent(sale.trans_no)}`}>{sale.trans_no}</Link>
+                  </td>
+                  <td><Link href={`/sales/${encodeURIComponent(sale.trans_no)}/payments`}>View Payments</Link></td>
                   <td>{sale.sales_date ?? "—"}</td>
                   <td>{sale.customer_name ? `${sale.cust_no ?? ""} ${sale.customer_name}`.trim() : sale.cust_no ?? "—"}</td>
                   <td>{sale.employee_name ? `${sale.emp_no ?? ""} ${sale.employee_name}`.trim() : sale.emp_no ?? "—"}</td>
