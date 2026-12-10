@@ -3,11 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-export const initialCreateUserState: CreateUserState = {
-  status: "idle",
-  message: "",
-};
+import { getPasswordRecoveryRedirectUrl } from "@/lib/site-url";
 
 export type ApprovalState = {
   status: "idle" | "error" | "success";
@@ -20,6 +16,11 @@ export type CreateUserState = {
   fieldErrors?: Partial<
     Record<"firstName" | "lastName" | "email" | "temporaryPassword", string>
   >;
+};
+
+export const initialCreateUserState: CreateUserState = {
+  status: "idle",
+  message: "",
 };
 
 function getFormValue(formData: FormData, name: string) {
