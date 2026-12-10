@@ -10,5 +10,5 @@ export default async function Page(){
  if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
  const db=createSupabaseAdminClient();
  const result=await db.from("employee").select("*").order("emp_no",{ascending:true}).limit(500);
- return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Human Resources",description:"Manage employees, job titles, departments and effective-dated job history.",table:"employee",key:["emp_no"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Human Resources",description:"Manage employees, job titles, departments and effective-dated job history.",table:"employee",key:["emp_no"],fields,rows:(result.data??[]) as Record<string,unknown>[],error:result.error?.message??null}}/></>;
 }
