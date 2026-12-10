@@ -4,7 +4,7 @@ CREATE TABLE public.customer_product_pricehist (
   prod_code varchar(10) NOT NULL
     REFERENCES public.product (prod_code) ON DELETE RESTRICT,
   eff_date date NOT NULL,
-  unit_price numeric(10, 2) NOT NULL CHECK (unit_price >= 0),
+  unit_price numeric(10, 2) NOT NULL CHECK (unit_price > 0),
   status varchar(8) NOT NULL DEFAULT 'Active'
     CHECK (status IN ('Active', 'Inactive')),
   stamp varchar(80) NOT NULL
@@ -85,7 +85,7 @@ BEGIN
   IF p_eff_date IS NULL OR p_eff_date > CURRENT_DATE THEN
     RAISE EXCEPTION 'Price effective date cannot be in the future.';
   END IF;
-  IF p_unit_price IS NULL OR p_unit_price < 0 OR p_unit_price > 99999999.99 THEN
+  IF p_unit_price IS NULL OR p_unit_price <= 0 OR p_unit_price > 99999999.99 THEN
     RAISE EXCEPTION 'Invalid unit price.';
   END IF;
   IF actor_role = 'user' AND NOT EXISTS (
