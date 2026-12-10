@@ -89,6 +89,11 @@ test("restore requires a separately named and explicitly confirmed scratch datab
 });
 
 test("PostgreSQL client tools receive SSL settings and credentials only through environment", () => {
+  const savedCertificate = process.env.DATABASE_SSL_CA_CERT;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "database-ca-"));
+  const certificatePath = path.join(directory, "root.crt");
+  fs.writeFileSync(certificatePath, "test CA certificate", "utf8");
+  process.env.DATABASE_SSL_CA_CERT = certificatePath;
   const environment = postgresEnvironment(
     {
       host: "localhost",
@@ -98,16 +103,23 @@ test("PostgreSQL client tools receive SSL settings and credentials only through 
     },
     secret,
   );
-
-  assert.equal(environment.PGSSLMODE, "require");
+  assert.equal(environment.PGSSLMODE, "verify-full");
+  assert.equal(environment.PGSSLROOTCERT, certificatePath);
   assert.equal(environment.PGPASSWORD, secret);
   assert.equal(environment.PGHOST, "localhost");
+  fs.rmSync(directory, { recursive: true, force: true });
+  if (savedCertificate === undefined) delete process.env.DATABASE_SSL_CA_CERT;
+  else process.env.DATABASE_SSL_CA_CERT = savedCertificate;
 });
 
-test("database connections encrypt traffic and support optional CA verification", (t) => {
+test("database connections require a trusted CA certificate", (t) => {
   const savedCertificate = process.env.DATABASE_SSL_CA_CERT;
   delete process.env.DATABASE_SSL_CA_CERT;
-  assert.deepEqual(sslOptions(), { rejectUnauthorized: false });
+  assert.throws(() => sslOptions(), /DATABASE_SSL_CA_CERT/);
+  assert.throws(
+    () => postgresEnvironment({ host: "localhost", port: "5432", username: "backup-test", database: "hope_erp_dev" }, secret),
+    /DATABASE_SSL_CA_CERT/,
+  );
 
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "database-ca-"));
   t.after(() => {
@@ -136,6 +148,11 @@ test("database connections encrypt traffic and support optional CA verification"
 });
 
 test("PostgreSQL tool errors are visible without exposing connection details", async () => {
+  const savedCertificate = process.env.DATABASE_SSL_CA_CERT;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "database-ca-"));
+  const certificatePath = path.join(directory, "root.crt");
+  fs.writeFileSync(certificatePath, "test CA certificate", "utf8");
+  process.env.DATABASE_SSL_CA_CERT = certificatePath;
   const target = {
     host: "private-db-host",
     port: "5432",
@@ -146,15 +163,21 @@ test("PostgreSQL tool errors are visible without exposing connection details", a
   const detail = `${target.host} ${target.database} ${target.username} ${password}`;
   const script = `process.stderr.write(${JSON.stringify(detail)}); process.exit(2);`;
 
-  await assert.rejects(
-    runPostgresTool(process.execPath, ["-e", script], target, password),
-    (error) => {
-      assert.match(error.message, /failed \(exit 2\)/);
-      assert.match(error.message, /\[REDACTED\]/);
-      assert.doesNotMatch(error.message, /private-db-host|private-db-name|private-db-user|private-db-password/);
-      return true;
-    },
-  );
+  try {
+    await assert.rejects(
+      runPostgresTool(process.execPath, ["-e", script], target, password),
+      (error) => {
+        assert.match(error.message, /failed \(exit 2\)/);
+        assert.match(error.message, /\[REDACTED\]/);
+        assert.doesNotMatch(error.message, /private-db-host|private-db-name|private-db-user|private-db-password/);
+        return true;
+      },
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+    if (savedCertificate === undefined) delete process.env.DATABASE_SSL_CA_CERT;
+    else process.env.DATABASE_SSL_CA_CERT = savedCertificate;
+  }
 });
 
 test("database error output redacts URL credentials", () => {

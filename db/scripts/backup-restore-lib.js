@@ -21,6 +21,15 @@ function targetConnection() {
 
 function postgresEnvironment(target, password) {
   const certificateAuthority = process.env.DATABASE_SSL_CA_CERT;
+  if (!certificateAuthority) {
+    throw new Error(
+      "TLS verification refused: DATABASE_SSL_CA_CERT must contain the trusted database CA certificate.",
+    );
+  }
+  const certificatePath = path.resolve(certificateAuthority);
+  if (!fs.existsSync(certificatePath) || !fs.statSync(certificatePath).isFile()) {
+    throw new Error("TLS verification refused: DATABASE_SSL_CA_CERT does not point to a readable CA certificate.");
+  }
   return {
     ...process.env,
     PGHOST: target.host,
@@ -28,20 +37,25 @@ function postgresEnvironment(target, password) {
     PGUSER: target.username,
     PGPASSWORD: password,
     PGDATABASE: target.database,
-    PGSSLMODE: certificateAuthority ? "verify-full" : "require",
+    PGSSLMODE: "verify-full",
     PG_COLOR: "never",
-    ...(certificateAuthority ? { PGSSLROOTCERT: path.resolve(certificateAuthority) } : {}),
+    PGSSLROOTCERT: certificatePath,
   };
 }
 
 function sslOptions() {
   const certificateAuthority = process.env.DATABASE_SSL_CA_CERT;
   if (!certificateAuthority) {
-    return { rejectUnauthorized: false };
+    throw new Error(
+      "TLS verification refused: DATABASE_SSL_CA_CERT must contain the trusted database CA certificate.",
+    );
   }
-
+  const certificatePath = path.resolve(certificateAuthority);
+  if (!fs.existsSync(certificatePath) || !fs.statSync(certificatePath).isFile()) {
+    throw new Error("TLS verification refused: DATABASE_SSL_CA_CERT does not point to a readable CA certificate.");
+  }
   return {
-    ca: fs.readFileSync(path.resolve(certificateAuthority), "utf8"),
+    ca: fs.readFileSync(certificatePath, "utf8"),
     rejectUnauthorized: true,
   };
 }
