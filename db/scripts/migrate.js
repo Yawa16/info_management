@@ -1,5 +1,8 @@
+const crypto = require("node:crypto");
+const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline/promises");
+const reconciliation = require("../migration-history-reconciliation.json");
 const {
   createClient,
   databaseUrl,
@@ -9,6 +12,13 @@ const {
   quoteIdentifier,
   repoRoot,
 } = require("./lib");
+const {
+  baselineMigrationState,
+  classifyMigrationHistory,
+  cleanBaselineBootstrapAllowed,
+  freshBootstrapAllowed,
+  sameChecksum,
+} = require("./migration-reconciliation");
 
 const migrationsDirectory = path.join(repoRoot, "db", "migrations");
 const advisoryLockKey = 684219;
@@ -17,48 +27,105 @@ function recordsByFilename(result) {
   return new Map(result.rows.map((row) => [row.filename, row]));
 }
 
+function schemaBaseline() {
+  const definition = reconciliation.cleanBootstrap;
+  const contents = fs.readFileSync(path.join(repoRoot, definition.baselinePath), "utf8");
+  const checksum = crypto.createHash("sha256")
+    .update(contents.replace(/\r\n/g, "\n"), "utf8")
+    .digest("hex");
+  return { ...definition, checksum, contents };
+}
+
 async function migrationState(client, files) {
   await ensureMigrationTable(client);
   const appliedResult = await client.query(
     "SELECT filename, checksum, applied_at FROM public.schema_migrations ORDER BY filename",
   );
-  const applied = recordsByFilename(appliedResult);
-  const localNames = new Set(files.map((file) => file.filename));
-  const missing = [...applied.keys()].filter((filename) => !localNames.has(filename));
-  const mismatched = files.filter((file) => {
-    const record = applied.get(file.filename);
-    return record && record.checksum !== file.checksum;
-  });
-
-  return { applied, missing, mismatched };
+  const baseline = schemaBaseline();
+  const baselineState = baselineMigrationState(
+    files,
+    recordsByFilename(appliedResult),
+    baseline.markerFilename,
+    baseline.checksum,
+    baseline.coversThrough,
+  );
+  const historyReconciliation = baselineState.baseline
+    ? {
+      ...reconciliation,
+      entries: reconciliation.entries.filter(
+        (entry) => entry.filename > baseline.coversThrough
+          && (!entry.replacementMigration || entry.replacementMigration > baseline.coversThrough),
+      ),
+    }
+    : reconciliation;
+  const target = databaseUrl();
+  const allowFreshBootstrap = baselineState.baseline
+    ? false
+    : freshBootstrapAllowed(
+      baselineState.applied,
+      target,
+      process.env,
+      hostIsAllowedForReset(target.host),
+    );
+  const history = classifyMigrationHistory(
+    baselineState.files,
+    baselineState.applied,
+    historyReconciliation,
+    { allowFreshBootstrap },
+  );
+  return {
+    allFiles: files,
+    applied: baselineState.applied,
+    baseline: baselineState.baseline,
+    coveredFiles: baselineState.coveredFiles,
+    files: baselineState.files,
+    ...history,
+  };
 }
 
 function assertChecksumsUnchanged(state) {
   if (state.mismatched.length || state.missing.length) {
     const details = [
       ...state.mismatched.map((file) => `${file.filename}: checksum differs from the applied version`),
-      ...state.missing.map((filename) => `${filename}: applied migration is missing from db/migrations`),
+      ...state.missing.map((filename) => `${filename}: required migration source is missing locally or not recorded as applied`),
     ];
     throw new Error(
-      `Migration history does not match the repository:\n- ${details.join("\n- ")}\nRestore the original migration; never edit or remove an applied migration.`,
+      `Migration history does not match the repository:\n- ${details.join("\n- ")}\nRestore the original migration or add a specifically reviewed reconciliation entry; never silently skip an applied migration.`,
     );
   }
 }
 
 async function showStatus(client, files) {
-  const { applied, missing, mismatched } = await migrationState(client, files);
+  const state = await migrationState(client, files);
+  const { applied, baseline, coveredFiles, missing, mismatched, reconciled } = state;
+  const reconciledNames = new Set(reconciled.map((entry) => entry.filename));
   const connection = databaseUrl();
   console.log(`Database: ${connection.database} (${connection.host})`);
+  if (baseline) {
+    console.log(
+      `Schema baseline: ${baseline.markerFilename} (SHA-256 ${baseline.checksum}; covers through ${baseline.coversThrough})`,
+    );
+  }
   console.log("Migrations:");
-  if (files.length === 0 && missing.length === 0) {
+  for (const entry of reconciled) {
+    console.log(`  [reconciled] ${entry.filename}: ${entry.reason}`);
+  }
+  if (state.allFiles.length === 0 && missing.length === 0) {
     console.log("  No migration files found.");
   }
-  for (const file of files) {
+  const coveredNames = new Set(coveredFiles.map((file) => file.filename));
+  for (const file of state.allFiles) {
+    if (coveredNames.has(file.filename)) {
+      console.log(`  [baseline covered] ${file.filename}`);
+      continue;
+    }
     const record = applied.get(file.filename);
     if (!record) {
       console.log(`  [pending] ${file.filename}`);
-    } else if (record.checksum !== file.checksum) {
+    } else if (!sameChecksum(record.checksum, file.checksum) && !reconciledNames.has(file.filename)) {
       console.log(`  [checksum mismatch] ${file.filename}`);
+    } else if (!sameChecksum(record.checksum, file.checksum)) {
+      console.log(`  [applied; reconciled checksum] ${file.filename} (${record.applied_at.toISOString()})`);
     } else {
       console.log(`  [applied] ${file.filename} (${record.applied_at.toISOString()})`);
     }
@@ -72,12 +139,12 @@ async function showStatus(client, files) {
 async function applyMigrations(client, files) {
   const state = await migrationState(client, files);
   assertChecksumsUnchanged(state);
-  if (files.length === 0) {
-    console.log("No migration files found. schema_migrations is ready.");
+  if (state.files.length === 0) {
+    console.log("No pending migration files. schema_migrations is ready.");
     return;
   }
 
-  for (const file of files) {
+  for (const file of state.files) {
     await client.query("BEGIN");
     try {
       await client.query("SELECT pg_advisory_xact_lock($1)", [advisoryLockKey]);
@@ -86,7 +153,12 @@ async function applyMigrations(client, files) {
         [file.filename],
       );
       if (existing.rowCount > 0) {
-        if (existing.rows[0].checksum !== file.checksum) {
+        if (!sameChecksum(existing.rows[0].checksum, file.checksum)) {
+          if (state.reconciled.some((entry) => entry.filename === file.filename)) {
+            await client.query("COMMIT");
+            console.log(`Already applied (documented reconciliation): ${file.filename}`);
+            continue;
+          }
           throw new Error(
             `${file.filename} was applied with a different checksum. Restore the original migration; do not edit applied migrations.`,
           );
@@ -109,6 +181,147 @@ async function applyMigrations(client, files) {
       throw new Error(`Migration ${file.filename} failed: ${error.message}`, { cause: error });
     }
   }
+}
+
+async function assertCleanBaselineTarget(client, target) {
+  const roles = await client.query(`
+    SELECT role_name
+    FROM unnest(ARRAY['anon', 'authenticated', 'service_role', 'supabase_admin']::TEXT[]) AS role_name
+    WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name)
+  `);
+  if (roles.rowCount > 0) {
+    throw new Error(
+      `Clean baseline bootstrap requires Supabase roles: ${roles.rows.map((row) => row.role_name).join(", ")}.`,
+    );
+  }
+
+  const auth = await client.query(`
+    SELECT to_regclass('auth.users') IS NOT NULL
+      AND to_regprocedure('auth.uid()') IS NOT NULL
+      AND to_regprocedure('auth.role()') IS NOT NULL AS ready
+  `);
+  if (!auth.rows[0].ready) {
+    throw new Error(
+      "Clean baseline bootstrap requires auth.users and auth.uid() from the isolated Supabase Auth setup.",
+    );
+  }
+
+  const extension = await client.query(`
+    SELECT namespace.nspname
+    FROM pg_extension AS installed
+    JOIN pg_namespace AS namespace ON namespace.oid = installed.extnamespace
+    WHERE installed.extname = 'pg_trgm'
+  `);
+  if (extension.rowCount > 0 && extension.rows[0].nspname !== "public") {
+    throw new Error("Clean baseline bootstrap requires pg_trgm to be installed in the public schema.");
+  }
+
+  const ledger = await client.query(
+    "SELECT to_regclass('public.schema_migrations') IS NOT NULL AS exists",
+  );
+  if (ledger.rows[0].exists) {
+    const records = await client.query("SELECT count(*)::INTEGER AS count FROM public.schema_migrations");
+    if (records.rows[0].count !== 0) {
+      throw new Error("Clean baseline bootstrap refused: migration ledger is not empty.");
+    }
+  }
+
+  const objects = await client.query(`
+    SELECT
+      EXISTS (
+        SELECT 1
+        FROM pg_class AS relation
+        JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+        WHERE namespace.nspname = 'public'
+          AND relation.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+          AND relation.relname <> 'schema_migrations'
+          AND NOT EXISTS (
+            SELECT 1
+            FROM pg_depend AS dependency
+            JOIN pg_extension AS extension ON extension.oid = dependency.refobjid
+            WHERE dependency.classid = 'pg_class'::regclass
+              AND dependency.objid = relation.oid
+              AND dependency.refclassid = 'pg_extension'::regclass
+              AND dependency.deptype = 'e'
+          )
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM pg_proc AS routine
+        JOIN pg_namespace AS namespace ON namespace.oid = routine.pronamespace
+        WHERE namespace.nspname = 'public'
+          AND NOT EXISTS (
+            SELECT 1
+            FROM pg_depend AS dependency
+            WHERE dependency.classid = 'pg_proc'::regclass
+              AND dependency.objid = routine.oid
+              AND dependency.refclassid = 'pg_extension'::regclass
+              AND dependency.deptype = 'e'
+          )
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM pg_type AS type
+        JOIN pg_namespace AS namespace ON namespace.oid = type.typnamespace
+        WHERE namespace.nspname = 'public'
+          AND type.typname NOT IN ('schema_migrations', '_schema_migrations')
+          AND type.typtype <> 'p'
+          AND NOT EXISTS (
+            SELECT 1
+            FROM pg_depend AS dependency
+            WHERE dependency.classid = 'pg_type'::regclass
+              AND dependency.objid = type.oid
+              AND dependency.refclassid = 'pg_extension'::regclass
+              AND dependency.deptype = 'e'
+          )
+      ) AS has_objects
+  `);
+  if (objects.rows[0].has_objects) {
+    throw new Error(
+      `Clean baseline bootstrap refused: public schema in "${target.database}" is not empty.`,
+    );
+  }
+}
+
+async function bootstrapScratchFromBaseline(client, files) {
+  const target = databaseUrl();
+  cleanBaselineBootstrapAllowed(
+    target,
+    process.env,
+    hostIsAllowedForReset(target.host),
+  );
+  if (
+    !["localhost", "127.0.0.1", "::1"].includes(target.host)
+    && process.env.DATABASE_SSL !== "true"
+  ) {
+    throw new Error("Clean baseline bootstrap requires DATABASE_SSL=true for remote PostgreSQL.");
+  }
+  await assertCleanBaselineTarget(client, target);
+
+  const baseline = schemaBaseline();
+  await client.query("BEGIN");
+  try {
+    const ledger = await client.query(
+      "SELECT to_regclass('public.schema_migrations') IS NOT NULL AS exists",
+    );
+    if (ledger.rows[0].exists) {
+      await client.query("DROP TABLE public.schema_migrations");
+    }
+    console.log(`Applying clean schema baseline: ${baseline.baselinePath}`);
+    await client.query(baseline.contents);
+    await client.query("RESET ALL");
+    await ensureMigrationTable(client);
+    await client.query(
+      "INSERT INTO public.schema_migrations (filename, checksum) VALUES ($1, $2)",
+      [baseline.markerFilename, baseline.checksum],
+    );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw new Error(`Clean schema baseline failed: ${error.message}`, { cause: error });
+  }
+  console.log("Applied clean schema baseline and recorded its exact checksum.");
+  await applyMigrations(client, files);
 }
 
 async function resetDatabase() {
@@ -192,14 +405,18 @@ async function main() {
     return;
   }
 
-  if (!["migrate", "status"].includes(command)) {
-    throw new Error("Usage: npm run db:migrate | npm run db:status | npm run db:reset");
+  if (!["migrate", "status", "bootstrap-scratch"].includes(command)) {
+    throw new Error(
+      "Usage: npm run db:migrate | npm run db:status | npm run db:bootstrap-scratch | npm run db:reset",
+    );
   }
 
-  const files = migrationFiles(migrationsDirectory);
+  const files = migrationFiles(migrationsDirectory, reconciliation.allowedDuplicateNumbers);
   await withDatabase(async (client) => {
     if (command === "status") {
       await showStatus(client, files);
+    } else if (command === "bootstrap-scratch") {
+      await bootstrapScratchFromBaseline(client, files);
     } else {
       await applyMigrations(client, files);
     }

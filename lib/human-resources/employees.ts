@@ -67,7 +67,7 @@ export function employeeListOptions(
 function searchFilter(search: string) {
   const escaped = search.replace(/\\/g, "\\\\").replace(/[%_*]/g, "\\$&").replace(/"/g, '\\"');
   const pattern = `"%${escaped}%"`;
-  return ["emp_no", "last_name", "first_name", "gender"]
+  return ["emp_no", "last_name", "first_name", "gender_search"]
     .map((column) => `${column}.ilike.${pattern}`)
     .join(",");
 }
