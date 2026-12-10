@@ -8,5 +8,5 @@ const fields:Field[]=[{"name":"trans_no","label":"Transaction number","required"
 export default async function Page(){
  const {user,role}=await requireApprovedUser(); if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
  const db=createSupabaseAdminClient(); const result=await db.from("salesdetail").select("*").order("trans_no",{ascending:true}).limit(500);
- return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Sales Details",description:"Maintain product quantities on each sales transaction.",table:"salesdetail",key:["trans_no","prod_code"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Sales Details",description:"Maintain product quantities on each sales transaction.",table:"salesdetail",key:["trans_no","prod_code"],fields,rows:(result.data??[]) as Record<string,unknown>[],error:result.error?.message??null}}/></>;
 }
