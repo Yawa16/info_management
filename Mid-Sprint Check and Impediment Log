@@ -1,10 +1,149 @@
 
+# Sprint 4 Mid-Sprint Check and Impediment Log
 # Sprint 3 Mid-Sprint Check and Impediment Log
 
 ## 1. Overview
 
 | Details | Information |
 |---|---|
+| Sprint | Sprint 4 |
+| Prepared By | Scrum Master |
+| Review Date | [Enter date] |
+| Sprint Goal | [Enter agreed Sprint 4 goal] |
+| Report Status | Pending Review |
+
+## 2. Purpose
+
+This document records the team's progress during the middle of Sprint 4. It monitors task completion across all team roles, identifies delayed or at-risk activities, and documents impediments affecting the team's progress.
+
+The Scrum Master will coordinate with team members to address blockers, monitor unresolved issues, and ensure that the GitHub Project board accurately reflects the team's current status.
+
+## 3. Team Progress Review
+
+Review the progress of all Sprint 4 team members and their assigned responsibilities.
+
+| Team Member | Role | Assigned Tasks | Current Progress | Remarks |
+|---|---|---|---|---|
+| [Member 1] | Developer | [Task / Issue] | [Status] | [Remarks] |
+| [Member 2] | DB Admin | [Task / Issue] | [Status] | [Remarks] |
+| [Member 3] | Tester | [Task / Issue] | [Status] | [Remarks] |
+| [Member 4] | UI/UX | [Task / Issue] | [Status] | [Remarks] |
+
+*Add all team members and their assigned Sprint 4 tasks.*
+
+## 4. Task Status by Team Role
+
+### 4.1 Developer Tasks
+
+| Issue Number | Task Title | Assigned Developer | Status | Remarks |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Status] | [Remarks] |
+
+### 4.2 Database Administrator Tasks
+
+| Issue Number | Task Title | Assigned DB Admin | Status | Remarks |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Status] | [Remarks] |
+
+### 4.3 Tester Tasks
+
+| Issue Number | Task Title | Assigned Tester | Status | Remarks |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Status] | [Remarks] |
+
+### 4.4 UI/UX Tasks
+
+| Issue Number | Task Title | Assigned UI/UX Member | Status | Remarks |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Status] | [Remarks] |
+
+## 5. Delayed, Blocked, and At-Risk Issues
+
+Identify tasks that may affect Sprint 4 completion.
+
+| Issue Number | Task Title | Assigned Member | Issue Type | Reason / Details | Risk Level |
+|---|---|---|---|---|---|
+| [#Issue] | [Task title] | [Member] | [Delayed / Blocked / At Risk] | [Details] | [Low / Medium / High] |
+
+Risk Level Guidelines:
+
+- **Low:** Minor concern that is unlikely to affect sprint completion.
+- **Medium:** Issue may cause delays if not addressed.
+- **High:** Significant blocker that may prevent task completion or affect dependent tasks.
+
+## 6. Impediment Log
+
+Record reported blockers and their causes.
+
+| Date Reported | Issue Number | Impediment / Blocker | Reported Cause | Affected Member(s) / Tasks |
+|---|---|---|---|---|
+| [Date] | [#Issue] | [Description] | [Cause] | [Affected member or task] |
+
+If no impediments are reported, record that no blockers were identified during the review.
+
+## 7. Blocker Resolution and Coordination
+
+Document the actions coordinated to resolve reported impediments.
+
+| Issue Number | Required Action | Responsible Person | Support Needed | Resolution Status |
+|---|---|---|---|---|
+| [#Issue] | [Action] | [Member] | [Support needed] | [Pending / In Progress / Resolved] |
+
+The Scrum Master should coordinate with the affected members and relevant team roles to ensure that each blocker has an appropriate resolution action.
+
+## 8. Follow-Up on Unresolved Issues
+
+Monitor blockers that remain unresolved after the initial review.
+
+| Issue Number | Unresolved Impediment | Previous Action | Next Follow-Up | Responsible Person | Status |
+|---|---|---|---|---|---|
+| [#Issue] | [Description] | [Action taken] | [Date / Next step] | [Member] | Pending |
+
+Continue monitoring unresolved issues until they are resolved or appropriately escalated.
+
+## 9. GitHub Project Board Updates
+
+Update the GitHub Project board based on verified task progress.
+
+- Move started tasks to In Progress.
+- Move completed tasks awaiting approval to Review.
+- Move accepted tasks to Done.
+- Update task assignments when responsibilities change.
+- Keep delayed and blocked tasks visible.
+- Add relevant blocker details and follow-up actions to the corresponding issues.
+
+## 10. Mid-Sprint Findings
+
+### 10.1 Overall Progress
+
+[Summarize the progress of the team and its different roles.]
+
+### 10.2 Identified Concerns
+
+[Describe delayed tasks, blockers, dependencies, or other concerns.]
+
+### 10.3 Actions and Recommendations
+
+[Summarize the actions coordinated to address problems and keep Sprint 4 on schedule.]
+
+## 11. Verification Checklist
+
+- [ ] Progress of all Sprint 4 team members reviewed.
+- [ ] Developer tasks checked.
+- [ ] DB Admin tasks checked.
+- [ ] Tester tasks checked.
+- [ ] UI/UX tasks checked.
+- [ ] Delayed, blocked, and at-risk issues identified.
+- [ ] Impediments and their causes recorded.
+- [ ] Affected team members and tasks identified.
+- [ ] Resolution actions coordinated.
+- [ ] Unresolved issues scheduled for follow-up.
+- [ ] GitHub Project board updated.
+- [ ] Mid-sprint report prepared and shared with the team.
+
+## 12. Summary
+
+The Sprint 4 Mid-Sprint Check and Impediment Log provides an overview of team progress, task completion, and reported blockers. Through regular monitoring, coordination, and follow-up, the Scrum Master helps the team address difficulties early and maintain progress toward the Sprint 4 goal.
 | Sprint | Sprint 3 |
 | Prepared By | Scrum Master |
 | Review Date | [Enter date] |
