@@ -140,8 +140,20 @@ test("Job History reads require Employee Read and View Job History before queryi
     const result = await actions.loadEmployeeJobHistory("E-001");
     assert.equal(result.status, "error");
     assert.match(result.message, /permission/i);
+    assert.equal(Object.hasOwn(result, "rows"), false);
     assert.equal(calls.some((call) => call.table), false);
   }
+});
+
+test("unauthorized Job History reads return the authorization failure before validating request keys", async () => {
+  const { actions, calls } = actionHarness({ rights: ["employee_read"] });
+  const result = await actions.loadEmployeeJobHistory("../salary");
+
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    status: "error",
+    message: "You do not have permission to view Job History.",
+  });
+  assert.equal(calls.some((call) => call.table), false);
 });
 
 test("Job History loads active rows in ascending effective-date order for regular users", async () => {
