@@ -27,8 +27,22 @@ The runner records applied migrations in `public.schema_migrations`.
 `003_create_user_management_schema.sql` adds roles, users, modules, rights,
 and permissions; `004_create_password_reset_token.sql` adds single-use,
 expiring password setup/reset tokens.
+`007_customer_product_access.sql` adds server-enforced Customer, Product, and
+PRICEHIST access rules, safe read views, derived current prices, and
+physical-delete guards. It supports canonical and legacy Product/PRICEHIST
+column names without renaming columns used by foreign keys or audit triggers.
 `db/seeds/001_seed_hope_sample_data.sql` provides the same sample records for
 the repeatable seed command; it uses `ON CONFLICT DO NOTHING`.
+`008_customer_product_active_views.sql` adds the S2-DBA-01 compatibility views
+`v_customer_active`, `v_customer_admin`, `v_product_active`, and
+`v_product_admin`, plus Customer and Product status-count views. The views use
+`security_invoker` so table RLS remains authoritative. Current Product prices
+are still derived from the latest active `PRICEHIST` effective date at query
+time; no price column is stored. The migration also adds partial active-status
+indexes and the active Price History lookup index.
+The dated Customer/Product compatibility migrations require the previously
+approved audit helper migration that defines `public.audit_record_change`;
+that prerequisite is not included in this Task 1-only change set.
 
 ## Team database approach
 
@@ -54,13 +68,14 @@ In the project dashboard:
 2. In **Connect**, copy the PostgreSQL connection URI and note its host, port, and database name.
 3. Keep the existing project database owner password private. The DB admin should distribute a dedicated migration connection privately to approved maintainers rather than sharing the project owner's credentials.
 
-The HOPE tables have row-level security enabled without permissive policies.
-Add reviewed least-privilege policies before exposing them through Supabase
-Auth; never use the migration credential from application code. For a
-local-only alternative, an administrator creates a `hope_erp_dev` database
-owned by a dedicated migration role and creates a separate `hope_app` login
-with only `CONNECT` and schema `USAGE`; grant table/sequence access later,
-only as needed. Never use a PostgreSQL superuser as the application login.
+The HOPE tables have row-level security enabled. Migration 007 adds reviewed
+policies for Customer, Product, and PRICEHIST; other modules still need their
+own least-privilege policies before exposing them through an application.
+Never use the migration credential from application code. For a local-only
+alternative, an administrator creates a `hope_erp_dev` database owned by a
+dedicated migration role and creates a separate `hope_app` login with only
+`CONNECT` and schema `USAGE`; reviewed migrations grant required access only.
+Never use a PostgreSQL superuser as the application login.
 
 Expected result: the team admin can connect to the non-production PostgreSQL database using the private migration URL. No local PostgreSQL server installation is needed for the recommended hosted workflow. Optional local PostgreSQL server packages are available from the official [PostgreSQL downloads](https://www.postgresql.org/download/); use PostgreSQL 15 or newer if choosing the local alternative.
 
