@@ -30,6 +30,7 @@ class Query {
   select(...args) { this.calls.push({ table: this.table, method: "select", args }); return this; }
   eq(...args) { this.calls.push({ table: this.table, method: "eq", args }); return this; }
   is(...args) { this.calls.push({ table: this.table, method: "is", args }); return this; }
+  or(...args) { this.calls.push({ table: this.table, method: "or", args }); return this; }
   in(...args) { this.calls.push({ table: this.table, method: "in", args }); return this; }
   lte(...args) { this.calls.push({ table: this.table, method: "lte", args }); return this; }
   order(...args) { this.calls.push({ table: this.table, method: "order", args }); return this; }
@@ -81,10 +82,10 @@ test("latest applicable price ignores future and inactive history", () => {
 
 test("Active Employees separately filters separation date and record status", async () => {
   const { client, calls } = clientWith({ employee_management: [[]] });
-  await loadEmployeeReport(client, false, "All", false);
+  await loadEmployeeReport(client, false, "All", false, "2026-12-10");
 
   assert.ok(calls.some((call) => call.method === "eq" && call.args[0] === "status" && call.args[1] === "Active"));
-  assert.ok(calls.some((call) => call.method === "is" && call.args[0] === "sep_date" && call.args[1] === null));
+  assert.ok(calls.some((call) => call.method === "or" && call.args[0] === "sep_date.is.null,sep_date.gte.2026-12-10"));
   const select = calls.find((call) => call.method === "select");
   assert.equal(select.args[0].includes("status"), false);
   assert.equal(select.args[0].includes("stamp"), false);
