@@ -100,9 +100,8 @@ export default function AuthForm({
         <div className="register-success" role="status" aria-live="polite">
           <p>{registerState.message}</p>
           <span>
-            Confirm your email if you received a verification link. After a
-            Superadmin approves your account, we’ll email you a secure link to
-            set your password.
+            Confirm your email if prompted. A Superadmin must approve your
+            account before you can sign in with the password you created.
           </span>
         </div>
       ) : (
