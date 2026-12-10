@@ -33,7 +33,7 @@ export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
         <thead><tr>{[...fields.map(f=>f.label),"Status","Last activity","Actions"].map(h=><th key={h} style={thStyle}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((row,index)=><tr key={key.map(k=>row[k]).join("-") || index}>
           {fields.map(field=><td key={field.name} style={tdStyle}>{String(row[field.name] ?? "—")}</td>)}
-          <td style={tdStyle}><span style={{color:row.status==="Inactive"?"#a63232":"#397e68",fontWeight:700}}>{String(row.status ?? "Active")}</span></td>
+          <td style={tdStyle}><span style={{color:(row.status==="Inactive" || row.is_deleted===true)?"#a63232":"#397e68",fontWeight:700}}>{(row.status==="Inactive" || row.is_deleted===true) ? "Inactive" : "Active"}</span></td>
           <td style={tdStyle}>{String(row.stamp ?? "—")}</td>
           <td style={tdStyle}>
             <details><summary style={{cursor:"pointer",color:"#397e68",fontWeight:700}}>Edit</summary>
@@ -45,9 +45,9 @@ export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
               </form>
             </details>
             <form action={setErpRecordStatus} style={{marginTop:6}}>
-              <input type="hidden" name="table" value={table}/><input type="hidden" name="status" value={row.status==="Inactive"?"Active":"Inactive"}/>
+              <input type="hidden" name="table" value={table}/><input type="hidden" name="status" value={(row.status==="Inactive" || row.is_deleted===true) ? "Active" : "Inactive"}/>
               {key.map(k=><input key={k} type="hidden" name={`key_${k}`} value={String(row[k] ?? "")}/>)}
-              <button className="button button-secondary button-small" type="submit">{row.status==="Inactive"?"Restore":"Move to inactive"}</button>
+              <button className="button button-secondary button-small" type="submit">{(row.status==="Inactive" || row.is_deleted===true) ? "Restore" : "Move to inactive"}</button>
             </form>
           </td>
         </tr>)}</tbody>
