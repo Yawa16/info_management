@@ -22,7 +22,7 @@ Prerequisites:
 
 - Install PostgreSQL client tools (`pg_dump` and `pg_restore`) at the same major version as, or newer than, the source server and ensure them on `PATH`. Development runs PostgreSQL 17; the verified backup used PostgreSQL 18.6 clients.
 - Set `DATABASE_URL` to the intended Development database. Set `DATABASE_SSL=true`, `NODE_ENV=development`, `DEV_DATABASE_NAME` to the exact database name, and `DEV_ALLOWED_HOSTS` to the exact allowed host.
-- Backups include the `public` schema and required `pg_trgm` extension, not platform-managed schemas such as Supabase Auth. The scripts always encrypt database connections with TLS, do not pass the connection URL on the command line, and never print credentials. By default they use `sslmode=require`; set `DATABASE_SSL_CA_CERT` to a trusted server CA file to enable certificate and hostname verification (`verify-full` for `pg_dump`/`pg_restore`).
+- Backups include the `public` schema and required `pg_trgm` extension, not platform-managed schemas such as Supabase Auth. The scripts require TLS certificate and hostname verification, do not pass the connection URL on the command line, and never print credentials. Set `DATABASE_SSL_CA_CERT` to a readable, trusted server CA certificate file before running backup or restore; PostgreSQL client tools use `sslmode=verify-full`, and the Node.js client rejects untrusted certificates. The scripts refuse to connect when the CA file is missing or invalid.
 
 Create a timestamped custom-format dump and a row-count/RLS manifest:
 
