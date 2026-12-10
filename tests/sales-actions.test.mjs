@@ -17,7 +17,7 @@ function actionHarness(allowed, { rpcError = null, transactionNumber = "T-000000
   const calls = [];
   const dependencies = {
     "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
-    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" }, role: "admin" }) },
     "@/lib/auth/permissions": {
       hasRight: async (id, module, action) => {
         calls.push({ id, module, action });
@@ -25,6 +25,7 @@ function actionHarness(allowed, { rpcError = null, transactionNumber = "T-000000
       },
     },
     "@/lib/sales/form": { validateSaleForm },
+    "@/lib/auth/rights-check": { isManagerRole: (role) => role === "admin" || role === "superadmin" },
     "@/lib/supabase/admin": {
       createSupabaseAdminClient: () => ({
         rpc: async (name, args) => {
@@ -45,7 +46,7 @@ function actionHarness(allowed, { rpcError = null, transactionNumber = "T-000000
     },
     console,
   });
-  return { createSale: exports.createSale, calls };
+  return { createSale: exports.createSale, changeSaleStatus: exports.changeSaleStatus, calls };
 }
 
 test("Sale Add right is checked before validating or submitting the request", async () => {
@@ -99,4 +100,21 @@ test("invalid forms and RPC failures never report sale creation success", async 
   assert.equal(result.status, "error");
   assert.match(result.message, /no longer active/);
   assert.equal(failed.calls.some((call) => call.revalidate), false);
+});
+
+test("sale delete and restore call independent server-guarded RPC operations", async () => {
+  const remove = actionHarness(true);
+  assert.deepEqual({ ...(await remove.changeSaleStatus("T-00000001", "delete")) }, { status: "success" });
+  const deleteRpc = remove.calls.find((call) => call.name);
+  assert.equal(deleteRpc.name, "change_sale_status");
+  assert.deepEqual({ ...deleteRpc.args }, {
+    p_actor_id: "actor-id",
+    p_trans_no: "T-00000001",
+    p_operation: "delete",
+  });
+
+  const restore = actionHarness(true);
+  assert.deepEqual({ ...(await restore.changeSaleStatus("T-00000001", "restore")) }, { status: "success" });
+  const restoreRpc = restore.calls.find((call) => call.name);
+  assert.equal(restoreRpc.args.p_operation, "restore");
 });

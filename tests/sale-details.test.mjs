@@ -28,7 +28,7 @@ function actionHarness(rightAction, allowed, rpcError = null) {
   const calls = [];
   const dependencies = {
     "next/cache": { revalidatePath: (path) => calls.push({ revalidate: path }) },
-    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" } }) },
+    "@/lib/auth/access": { requireApprovedUser: async () => ({ user: { id: "actor-id" }, role: "admin" }) },
     "@/lib/auth/permissions": {
       hasRight: async (id, module, action) => {
         calls.push({ id, module, action });
@@ -36,6 +36,7 @@ function actionHarness(rightAction, allowed, rpcError = null) {
       },
     },
     "@/lib/sales/details": { validateSaleDetailForm },
+    "@/lib/auth/rights-check": { isManagerRole: (role) => role === "admin" || role === "superadmin" },
     "@/lib/supabase/admin": {
       createSupabaseAdminClient: () => ({
         rpc: async (name, args) => {
@@ -107,4 +108,19 @@ test("RPC failures and invalid delete keys never report success", async () => {
   const remove = actionHarness("sale_detail_delete", true);
   assert.equal((await remove.exports.deleteSaleDetail("bad", "P-00000001")).status, "error");
   assert.equal(remove.calls.some((call) => call.name), false);
+});
+
+test("manager-only detail restore calls the restore RPC only with valid keys", async () => {
+  const restore = actionHarness("sale_detail_delete", true);
+  assert.deepEqual({ ...(await restore.exports.restoreSaleDetail("T-00000001", "P-00000001")) }, { status: "success" });
+  const rpc = restore.calls.find((call) => call.name);
+  assert.equal(rpc.name, "restore_sale_detail");
+  assert.deepEqual({ ...rpc.args }, {
+    p_actor_id: "actor-id",
+    p_trans_no: "T-00000001",
+    p_prod_code: "P-00000001",
+  });
+
+  assert.equal((await restore.exports.restoreSaleDetail("bad", "P-00000001")).status, "error");
+  assert.equal(restore.calls.some((call) => call.name === "restore_sale_detail" && call.args.p_trans_no === "bad"), false);
 });

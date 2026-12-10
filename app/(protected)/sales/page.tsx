@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SaleForm from "@/components/SaleForm";
+import SaleStatusButton from "@/components/SaleStatusButton";
 import ListSearch from "@/components/ListSearch";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
@@ -24,6 +25,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const { snapshot } = await requireRight("sales");
   const isManager = isManagerRole(snapshot.role);
   const canAdd = canAccessModule(snapshot, "sales", "sale_add");
+  const canDelete = canAccessModule(snapshot, "sales", "sale_delete");
   const options = salesListOptions(isManager, await searchParams);
   let result;
   let customers: SaleCustomerOption[] = [];
@@ -77,7 +79,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           <h1>Sales</h1>
           <p>Find sales and create new transactions.</p>
         </div>
-        {canAdd && <SaleForm customers={customers} employees={employees} />}
+        <div className="sales-heading-actions">
+          {canAccessModule(snapshot, "sales") && <Link className="sales-add" href="/sales/balances">View Balances</Link>}
+          {canAdd && <SaleForm customers={customers} employees={employees} />}
+        </div>
       </header>
       <section className="sales-panel" aria-label="Sales list">
         <ListSearch search={options.search} label="Search sales" placeholder="Transaction, date, customer or employee" />
@@ -106,6 +111,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
                 <th scope="col">Employee</th>
                 <th scope="col">Total</th>
                 {isManager && <><th scope="col">Status</th><th scope="col">Stamp</th></>}
+                {(canDelete || isManager) && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -128,6 +134,13 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
                       <td><span className={`sales-status-badge ${sale.status === "Active" ? "sales-status-active" : "sales-status-inactive"}`}>{sale.status}</span></td>
                       <td>{sale.stamp ?? "—"}</td>
                     </>
+                  )}
+                  {(canDelete || isManager) && (
+                    <td>
+                      {sale.status === "Inactive"
+                        ? isManager && <SaleStatusButton transactionNumber={sale.trans_no} operation="restore" />
+                        : canDelete && <SaleStatusButton transactionNumber={sale.trans_no} operation="delete" />}
+                    </td>
                   )}
                 </tr>
               ))}

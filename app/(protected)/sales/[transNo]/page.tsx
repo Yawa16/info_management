@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SaleDetailForm from "@/components/SaleDetailForm";
 import SaleDetailDeleteButton from "@/components/SaleDetailDeleteButton";
+import SaleDetailRestoreButton from "@/components/SaleDetailRestoreButton";
 import { requireRight } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
 import { loadSaleDetails, saleDetailOptions, type SaleDetailStatusFilter } from "@/lib/sales/details";
@@ -27,12 +28,21 @@ export default async function SaleDetailsPage({
 
   try {
     const client = createSupabaseAdminClient();
+    const saleResultPromise = isManager
+      ? client
+          .from("sales_management")
+          .select("trans_no,sales_date,cust_no,customer_name,emp_no,employee_name,sale_total,status,stamp")
+          .eq("trans_no", transactionNumber)
+          .maybeSingle()
+      : client
+          .from("sales_management")
+          .select("trans_no,sales_date,cust_no,customer_name,emp_no,employee_name,sale_total")
+          .eq("trans_no", transactionNumber)
+          .eq("status", "Active")
+          .maybeSingle();
+
     const [saleResult, detailResult, productResult] = await Promise.all([
-      client
-        .from("sales_management")
-        .select("trans_no,sales_date,cust_no,customer_name,emp_no,employee_name,sale_total")
-        .eq("trans_no", transactionNumber)
-        .maybeSingle(),
+      saleResultPromise,
       loadSaleDetails(client, transactionNumber, isManager, options),
       canAdd
         ? client
@@ -53,7 +63,10 @@ export default async function SaleDetailsPage({
       customer_name: string | null;
       emp_no: string | null;
       employee_name: string | null;
+      status?: "Active" | "Inactive";
+      stamp?: string | null;
     };
+    const saleActive = !isManager || sale.status === "Active";
 
     const detailUrl = (status: SaleDetailStatusFilter) =>
       status === "Active"
@@ -69,7 +82,8 @@ export default async function SaleDetailsPage({
             <p>{sale.sales_date ?? "No sale date"} · {sale.customer_name ?? sale.cust_no ?? "Unknown customer"} · {sale.employee_name ?? sale.emp_no ?? "Unknown employee"}</p>
             <p><Link href={`/sales/${encodeURIComponent(transactionNumber)}/payments`}>View payment history</Link></p>
           </div>
-          {canAdd && <SaleDetailForm transactionNumber={transactionNumber} products={productResult.data ?? []} />}
+          {isManager && <p>{sale.status} · {sale.stamp ?? "—"}</p>}
+          {canAdd && saleActive && <SaleDetailForm transactionNumber={transactionNumber} products={productResult.data ?? []} />}
         </header>
         <section className="sales-panel" aria-label="Sale detail lines">
           {detailResult.counts && (
@@ -95,7 +109,7 @@ export default async function SaleDetailsPage({
                   <th scope="col">Unit Price</th>
                   <th scope="col">Line Total</th>
                   {isManager && <><th scope="col">Status</th><th scope="col">Stamp</th></>}
-                  {(canEdit || canDelete) && <th scope="col">Actions</th>}
+                  {(canEdit || canDelete || isManager) && <th scope="col">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -111,17 +125,20 @@ export default async function SaleDetailsPage({
                         <td>{line.stamp ?? "—"}</td>
                       </>
                     )}
-                    {(canEdit || canDelete) && (
+                    {(canEdit || canDelete || isManager) && (
                       <td>
-                        {canEdit && line.status !== "Inactive" && (
+                        {saleActive && canEdit && line.status !== "Inactive" && (
                           <SaleDetailForm
                             transactionNumber={transactionNumber}
                             products={productResult.data ?? []}
                             line={{ prod_code: line.prod_code, quantity: Number(line.quantity) }}
                           />
                         )}
-                        {canDelete && line.status !== "Inactive" && (
+                        {saleActive && canDelete && line.status !== "Inactive" && (
                           <SaleDetailDeleteButton transactionNumber={transactionNumber} productCode={line.prod_code} />
+                        )}
+                        {saleActive && isManager && line.status === "Inactive" && (
+                          <SaleDetailRestoreButton transactionNumber={transactionNumber} productCode={line.prod_code} />
                         )}
                       </td>
                     )}
