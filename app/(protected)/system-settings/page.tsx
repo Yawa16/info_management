@@ -7,7 +7,8 @@ export default async function SystemSettingsPage() {
   return (
     <main className="erp-module-page">
       <h1>System Settings</h1>
-      <p>System-wide settings for the Superadmin will be added in a later task.</p>
+      <p>Manage system-wide information and auditing.</p>
+      <p><Link className="erp-back" href="/audit-log">Open Audit Log Viewer</Link></p>
       <Link className="erp-back" href="/dashboard">
         Back to Dashboard
       </Link>

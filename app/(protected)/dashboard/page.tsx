@@ -55,6 +55,15 @@ export default async function DashboardPage() {
     ...(isSuperadmin
       ? [
           {
+            key: "audit-log",
+            label: "Audit Log",
+            icon: "◷",
+            href: "/audit-log",
+            allowed: true,
+            stat: undefined,
+            hint: "",
+          },
+          {
             key: "system-settings",
             label: "System Settings",
             icon: "⚙",
