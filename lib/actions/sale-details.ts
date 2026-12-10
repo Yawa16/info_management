@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireApprovedUser } from "@/lib/auth/access";
 import { hasRight } from "@/lib/auth/permissions";
+import { isManagerRole } from "@/lib/auth/rights-check";
 import { validateSaleDetailForm } from "@/lib/sales/details";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -86,6 +87,36 @@ export async function deleteSaleDetail(
   if (error) {
     console.error("Unable to delete sale detail.", { code: error.code, message: error.message });
     return { status: "error", message: "Could not delete this sale detail. Please try again." };
+  }
+  revalidatePath(`/sales/${transactionNumber}`);
+  revalidatePath("/sales");
+  return { status: "success" };
+}
+
+export async function restoreSaleDetail(
+  transactionNumber: string,
+  productCode: string,
+): Promise<SaleDetailResult> {
+  const { user, role } = await requireApprovedUser();
+  if (!isManagerRole(role)) {
+    return { status: "error", message: "Only an Admin or Superadmin can restore sale details." };
+  }
+  if (!/^T-[0-9]{1,8}$/.test(transactionNumber)
+    || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,9}$/.test(productCode)) {
+    return { status: "error", message: "Invalid Sale Detail key." };
+  }
+
+  const { error } = await createSupabaseAdminClient().rpc("restore_sale_detail", {
+    p_actor_id: user.id,
+    p_trans_no: transactionNumber,
+    p_prod_code: productCode.toUpperCase(),
+  });
+  if (error) {
+    console.error("Unable to restore sale detail.", { code: error.code, message: error.message });
+    if (error.message.includes("inactive") || error.message.includes("not found")) {
+      return { status: "error", message: "This line or its sale/product is inactive. Restore the required records first." };
+    }
+    return { status: "error", message: "Could not restore this sale detail. Please try again." };
   }
   revalidatePath(`/sales/${transactionNumber}`);
   revalidatePath("/sales");

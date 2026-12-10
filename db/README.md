@@ -265,6 +265,17 @@ rights. The RPCs validate active sales, products, quantities, and effective
 PRICEHIST prices. The `supabase/tests/sale_detail_lines.sql` script verifies
 view exposure, RPC privileges, and right checks without changing business data.
 
+### S4-DEV-07 Sales and sale-detail soft delete and restore
+
+The `20261210100600_sales_delete_restore.sql` migration keeps RLS enabled and
+adds server-only sale-header status and sale-detail restore RPCs. Deleting or
+restoring a sale header does not change child detail lines or payments.
+Delete and restore operations update the applicable status/is_deleted
+compatibility column and the audit stamp. The read-only
+`supabase/tests/sales_delete_restore.sql` verification checks RLS, RPC grants,
+independent header/detail state changes, retained relationships, and
+manager-only restoration.
+
 ### Reset a local development database
 
 Reset permanently deletes all data. It requires `ALLOW_DATABASE_RESET=true`, an exact `DEV_DATABASE_NAME` match, a target host of localhost or an exact hostname in `DEV_ALLOWED_HOSTS`, a separate maintenance `DATABASE_ADMIN_URL` on the same host and port, and an interactive terminal. The runner refuses production mode and non-interactive use.
