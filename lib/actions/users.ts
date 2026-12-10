@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getPasswordRecoveryRedirectUrl } from "@/lib/site-url";
+
+export const initialCreateUserState: CreateUserState = {
+  status: "idle",
+  message: "",
+};
 
 export type ApprovalState = {
   status: "idle" | "error" | "success";
@@ -330,7 +334,7 @@ export async function approvePendingUser(
     .from("profiles")
     .update({
       approval_status: "active",
-      must_change_password: true,
+      must_change_password: false,
     })
     .eq("id", targetUserId)
     .eq("role", "user")
@@ -358,42 +362,11 @@ export async function approvePendingUser(
     };
   }
 
-  let setupEmailSent = false;
-  const approvedEmail = updatedUsers[0].email;
-  if (typeof approvedEmail === "string" && approvedEmail.length > 0) {
-    try {
-      const { error: emailError } = await supabase.auth.resetPasswordForEmail(
-        approvedEmail,
-        { redirectTo: getPasswordRecoveryRedirectUrl() },
-      );
-      if (emailError) {
-        console.error("Approved user password setup email failed.", {
-          code: emailError.code,
-          message: emailError.message,
-          userId: targetUserId,
-        });
-      } else {
-        setupEmailSent = true;
-      }
-    } catch (error) {
-      console.error("Approved user password setup email request failed.", {
-        error,
-        userId: targetUserId,
-      });
-    }
-  } else {
-    console.error("Approved user has no email for password setup.", {
-      userId: targetUserId,
-    });
-  }
-
   revalidatePath("/users");
   revalidatePath("/dashboard");
   return {
     status: "success",
-    message: setupEmailSent
-      ? "User approved. A secure password setup link was sent to their email."
-      : "User approved, but the password setup email could not be sent. Ask them to use Forgot password on the login page.",
+    message: "User approved. They can now sign in with the password they chose during registration.",
   };
 }
 
