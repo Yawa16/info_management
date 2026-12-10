@@ -91,22 +91,55 @@ BEGIN
   EXECUTE format(
     'CREATE OR REPLACE VIEW public.employee_job_history_management
        WITH (security_invoker = true) AS
-     SELECT h.%I::text AS emp_no,
-            h.%I::date AS effective_date,
-            h.%I::text AS job_code,
+     WITH normalized_history AS (
+       SELECT h.%I::text AS emp_no,
+              h.%I::date AS effective_date,
+              h.%I::text AS job_code,
+              h.%I::text AS dept_code,
+              h.salary::numeric AS salary,
+              %s AS status,
+              h.stamp::text AS stamp
+         FROM public.jobhistory AS h
+     ),
+     current_history AS (
+       SELECT ranked_history.emp_no, ranked_history.effective_date, ranked_history.job_code
+         FROM (
+           SELECT normalized_history.emp_no,
+                  normalized_history.effective_date,
+                  normalized_history.job_code,
+                  row_number() OVER (
+                    PARTITION BY normalized_history.emp_no
+                    ORDER BY normalized_history.effective_date DESC,
+                             normalized_history.job_code,
+                             normalized_history.dept_code
+                  ) AS assignment_rank
+             FROM normalized_history
+            WHERE normalized_history.status = ''Active''
+              AND normalized_history.effective_date <= CURRENT_DATE
+         ) AS ranked_history
+        WHERE ranked_history.assignment_rank = 1
+     )
+     SELECT history.emp_no,
+            history.effective_date,
+            history.job_code,
             j.%I::text AS job_desc,
-            h.%I::text AS dept_code,
+            history.dept_code,
             d.%I::text AS dept_name,
-            h.salary::numeric AS salary,
-            %s AS status,
-            h.stamp::text AS stamp
-       FROM public.jobhistory AS h
-       LEFT JOIN public.job AS j ON j.%I = h.%I
-       LEFT JOIN public.department AS d ON d.%I = h.%I',
+            history.salary,
+            history.status,
+            history.stamp,
+            current_history.emp_no IS NOT NULL AS is_current
+       FROM normalized_history AS history
+       LEFT JOIN public.job AS j ON j.%I = history.job_code
+       LEFT JOIN public.department AS d ON d.%I = history.dept_code
+       LEFT JOIN current_history
+         ON current_history.emp_no = history.emp_no
+        AND current_history.effective_date = history.effective_date
+        AND current_history.job_code = history.job_code',
     history_employee_column, history_effective_column, history_job_column,
-    job_description_column, history_department_column, department_name_column,
-    history_status_expression, job_code_column, history_job_column,
-    department_code_column, history_department_column
+    history_department_column, history_status_expression,
+    job_description_column, department_name_column, job_code_column,
+    department_code_column
   );
   ALTER VIEW public.employee_job_history_management OWNER TO postgres;
 END;
