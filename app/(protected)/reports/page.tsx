@@ -20,7 +20,7 @@ export default async function ReportsPage(){
  const prodMap=new Map((products.data??[]).map(r=>[r.prod_code,r.description]));
  const saleMap=new Map((sales.data??[]).map(r=>[r.trans_no,r]));
  const custTotals=new Map<string,number>(); const prodTotals=new Map<string,number>(); const saleTotals=new Map<string,number>();
- for(const d of details.data??[]){const sale=saleMap.get(d.trans_no);if(!sale)continue;custTotals.set(sale.cust_no,(custTotals.get(sale.cust_no)??0)+Number(d.quantity));prodTotals.set(d.prod_code,(prodTotals.get(d.prod_code)??0)+Number(d.quantity));saleTotals.set(d.trans_no,(saleTotals.get(d.trans_no)??0)+Number(d.quantity));}
+ for(const d of details.data??[]){const sale=saleMap.get(d.trans_no);if(!sale||!sale.cust_no)continue;custTotals.set(sale.cust_no,(custTotals.get(sale.cust_no)??0)+Number(d.quantity));prodTotals.set(d.prod_code,(prodTotals.get(d.prod_code)??0)+Number(d.quantity));saleTotals.set(d.trans_no,(saleTotals.get(d.trans_no)??0)+Number(d.quantity));}
  const topCustomers=[...custTotals].sort((a,b)=>b[1]-a[1]).slice(0,10);
  const topProducts=[...prodTotals].sort((a,b)=>b[1]-a[1]).slice(0,10);
  const topSales=[...saleTotals].sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -34,7 +34,7 @@ export default async function ReportsPage(){
  <section style={panel}><h2>Active Employees</h2><SimpleTable headers={["Employee no.","Name","Hire date"]} rows={activeEmployees.map(e=>[e.emp_no,[e.first_name,e.last_name].filter(Boolean).join(" "),e.hire_date])}/></section>
  <section style={panel}><h2>All Employees</h2><SimpleTable headers={["Employee no.","Name","Hire date","Separation date","Status"]} rows={allEmployees.map(e=>[e.emp_no,[e.first_name,e.last_name].filter(Boolean).join(" "),e.hire_date,e.sep_date,e.status])}/></section>
  <section style={panel}><h2>Employee Job History</h2><p style={{color:"var(--muted)"}}>Open the effective-dated employee history register to review salary and department assignments.</p><Link href="/human-resources/job-history" className="button button-secondary">Open job history</Link></section>
- <section style={panel}><h2>Top Sales</h2><SimpleTable headers={["Transaction","Customer","Sales date","Quantity"]} rows={topSales.map(([id,n])=>{const sale=saleMap.get(id);return [id,custMap.get(sale?.cust_no)??sale?.cust_no??"",sale?.sales_date??"",n.toLocaleString()]})}/></section>
+ <section style={panel}><h2>Top Sales</h2><SimpleTable headers={["Transaction","Customer","Sales date","Quantity"]} rows={topSales.map(([id,n])=>{const sale=saleMap.get(id);return [id,custMap.get(sale?.cust_no??"")??sale?.cust_no??"",sale?.sales_date??"",n.toLocaleString()]})}/></section>
  </main></>;
 }
 function SimpleTable({headers,rows}:{headers:string[];rows:(string|number|null)[][]}){
