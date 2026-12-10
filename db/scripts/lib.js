@@ -50,7 +50,7 @@ function createClient(urlName = "DATABASE_URL") {
   });
 }
 
-function migrationFiles(directory) {
+function migrationFiles(directory, allowedDuplicateNumbers = {}) {
   if (!fs.existsSync(directory)) {
     throw new Error(`SQL directory does not exist: ${directory}`);
   }
@@ -62,7 +62,13 @@ function migrationFiles(directory) {
       const rightNumber = Number(right.match(/^\d+/)?.[0]);
       return leftNumber - rightNumber || (left < right ? -1 : left > right ? 1 : 0);
     });
-  const seenNumbers = new Set();
+  const filenamesByNumber = new Map();
+  const allowedGroups = new Map(
+    Object.entries(allowedDuplicateNumbers).map(([number, names]) => [
+      Number(number),
+      new Set(names),
+    ]),
+  );
 
   for (const filename of filenames) {
     if (!/^\d{3,}_[a-z0-9][a-z0-9_-]*\.sql$/.test(filename)) {
@@ -74,19 +80,36 @@ function migrationFiles(directory) {
     if (!Number.isSafeInteger(number)) {
       throw new Error(`SQL file number in "${filename}" is too large.`);
     }
-    if (seenNumbers.has(number)) {
+    const sameNumberFiles = filenamesByNumber.get(number) || new Set();
+    const allowedGroup = allowedGroups.get(number);
+    if (sameNumberFiles.size > 0 && !allowedGroup) {
       throw new Error(`Duplicate SQL file number "${number}". Choose a new unused number.`);
     }
-    seenNumbers.add(number);
+    sameNumberFiles.add(filename);
+    filenamesByNumber.set(number, sameNumberFiles);
+  }
+
+  for (const [number, names] of allowedGroups) {
+    const actualNames = filenamesByNumber.get(number);
+    if (
+      !actualNames
+      || actualNames.size !== names.size
+      || [...actualNames].some((filename) => !names.has(filename))
+    ) {
+      throw new Error(`Approved duplicate SQL file number "${number}" does not match its exact filenames.`);
+    }
   }
 
   return filenames.map((filename) => {
     const filePath = path.join(directory, filename);
     const contents = fs.readFileSync(filePath, "utf8");
+    const lfContents = contents.replace(/\r\n/g, "\n");
+    const crlfContents = lfContents.replace(/\n/g, "\r\n");
     return {
       filename,
       contents,
-      checksum: crypto.createHash("sha256").update(contents, "utf8").digest("hex"),
+      checksum: crypto.createHash("sha256").update(lfContents, "utf8").digest("hex"),
+      crlfChecksum: crypto.createHash("sha256").update(crlfContents, "utf8").digest("hex"),
     };
   });
 }

@@ -61,7 +61,7 @@ test("managers can filter record status and see separation date separately", asy
   for (const { request } of requests) {
     assert.equal(
       request.searchParams.get("or"),
-      '(emp_no.ilike."%Nguyen%",last_name.ilike."%Nguyen%",first_name.ilike."%Nguyen%",gender.ilike."%Nguyen%")',
+      '(emp_no.ilike."%Nguyen%",last_name.ilike."%Nguyen%",first_name.ilike."%Nguyen%",gender_search.ilike."%Nguyen%")',
     );
   }
 });
