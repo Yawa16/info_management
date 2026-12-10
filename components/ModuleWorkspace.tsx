@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { saveErpRecord, setErpRecordStatus } from "@/lib/actions/erp";
 
 export type Field = { name: string; label: string; type?: string; required?: boolean; options?: string[] };
@@ -8,7 +9,9 @@ function pretty(value: string) { return value.replaceAll("_", " ").replace(/\b\w
 
 export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
   const { title, description, table, key, fields, rows, error } = config;
+  const related = table === "product" || table === "pricehist" ? [["/products","Products"],["/products/prices","Price history"]] : table === "employee" || table === "job" || table === "department" || table === "jobhistory" ? [["/human-resources","Employees"],["/human-resources/jobs","Jobs"],["/human-resources/departments","Departments"],["/human-resources/job-history","Job history"]] : table === "sales" || table === "salesdetail" || table === "payment" ? [["/sales","Transactions"],["/sales/details","Sales details"],["/sales/payments","Payments"]] : [];
   return <main className="container" style={{ paddingBlock: "38px 70px" }}>
+    {related.length ? <nav style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20}}>{related.map(([href,label])=><Link key={href} href={href} className="button button-secondary button-small">{label}</Link>)}</nav> : null}
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:16, flexWrap:"wrap" }}>
       <div><p className="eyebrow">HOPE ERP / WORKSPACE</p><h1 style={{fontSize:34, margin:"8px 0"}}>{title}</h1><p style={{color:"var(--muted)", margin:0}}>{description}</p></div>
       <Link className="button button-secondary" href="/dashboard">Back to dashboard</Link>
@@ -54,6 +57,6 @@ export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
     </section>
   </main>;
 }
-const inputStyle: React.CSSProperties = {width:"100%",minHeight:40,padding:"9px 10px",border:"1px solid #dfe3dc",borderRadius:6,background:"#fff",color:"#202c29"};
+const inputStyle: CSSProperties = {width:"100%",minHeight:40,padding:"9px 10px",border:"1px solid #dfe3dc",borderRadius:6,background:"#fff",color:"#202c29"};
 const thStyle: React.CSSProperties = {textAlign:"left",padding:"11px 10px",borderBottom:"1px solid #e9e9e2",color:"#697571",whiteSpace:"nowrap"};
 const tdStyle: React.CSSProperties = {padding:"12px 10px",borderBottom:"1px solid #eef0eb",verticalAlign:"top"};
