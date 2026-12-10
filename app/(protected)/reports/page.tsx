@@ -34,6 +34,12 @@ const reports = [
     description: "Products ranked by quantity and sales amount.",
   },
   {
+    action: "employee_job_history",
+    href: "/reports/employee-job-history",
+    title: "Employee Job History",
+    description: "Employee assignments ordered by effective date, with salary restricted by HR permission.",
+  },
+  {
     action: "top_sales",
     href: "/reports/top-sales",
     title: "Top Sales",
