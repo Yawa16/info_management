@@ -4,6 +4,8 @@ import { MODULES } from "@/lib/auth/modules";
 import { getDashboardStats, getAccessSnapshot } from "@/lib/auth/permissions";
 import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
 
+export const dynamic = "force-dynamic";
+
 type Tile = {
   key: string;
   label: string;
@@ -89,6 +91,13 @@ export default async function DashboardPage() {
       value: stats.products.value,
       caption: stats.products.caption,
       allowed: canAccessModule(snapshot, "products"),
+    },
+    {
+      key: "employees",
+      label: "Employees",
+      value: stats.employees.value,
+      caption: stats.employees.caption,
+      allowed: canAccessModule(snapshot, "human-resources"),
     },
     {
       key: "sales",

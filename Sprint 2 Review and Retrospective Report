@@ -1,0 +1,123 @@
+
+# S2-SM-05 — Sprint 2 Review and Retrospective Report
+
+## 1. Overview
+
+This document presents the Sprint 2 review and retrospective. It evaluates the team's completed deliverables, identifies unfinished tasks, gathers feedback, and documents areas for improvement.
+
+The purpose is to assess the team's performance, review the progress of the Hope Inc. Website, and identify lessons that can be applied to future development activities.
+
+**Sprint:** Sprint 2  
+**Responsible:** Scrum Master (@Yawa16)  
+**Repository:** Yawa16/info_management
+
+## 2. Sprint 2 Review Agenda
+
+The following agenda will guide the Sprint 2 review and retrospective discussion.
+
+| No. | Agenda Item | Description |
+|---|---|---|
+| 1 | Sprint Overview | Review the goals and objectives established during Sprint 2 planning. |
+| 2 | Completed Deliverables | Present completed tasks and demonstrate implemented features. |
+| 3 | Incomplete Tasks | Identify unfinished tasks and discuss their current status. |
+| 4 | Team Feedback | Gather feedback from members regarding their sprint experience. |
+| 5 | Challenges and Impediments | Discuss difficulties encountered during development and testing. |
+| 6 | Improvement Areas | Identify changes that can improve the team's workflow. |
+| 7 | Action Items | Document improvements and responsibilities for the next sprint. |
+
+## 3. Sprint 2 Accomplishments
+
+Record the features and deliverables successfully completed during Sprint 2.
+
+| Area | Completed Deliverable | Verification |
+|---|---|---|
+| Development | To be updated | GitHub PR / Feature Demonstration |
+| Database | To be updated | Database Implementation |
+| Testing | To be updated | Test Results |
+| UI/UX | To be updated | Approved Designs |
+| Scrum Management | To be updated | GitHub Documentation |
+
+## 4. Incomplete Tasks and Pending Deliverables
+
+Document tasks that were not completed within Sprint 2 and identify the reasons for their incomplete status.
+
+| Task ID | Task Description | Assigned Member | Current Status | Reason / Remarks |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+
+Incomplete tasks should be reviewed and considered for prioritization in the next sprint.
+
+## 5. Sprint 2 Retrospective
+
+### What Went Well
+
+Record the practices and activities that helped the team accomplish its sprint objectives.
+
+- To be discussed and documented during the retrospective.
+- Identify successful collaboration and communication practices.
+- Recognize completed deliverables and team contributions.
+
+### What Needs Improvement
+
+Identify challenges and processes that should be improved.
+
+- To be discussed and documented during the retrospective.
+- Review difficulties in task coordination and progress monitoring.
+- Identify issues affecting development, testing, and documentation.
+
+### What Should Be Continued
+
+Document practices that the team should maintain in future sprints.
+
+- Continue using GitHub Issues to organize assigned responsibilities.
+- Maintain Pull Request reviews before merging contributions.
+- Keep project documentation and task statuses updated.
+- Encourage communication regarding progress and blockers.
+
+## 6. Challenges and Lessons Learned
+
+| Challenge | Impact on the Team | Proposed Improvement |
+|---|---|---|
+| Task coordination | May affect the monitoring of individual responsibilities. | Maintain regular progress updates. |
+| Development and testing coordination | May delay verification of implemented features. | Encourage communication between developers and testers. |
+| Documentation consistency | May make project progress difficult to review. | Maintain updated GitHub documentation. |
+
+*These are areas for discussion and validation, not confirmed Sprint 2 incidents.*
+
+## 7. Retrospective Action Items
+
+Record the improvements agreed upon by the team during the retrospective.
+
+| ID | Action Item | Responsible Member | Target Sprint | Status |
+|---|---|---|---|---|
+| RET-01 | To be determined during the retrospective. | To be assigned | Next Sprint | Pending |
+| RET-02 | To be determined during the retrospective. | To be assigned | Next Sprint | Pending |
+| RET-03 | To be determined during the retrospective. | To be assigned | Next Sprint | Pending |
+
+## 8. Sprint 2 Final Review Checklist
+
+- [ ] Prepare the Sprint 2 review agenda.
+- [ ] Present completed tasks and demonstrated features.
+- [ ] Identify incomplete tasks and explain their status.
+- [ ] Gather feedback from team members.
+- [ ] Discuss challenges and impediments encountered.
+- [ ] Identify successful practices and areas for improvement.
+- [ ] Document agreed retrospective action items.
+- [ ] Prepare and share the final Sprint 2 report.
+- [ ] Update the GitHub Project Board with final task statuses.
+
+## 9. Overall Sprint Summary
+
+The Sprint 2 review and retrospective will provide an opportunity to evaluate the team's development progress, recognize completed work, and identify areas that require improvement.
+
+The Scrum Master will consolidate the team's feedback, document completed and incomplete deliverables, and ensure that agreed action items are recorded for future reference.
+
+The final report will be completed after the Sprint 2 review and retrospective discussion have taken place.
+
+**Overall Status:** Pending Review
+
+**Prepared by:** Scrum Master (@Yawa16)
+
+**Task:** S2-SM-05 — Conduct Sprint 2 Review and Prepare Retrospective Report

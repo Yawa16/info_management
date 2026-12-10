@@ -145,10 +145,26 @@ async function countActiveSales(): Promise<number | null> {
   return count ?? 0;
 }
 
+async function countActiveEmployees(): Promise<number | null> {
+  const { count, error } = await createSupabaseAdminClient()
+    .from("employee")
+    .select("*", { count: "exact", head: true })
+    .eq("is_deleted", false);
+
+  if (error) {
+    console.error("Unable to load employee dashboard statistic.", {
+      code: error.code,
+      message: error.message,
+    });
+    return null;
+  }
+  return count ?? 0;
+}
+
 // Real counts, fetched only for modules the user can open.
 export async function getDashboardStats(snapshot: AccessSnapshot) {
   const allowed = (key: ModuleKey) => canAccessModule(snapshot, key);
-  const [customers, products, sales, payments] =
+  const [customers, products, employees, sales, payments] =
     await Promise.all([
       allowed("customers")
         ? countCustomersByStatus(createSupabaseAdminClient())
@@ -159,6 +175,7 @@ export async function getDashboardStats(snapshot: AccessSnapshot) {
             countByStatus("product", "Inactive"),
           ])
         : null,
+      allowed("human-resources") ? countActiveEmployees() : null,
       allowed("sales") ? countActiveSales() : null,
       allowed("sales") ? countPaymentsThisMonth() : null,
     ]);
@@ -180,6 +197,7 @@ export async function getDashboardStats(snapshot: AccessSnapshot) {
           : `${products[0]} active · ${products[1]} inactive`,
       inactive: products?.[1] ?? null,
     },
+    employees: { value: employees, caption: "Active employees" },
     sales: { value: sales, caption: "Active sales transactions" },
     payments: { value: payments, caption: "Payments received this month" },
   };

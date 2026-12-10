@@ -1,0 +1,89 @@
+
+# Sprint 2 Carryover Review and Re-prioritization
+
+## 1. Overview
+
+| Details | Information |
+|---|---|
+| Sprint | Sprint 2 to Sprint 3 |
+| Prepared By | Scrum Master |
+| Review Date | [Enter date] |
+| Review Status | Pending Review |
+
+## 2. Purpose
+
+This document records the review of unfinished Sprint 2 tasks and determines which items should be carried over into Sprint 3.
+
+Each incomplete task must be evaluated based on its importance, urgency, dependencies, and possible impact on Sprint 3. Approved carryover tasks should be assigned updated priorities and included in the Sprint 3 GitHub Project board.
+
+## 3. Sprint 2 Incomplete Tasks Review
+
+Review all Sprint 2 GitHub Issues and identify tasks that remain unfinished.
+
+| Issue Number | Task Title | Previous Status | Assigned Member | Carryover Decision |
+|---|---|---|---|---|
+| [#Issue] | [Task title] | [Status] | [Member] | [Carry Over / Do Not Carry Over] |
+| [#Issue] | [Task title] | [Status] | [Member] | [Carry Over / Do Not Carry Over] |
+
+*Only include tasks verified as incomplete during the Sprint 2 review.*
+
+## 4. Carryover Task Evaluation
+
+Evaluate each task approved for carryover.
+
+| Issue Number | Priority | Urgency | Dependencies / Blockers | Reason for Carryover |
+|---|---|---|---|---|
+| [#Issue] | [High/Medium/Low] | [High/Medium/Low] | [Details] | [Explanation] |
+| [#Issue] | [High/Medium/Low] | [High/Medium/Low] | [Details] | [Explanation] |
+
+### Priority Guidelines
+
+- **High:** Important tasks that significantly affect project functionality or other development tasks.
+- **Medium:** Tasks that should be completed but do not immediately block major development activities.
+- **Low:** Tasks that can be scheduled after more important requirements.
+
+## 5. Sprint 3 Carryover Assignments
+
+Record the approved tasks and their updated Sprint 3 assignments.
+
+| Issue Number | Task Title | New Priority | Assigned Member | Sprint 3 Deadline | Board Status |
+|---|---|---|---|---|---|
+| [#Issue] | [Task title] | [Priority] | [Member] | [Date] | To Do |
+| [#Issue] | [Task title] | [Priority] | [Member] | [Date] | To Do |
+
+## 6. Dependencies and Blockers
+
+Document issues that may affect the completion of carryover tasks.
+
+| Issue Number | Dependency / Blocker | Action Required | Responsible Member | Status |
+|---|---|---|---|---|
+| [#Issue] | [Describe dependency or blocker] | [Required action] | [Member] | [Pending/Resolved] |
+
+## 7. Carryover Decisions
+
+Summarize the team's decisions after reviewing the unfinished Sprint 2 tasks.
+
+| Decision | Details |
+|---|---|
+| Tasks to Carry Over | [List approved issues] |
+| Tasks Not to Carry Over | [List excluded issues and reasons] |
+| Priority Changes | [Record updated priorities] |
+| Assignment Changes | [Record updated assignments] |
+| Sprint 3 Board Updates | [Record completed updates] |
+
+## 8. Verification Checklist
+
+- [ ] All incomplete Sprint 2 issues reviewed.
+- [ ] Carryover tasks identified.
+- [ ] Priority and urgency evaluated.
+- [ ] Dependencies and blockers checked.
+- [ ] Issue priorities updated.
+- [ ] Sprint 3 assignments confirmed.
+- [ ] Approved carryover tasks moved to the Sprint 3 board.
+- [ ] Reasons for carrying over tasks documented.
+
+## 9. Summary
+
+The Sprint 2 carryover review ensures that unfinished tasks are properly evaluated before being included in Sprint 3. This process helps the team prioritize important work, address dependencies and blockers, and maintain an organized development schedule.
+
+**Document Status:** Pending review and team confirmation.
