@@ -39,7 +39,7 @@ export default async function ActiveEmployeesReport({
         <div>
           <p><Link className="reports-back" href="/reports">Back to Reports</Link></p>
           <h1>Active Employees</h1>
-          <p>Employees without a separation date. Record status is shown separately.</p>
+          <p>Employees with no separation date or a separation date on or after today. Record status is shown separately.</p>
         </div>
       </header>
       <section className="reports-panel" aria-label="Active Employees report">
