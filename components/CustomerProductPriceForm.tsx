@@ -82,7 +82,7 @@ export default function CustomerProductPriceForm({
           </label>
           <label>
             Unit price
-            <input min="0" name="unitPrice" required step="0.01" type="number" />
+            <input min="0.01" name="unitPrice" required step="0.01" type="number" />
           </label>
           {error && <p className="customer-error" role="alert">{error}</p>}
           <footer className="customer-dialog-footer">
