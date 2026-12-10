@@ -2,6 +2,8 @@
 .sales-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .sales-heading h1 { margin: 0; font-size: 24px; }
 .sales-heading p { color: #697571; font-size: 13px; }
+.sales-heading-actions { display: flex; align-items: center; gap: 10px; }
+.sales-heading-actions a { text-decoration: none; }
 .sales-panel { margin-top: 20px; padding: 22px; background: white; border: 1px solid var(--line); border-radius: 9px; }
 .sales-page .customer-search { display: grid; gap: 6px; max-width: 380px; color: #53605a; font-size: 12px; font-weight: 600; }
 .sales-page .customer-search input { width: 100%; padding: 10px 12px; border: 1px solid #dfe3dd; border-radius: 5px; background: white; }
@@ -32,5 +34,6 @@
 @media (max-width: 600px) {
   .sales-page { width: calc(100% - 24px); }
   .sales-heading { align-items: flex-start; flex-direction: column; }
+  .sales-heading-actions { flex-wrap: wrap; }
   .sales-panel { padding: 14px; }
 }

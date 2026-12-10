@@ -245,6 +245,17 @@ effective-dated `get_price_as_of` function. No schema migration is required.
 The read-only `supabase/tests/top_sales_reports.sql` verification checks RLS,
 view grants, effective-price support, and the three report rights.
 
+### S4-DEV-06 Transaction and customer balances
+
+The `20261210100500_balance_views.sql` migration creates server-only transaction
+and customer balance projections. It joins pre-aggregated sale totals to
+pre-aggregated active payment totals, then aggregates one transaction row per
+customer to avoid multiplying detail and payment records. It preserves base
+table RLS and grants view access only to `service_role`. Apply the migration
+after the S4-DEV-02 and S4-DEV-03 sources. The read-only
+`supabase/tests/balance_views.sql` script verifies RLS, view grants, and the
+existing Sales module authorization prerequisite.
+
 ### S4-DEV-02 Sale detail lines
 
 The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on

@@ -77,7 +77,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           <h1>Sales</h1>
           <p>Find sales and create new transactions.</p>
         </div>
-        {canAdd && <SaleForm customers={customers} employees={employees} />}
+        <div className="sales-heading-actions">
+          {canAccessModule(snapshot, "sales") && <Link className="sales-add" href="/sales/balances">View Balances</Link>}
+          {canAdd && <SaleForm customers={customers} employees={employees} />}
+        </div>
       </header>
       <section className="sales-panel" aria-label="Sales list">
         <ListSearch search={options.search} label="Search sales" placeholder="Transaction, date, customer or employee" />
