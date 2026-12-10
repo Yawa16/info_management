@@ -66,9 +66,12 @@ or rewrite the old migration ledger checksum.
 `003_seed_customer_product_demo.sql` provides the optional S2-DBA-05 Customer,
 Product, and Price History demo rows. It is excluded from generic
 `npm run db:seed` and runs only through `npm run db:seed-demo` with the
-development guard. `npm run db:reset-demo` soft-deletes only the reserved demo
-ranges and requires exact interactive confirmation. Verification and screenshot
-queries are documented in `db/s2-dba-05-demo-data.md`.
+development guard. `npm run db:reset-demo` soft-deletes only registered demo
+keys in the reserved ranges, aborts if active sales reference demo customers or
+active sales-detail rows reference demo products, and requires exact
+interactive confirmation. It leaves database triggers enabled and preserves
+the registry for safe reseeding. Verification and screenshot queries are
+documented in `db/s2-dba-05-demo-data.md`.
 
 The Task 4 feature branch carries the exact S2-DBA-02 and S2-DBA-03 migration
 files (`009` and `010`) from their separate feature line because both

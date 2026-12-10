@@ -36,11 +36,26 @@ No demo Customer or Product is referenced by Sales or SalesDetail.
 
 ## Demo reset
 
-The reset soft-deletes only:
+The reset soft-deletes only registered demo rows, additionally constrained to:
 
 - customers `C-006` through `C-025`;
 - products `P-008` through `P-027`;
-- price-history rows for those demo products.
+- price-history rows whose exact product/effective-date key is registered for
+  those demo products.
+
+The reset aborts before changing data if an active Sale references a registered
+demo Customer or an active SalesDetail row references a registered demo
+Product (including when its parent Sale is inactive). It holds locks on the
+affected catalogue and sales tables during the check and reset. Database
+triggers remain enabled, and registry entries are preserved so that a later
+idempotent seed can safely restore the demo data.
+
+Before running the reset, set `DEMO_RESET_ACTOR` in the private development
+environment to the email of an active, approved application user whose effective
+rights include `CUSTOMER_DELETE`, `PRODUCT_DELETE`, and
+`PRODUCT_PRICE_DELETE`. The script sets this identity transaction-locally and
+checks all three rights before changing rows; a Development Superadmin normally
+has the required permissions.
 
 Run:
 
@@ -56,8 +71,14 @@ RESET-DEMO postgres
 ```
 
 It is a soft reset: demo rows remain in history with `Inactive` status and are
-not physically deleted. It also clears the demo seed registry marker. Existing
-guide or legacy rows outside the reserved ranges are untouched.
+not physically deleted. Existing guide or legacy rows outside the registered
+demo ranges are untouched.
+
+Run the reset safety checks locally with:
+
+```powershell
+node --test db/scripts/reset-demo.test.js
+```
 
 ## Verification
 
@@ -66,6 +87,28 @@ After seeding, run:
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_05.sql
 ```
+
+On an approved development database, run `npm.cmd run db:seed-demo` twice and
+then the verification command above. Confirm the second run remains
+idempotent and that the verifier reports all checks as `PASS`. Do not run these
+commands against Production.
+
+### Development verification run
+
+On 2026-12-06, the guarded demo seed was run twice against the approved
+development database; both runs completed successfully. The verification
+script's checks passed and its transaction rolled back:
+
+- 20 demo customers (18 Active, 2 Inactive) and 20 demo products (18 Active,
+  2 Inactive).
+- 39 demo price-history rows, including one inactive price; P-024's future
+  price was excluded from today's price, and P-027 has no price history.
+- 17 active demo products have a current price today.
+- No demo Sales or SalesDetail rows were added.
+- The active-sales total matched the pre-seed snapshot.
+
+The verifier reported that T-001, T-002, and T-003 are absent from this legacy
+development database, so their guide totals could not be asserted in this run.
 
 The verifier expects:
 
