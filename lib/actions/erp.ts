@@ -5,16 +5,16 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const TABLES = {
-  customer: { key: ["cust_no"], fields: ["cust_no","cust_name","address","pay_terms"] },
-  product: { key: ["prod_code"], fields: ["prod_code","description","unit"] },
-  pricehist: { key: ["prod_code","eff_date"], fields: ["prod_code","eff_date","unit_price"] },
-  employee: { key: ["emp_no"], fields: ["emp_no","first_name","last_name","gender","birth_date","hire_date","sep_date"] },
-  job: { key: ["job_code"], fields: ["job_code","job_desc"] },
-  department: { key: ["dept_code"], fields: ["dept_code","dept_name"] },
-  jobhistory: { key: ["emp_no","job_code","eff_date"], fields: ["emp_no","job_code","eff_date","salary","dept_code"] },
-  sales: { key: ["trans_no"], fields: ["trans_no","sales_date","cust_no","emp_no"] },
-  salesdetail: { key: ["trans_no","prod_code"], fields: ["trans_no","prod_code","quantity"] },
-  payment: { key: ["or_no"], fields: ["or_no","pay_date","amount","trans_no"] },
+  customer: { key: ["cust_no"], fields: ["cust_no","cust_name","address","pay_terms"], statusField: "status" },
+  product: { key: ["prod_code"], fields: ["prod_code","description","unit"], statusField: "status" },
+  pricehist: { key: ["prodcode","effdate"], fields: ["prodcode","effdate","unitprice"], statusField: "status" },
+  employee: { key: ["empno"], fields: ["empno","firstname","lastname","gender","birthdate","hiredate","sepdate"], statusField: "is_deleted" },
+  job: { key: ["jobcode"], fields: ["jobcode","jobdesc"], statusField: "is_deleted" },
+  department: { key: ["deptcode"], fields: ["deptcode","deptname"], statusField: "is_deleted" },
+  jobhistory: { key: ["empno","jobcode","effdate"], fields: ["empno","jobcode","effdate","salary","deptcode"], statusField: "is_deleted" },
+  sales: { key: ["transno"], fields: ["transno","salesdate","custno","empno"], statusField: "is_deleted" },
+  salesdetail: { key: ["transno","prodcode"], fields: ["transno","prodcode","quantity"], statusField: "is_deleted" },
+  payment: { key: ["orno"], fields: ["orno","paydate","amount","transno"], statusField: "is_deleted" },
 } as const;
 
 type TableName = keyof typeof TABLES;
@@ -75,7 +75,7 @@ export async function saveErpRecord(formData: FormData) {
   for (const key of config.key) {
     if (!payload[key] && mode === "create") throw new Error(`Missing required field: ${key}`);
   }
-  if (mode === "create") payload.status = "Active";
+  if (mode === "create") payload[config.statusField] = config.statusField === "status" ? "Active" : false;
   payload.stamp = actorStamp(mode === "edit" ? "UPDATED" : "CREATED", actor.user.email ?? "admin");
   const db = actor.admin as unknown as DynamicDb;
   if (mode === "edit") {
@@ -108,7 +108,8 @@ export async function setErpRecordStatus(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   if (status !== "Active" && status !== "Inactive") throw new Error("Invalid status.");
   const db = actor.admin as unknown as DynamicDb;
-  let query = db.from(table).update({ status, stamp: actorStamp(status === "Inactive" ? "DELETED" : "RESTORED", actor.user.email ?? "admin") });
+  const storedStatus = config.statusField === "status" ? status : status === "Inactive";
+  let query = db.from(table).update({ [config.statusField]: storedStatus, stamp: actorStamp(status === "Inactive" ? "DELETED" : "RESTORED", actor.user.email ?? "admin") });
   for (const key of config.key) {
     const value = String(formData.get(`key_${key}`) ?? "");
     if (!value) throw new Error("Missing record key.");
