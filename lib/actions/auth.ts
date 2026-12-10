@@ -2,6 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import {
   getProfileAccess,
   requiresPasswordSetup,
@@ -517,9 +518,22 @@ async function startGoogleAuth(
 
   try {
     const supabase = await createSupabaseServerClient();
+    // Use the exact host that received the sign-in action. VERCEL_URL is a
+    // deployment-specific hostname and may differ from the branch alias that
+    // owns the PKCE cookie, causing the callback to lose its verifier.
+    const requestOrigin = (await headers()).get("origin");
+    const callbackOrigin = requestOrigin
+      ? new URL(requestOrigin).origin
+      : getSiteUrl();
+    if (
+      process.env.NODE_ENV === "production" &&
+      new URL(callbackOrigin).protocol !== "https:"
+    ) {
+      throw new Error("Google OAuth callback origin must use HTTPS.");
+    }
     const redirectTo = new URL(
       `/auth/callback?flow=${flow}`,
-      getSiteUrl(),
+      callbackOrigin,
     ).toString();
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
