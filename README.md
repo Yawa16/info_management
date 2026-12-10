@@ -338,6 +338,27 @@ enabled on `job`.
 Run `supabase/tests/job_crud.sql` on an approved test database; it rolls back all
 Job and rights changes. Run the focused application tests with `npm run test:jobs`.
 
+### Employee Job History
+
+The `/human-resources/employees` list provides a History dialog with records in
+effective-date order, including inactive entries and audit stamps. Users with
+`HR_JOB_HISTORY_ADD`, `HR_JOB_HISTORY_EDIT`, and `HR_JOB_HISTORY_DELETE` can
+perform the corresponding operations. Deletes set the record inactive rather
+than removing it; the server actions and database RPC both enforce the exact
+right. The current assignment is the latest active entry effective on or
+before today, so future entries do not replace the current assignment. Employee
+soft deletion leaves all Job History records untouched.
+
+Review and apply
+`db/migrations/20261208001900_employee_job_history.sql` after the Employee form,
+Task 5 soft-delete, and the three Job History rights migrations. It supports
+the normalized and legacy Employee/JobHistory schemas and grants the management
+view and RPC only to `service_role`. Run
+`supabase/tests/employee_job_history_crud.sql` in an approved test database;
+it verifies validation, action rights, effective-date ordering, current
+assignment selection, soft deletion, and preservation through Employee
+soft-delete, then rolls back all fixture changes.
+
 ## Supabase scaffold
 
 The reusable Supabase clients are in `lib/supabase/client.ts` for browser
