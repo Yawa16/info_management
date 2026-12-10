@@ -3,7 +3,6 @@ import {
   getProfileAccess,
   requiresPasswordSetup,
 } from "@/lib/auth/access";
-import { getSiteUrl } from "@/lib/site-url";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -58,15 +57,9 @@ export async function GET(request: NextRequest) {
   const isRegistrationFlow =
     isEmailRegistration || isManagedRegistration || isGoogleRegistration;
   const isGoogleLogin = googleFlow === "login";
-  let siteOrigin: string;
-  try {
-    siteOrigin = getSiteUrl();
-  } catch (error) {
-    console.error("Email confirmation callback is not configured.", error);
-    return new NextResponse("Email confirmation is temporarily unavailable.", {
-      status: 500,
-    });
-  }
+  // Keep all post-auth redirects on the exact host that received the
+  // callback so the Supabase session cookies remain available to the browser.
+  const siteOrigin = requestUrl.origin;
   const nextPath = getSafeNextPath(
     requestUrl.searchParams.get("next"),
     siteOrigin,
