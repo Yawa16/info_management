@@ -20,9 +20,14 @@ The migration normalizes the approved legacy values (`30D` to `Net 30`,
 `45D` to `Net 45`, and `ea`/`pc` to `pcs`) and trims leading/trailing
 whitespace from Product descriptions. It requires nonblank, trimmed customer
 names and Product descriptions, a non-null effective date and unit price, and
-a nonnegative unit price; zero is valid. Existing check constraints that
-conflict with the lookup foreign keys or nonnegative-price rule are replaced.
+a positive unit price; zero is rejected. Existing check constraints that
+conflict with the lookup foreign keys or positive-price rule are replaced.
 Other status/deletion checks are preserved.
+
+Forward-only migration
+`20261210093500_s2_dba_03_positive_unit_price.sql` replaces the temporary
+nonnegative check after migration 010 has already been applied and sends
+`NOTIFY pgrst, 'reload schema';` for PostgREST lookup and view discovery.
 
 Customer IDs such as `C0001` and Product codes such as `AD0001` are retained.
 The requested `C-###` and `P-###` format checks are intentionally omitted:
@@ -51,7 +56,7 @@ psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_03.
 
 It reports each validation as `PASS` or `FAIL`; all results should pass. The
 test updates are enclosed in a transaction and rolled back. It checks lookup
-acceptance/rejection, name and description validation, NULL and negative
-price/date rejection, zero-price acceptance, lookup table RLS, and the expected
+acceptance/rejection, name and description validation, NULL, negative, and zero
+price rejection, positive-price acceptance, lookup table RLS, and the expected
 active lookup values. Run this rollback-only test on the development database,
 not production. Neither the test nor migration rewrites identifiers.
