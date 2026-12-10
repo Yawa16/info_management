@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -151,4 +152,11 @@ test("customer IDs display with the requested C-### format", () => {
   assert.equal(formatCustomerNumber("C0001"), "C-001");
   assert.equal(formatCustomerNumber("C-082"), "C-082");
   assert.equal(formatCustomerNumber("T-001"), "T-001");
+});
+
+
+test("inactive customers expose Restore to managers while active customers expose Delete", () => {
+  const page = fs.readFileSync(new URL("../app/(protected)/customers/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /customer\.status === "Inactive" && isManager && <CustomerStatusButton[\s\S]*?operation="restore"/);
+  assert.match(page, /customer\.status !== "Inactive" && canDelete && <CustomerStatusButton[\s\S]*?operation="delete"/);
 });
