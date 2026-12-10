@@ -46,7 +46,6 @@ async function main() {
         "--schema=public",
         "--extension=pg_trgm",
         "--no-owner",
-        "--no-acl",
         "--no-password",
         "--file",
         backupPath,

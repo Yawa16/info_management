@@ -22,7 +22,7 @@ Prerequisites:
 
 - Install PostgreSQL client tools (`pg_dump` and `pg_restore`) at the same major version as, or newer than, the source server and ensure them on `PATH`. Development runs PostgreSQL 17; the verified backup used PostgreSQL 18.6 clients.
 - Set `DATABASE_URL` to the intended Development database. Set `DATABASE_SSL=true`, `NODE_ENV=development`, `DEV_DATABASE_NAME` to the exact database name, and `DEV_ALLOWED_HOSTS` to the exact allowed host.
-- Backups include the `public` schema and required `pg_trgm` extension, not platform-managed schemas such as Supabase Auth. The scripts always encrypt database connections with TLS, do not pass the connection URL on the command line, and never print credentials. By default they use `sslmode=require`; set `DATABASE_SSL_CA_CERT` to a trusted server CA file to enable certificate and hostname verification (`verify-full` for `pg_dump`/`pg_restore`).
+- Backups include the `public` schema and required `pg_trgm` extension, not platform-managed schemas such as Supabase Auth. Hosted database connections use TLS by default (`sslmode=require`); set `DATABASE_SSL_CA_CERT` to a trusted server CA file to enable certificate and hostname verification (`verify-full` for `pg_dump`/`pg_restore`). Plaintext is permitted only for loopback scratch databases. The scripts do not pass the connection URL on the command line or print credentials.
 
 Create a timestamped custom-format dump and a row-count/RLS manifest:
 
@@ -30,7 +30,7 @@ Create a timestamped custom-format dump and a row-count/RLS manifest:
 npm.cmd run db:backup
 ```
 
-The dump and manifest are written under `db/backups/`, which is git-ignored. The backup explicitly includes the `pg_trgm` extension required by public-schema trigram indexes; a schema-only dump does not otherwise include that extension definition.
+The dump and manifest are written under `db/backups/`, which is git-ignored. The backup explicitly includes the `pg_trgm` extension required by public-schema trigram indexes; a schema-only dump does not otherwise include that extension definition. Public-object ACLs are retained along with RLS policies so restores preserve server-only function grants and application-role access. The target must provide the project roles referenced by those ACLs.
 
 The Development backup `postgres_20261209T080836409Z.dump` passed `pg_restore --list` and includes the required `pg_trgm` extension. Its restore was verified twice in a separate Development scratch database: all 29 public tables had matching row counts, and RLS remained enabled. Production was not touched.
 

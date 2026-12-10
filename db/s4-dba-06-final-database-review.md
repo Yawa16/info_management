@@ -2,47 +2,49 @@
 
 ## Review scope
 
-The final schema review checks the required public tables and RLS flags,
+The final schema review checks required public tables and RLS flags,
 security-invoker sales and report views, key sales indexes and constraints,
-and the access contract for the audit and Sales status functions. It does not
-change application data. Its single forward migration adds an index for
-payment-to-sale lookups only when no valid index already starts with the
-payment sale-number column; it does not duplicate the base schema's equivalent
-index.
+and the access contract for audit and Sales status functions. The Task 6
+migration adds a payment-to-sale lookup index only when no valid index already
+starts with the payment sale-number column.
 
-Run the review only after the required migrations from S2-DBA-02 and
-S4-DBA-01 through S4-DBA-06 have been integrated and applied to the intended
-non-production database:
+Run the final catalog check and its environment guards on an allowlisted
+non-production Development database:
 
 ```powershell
 npm.cmd run db:verify-s4-dba-06
 npm.cmd run db:test-s4-dba-06-guard
 ```
 
-The verifier requires the configured Development database allowlist and runs
-the catalog assertions in a read-only transaction. It refuses Production,
-an unexpected database name, and a host outside the allowlist. The individual
-S4 task verifiers remain the source of detailed calculation and filter tests:
-payment balances, all seven report queries, audit filters/pagination, and
-Sales delete/restore behavior.
+The verifier uses a read-only transaction and refuses Production, an
+unexpected database name, and a host outside the Development allowlist. The
+task verifiers provide detailed calculation and filter checks for payment
+balances, all seven report queries, audit filters/pagination, and Sales
+delete/restore behavior.
 
-## Clean rebuild procedure
+## Clean scratch rebuild
 
-Use a new, disposable Development Supabase project or isolated local database
-with the Supabase Auth objects required by the migrations. Do not reset a
-shared Development database and never use Production for this test.
+[`db/baselines/hope_erp_development_schema_snapshot.sql`](./baselines/hope_erp_development_schema_snapshot.sql)
+is a schema-and-ACL-only snapshot exported from the configured Development
+project. It contains no table rows or migration ledger, excludes Supabase's
+managed `auth` schema, and explicitly creates the `pg_trgm` extension.
+`db:bootstrap-scratch` imports it only into an empty, explicitly allowlisted
+Development scratch database, records its checksum and migration cutoff, and
+then applies the numbered migrations after that cutoff. This is a
+snapshot-based recovery path, not a replay of every historical SQL file. Do
+not apply it to shared Development or Production.
 
-1. Provision a separate disposable Development database. Its actual database
-   name must contain `scratch`; never use Production or the shared Development
-   database as the rebuild target.
-2. Keep its connection details in an ignored `.env.local` at the Task 6
-   worktree root; do not paste or commit credentials. Set `DATABASE_URL` to
-   this database; set `NODE_ENV=development`, `DEV_DATABASE_NAME`,
-   `SCRATCH_DATABASE_NAME`, and `RESTORE_CONFIRM_DATABASE` to its exact name,
-   and `DEV_ALLOWED_HOSTS` to its exact host. Keep `DATABASE_SSL=true` for
-   hosted PostgreSQL.
-   The database name in the connection URL must contain `scratch`; a project
-   label alone is not enough.
+1. Provision a disposable Development database whose actual database name
+   contains `scratch`. It must have the Supabase roles `anon`, `authenticated`,
+   `service_role`, and `supabase_admin`, plus `auth.users`, `auth.uid()`, and
+   `auth.role()`. A local PostgreSQL test cluster must provide equivalent
+   scratch-only roles and Auth objects before bootstrap. Do not copy real Auth
+   users or production data.
+2. Keep credentials in an ignored `.env.local` file. Set the exact scratch
+   database name in both `DEV_DATABASE_NAME` and `SCRATCH_DATABASE_NAME`,
+   and allowlist its exact host in `DEV_ALLOWED_HOSTS`. Use TLS for hosted
+   PostgreSQL. Plaintext is accepted only for loopback scratch databases.
+   Never commit connection details.
 
    ```dotenv
    NODE_ENV=development
@@ -51,100 +53,92 @@ shared Development database and never use Production for this test.
    DEV_DATABASE_NAME=hope_erp_scratch
    DEV_ALLOWED_HOSTS=<exact-host>
    SCRATCH_DATABASE_NAME=hope_erp_scratch
-   RESTORE_CONFIRM_DATABASE=hope_erp_scratch
-   ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS=true
    ```
 
-   Replace the placeholders only in the ignored local file. For backup/restore,
-   provision a second scratch database and point `DATABASE_URL` to that target
-   only when performing the restore.
-3. For the first clean migration run only, set
-   `ALLOW_FRESH_BOOTSTRAP_REPLACEMENTS=true`. The runner accepts it only when
-   the migration ledger is empty, the target name matches both development
-   and scratch settings, and its host is allowlisted.
-4. Install the locked dependencies and inspect the database migration ledger:
+3. Install locked dependencies and run the one-time, scratch-only bootstrap.
+   It refuses a non-scratch name, non-allowlisted host, populated public
+   schema, non-empty migration ledger, missing Supabase roles/Auth objects,
+   or remote PostgreSQL without TLS.
 
    ```powershell
    npm.cmd ci
+   $env:ALLOW_CLEAN_BASELINE_BOOTSTRAP = "true"
+   npm.cmd run db:bootstrap-scratch
+   Remove-Item Env:\ALLOW_CLEAN_BASELINE_BOOTSTRAP
    npm.cmd run db:status
    ```
 
-5. Apply the numbered `db/migrations` files with the repository runner, then
-   inspect the ledger again:
+   The baseline marker covers migration files through
+   `20261210100100_hr_display_codes_replacement.sql`. The runner then applies
+   and records all later numbered migrations transactionally. `db:status`
+   must show the exact baseline checksum, the expected cutoff, and no pending
+   or checksum-mismatched migrations. Do not use `db:reset` for this procedure.
+4. Run the S4 task verifiers and final schema check. The audit verifier needs
+   local fixtures for an active Superadmin, another user, and audit events;
+   create test fixtures only in the disposable scratch database.
 
-   ```powershell
-   npm.cmd run db:migrate
-   npm.cmd run db:status
-   ```
-
-   The project also has a separate `supabase/migrations` stream. Apply those
-   files in their documented dependency order using the approved Supabase
-   workflow described in the root README; `db:migrate` does not apply them.
-   In particular, the Task 7 `user_rights` migration requires the DB Admin's
-   `rights` catalogue and `audit_log` migration to be present.
-
-6. Run the task-specific verifiers and the final schema check. Do not seed
-   sample data into a shared database solely to satisfy a test.
-
-The migration runner applies each file transactionally and records its
-checksum. A clean rebuild is successful only when every required migration
-source from both streams is present, all files apply in dependency order, and
-the final ledger has no pending or checksum-mismatched entries. The exact
-two-stream rebuild has not yet been exercised on an isolated scratch project;
-the instructions above are not evidence that a clean rebuild has passed.
-
-The exact original SQL files `20261129250000_customer_manual_number.sql` and
-`20261208002000_hr_display_codes.sql` could not be recovered. An explicitly
-approved `bootstrap_replacement` policy permits a clean build to proceed only
-with the pinned forward replacements and the one-time scratch opt-in above.
-It does not fabricate the historical files or insert their checksums into the
-ledger. Existing databases still require the recorded original checksum or
-the exact replacement to be applied. The migration and rebuild tests pass,
-but a clean database rebuild remains unverified until the disposable target
-is provisioned and the full migration stream is run.
+The original historical chain cannot be replayed as-is: some legacy Customer
+and Product migrations expect columns that differ from the normalized base
+schema, and the original Customer manual-number and HR display-code migration
+sources are unavailable. The checked-in schema-and-ACL snapshot is the
+reproducible, data-free bootstrap for this recovery path; it does not invent
+the missing source files or claim that each historical migration was
+re-executed. The separate `supabase/migrations` stream is not applied by
+`db:bootstrap-scratch`; apply and verify it through the approved Supabase
+workflow when a target requires that stream. In particular, Task 7's
+`user_rights` migration depends on the DB Admin `rights` catalogue and
+`audit_log` migration.
 
 ## Backup and restore
 
-Use the repository's guarded `db:backup` and `db:restore` helpers from
-S3-DBA-06 after that prerequisite is integrated. They use PostgreSQL custom
-format, keep connection details out of command arguments/output, create an
-ignored backup manifest with table row counts and RLS flags, and restrict
-restore to a separately named and explicitly confirmed Development scratch
-database.
+The guarded `db:backup` and `db:restore` helpers use PostgreSQL custom format,
+keep connection details out of command arguments and output, create an ignored
+manifest with table row counts and RLS flags, preserve public-object ACLs, and
+restrict restore to a separately named and explicitly confirmed Development
+scratch database.
 
 ```powershell
 npm.cmd run db:backup
 npm.cmd run db:restore -- db/backups/<timestamped-file>.dump
 ```
 
-The restore target must be separate from the source database, must be
-Development-allowlisted, and must provide the Supabase Auth objects referenced
-by public foreign keys. After restore, compare all public table row counts
-with the manifest and confirm RLS remains enabled. Never restore to Production
-or commit files from `db/backups/`.
+The restore target must be separate from the source database and
+Development-allowlisted, with `SCRATCH_DATABASE_NAME` and
+`RESTORE_CONFIRM_DATABASE` set to its exact name. It must provide
+`auth.users`, `auth.uid()`, `auth.role()`, and only the Auth identities
+referenced by test rows; the archive excludes the managed `auth` schema.
+Restore compares every public table name and row count with the manifest and
+confirms RLS remains enabled. Never restore to Production or commit files
+from `db/backups/`.
+
+For hosted databases, use TLS; the scripts default to `sslmode=require` and
+support CA verification through `DATABASE_SSL_CA_CERT`. Plaintext is allowed
+only for loopback scratch databases. Install PostgreSQL client tools
+(`pg_dump` and `pg_restore`) and ensure they are on `PATH`.
 
 ## Verification record
 
-The rollback-only Development verifiers for S4-DBA-02, S4-DBA-03,
-S4-DBA-04, and S4-DBA-05 passed on 2026-12-10. S4-DBA-03 executed all seven
-report queries; S4-DBA-04 verified filters, RLS, ordering, pagination, and
-output fields. Each verifier rolled back its migration and test changes.
+On 2026-12-10, the clean bootstrap completed on an isolated PostgreSQL 18
+loopback scratch database. The schema-and-ACL snapshot imported
+transactionally; the baseline marker covered the configured historical
+cutoff; S4-DBA-02 through S4-DBA-06 migrations were applied and recorded.
+`db:status` showed no pending or checksum-mismatched numbered migrations.
 
-On 2026-12-10, the S4-DBA-02 through S4-DBA-06 migrations and schema
-assertions were also run together in one rollback-only Development
-transaction. The payment, report, audit, delete/restore, RLS, view, key,
-index, and function-contract checks passed, and the transaction was rolled
-back. The existing Development schema lacked an index beginning with the
-payment sale-number column; the Task 6 migration supplied it inside that
-transaction. This confirms the S4 migration interactions on the existing
-Development schema; it is not a clean rebuild.
+All five S4 verifiers passed against that scratch database. The report
+verifier executed all seven report queries; the audit verifier checked RLS,
+filters, ordering, pagination, and output fields; the Task 6 verifier passed
+its final catalog and server-only function access contract. Migration
+reconciliation (20 tests), S4-DBA-04/05/06 guards, backup/restore tests (12),
+and seed safety tests passed.
 
-The separate S3-DBA-06 backup procedure was previously exercised against
-Development and a distinct scratch database: the custom-format archive was
-readable, two scratch restores matched row counts for all 29 public tables,
-and RLS remained enabled. That backup predates the S4 migrations.
+A custom-format backup from the rebuilt scratch database was restored to a
+separate loopback scratch database after adding only the required test Auth
+identities. The restore helper verified all 29 public table names and row
+counts and confirmed RLS remained enabled; the post-restore Task 6 verifier
+also passed. PostgreSQL client tools were version 18. No shared Development
+or Production database or data was changed.
 
-The clean rebuild of the fully integrated Sprint 4 migration chain still
-requires the prerequisite branches to be integrated and a separate scratch
-database connection to be configured locally. No Production database or
-data was changed for this review.
+This verifies the checked-in snapshot-based bootstrap, the numbered
+post-cutoff migrations, the S4 schema/query contracts, and scratch
+backup/restore. It does not claim that unavailable legacy SQL sources or the
+separate `supabase/migrations` stream were replayed.

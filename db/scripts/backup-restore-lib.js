@@ -7,6 +7,7 @@ const { assertDevelopmentDatabase, repoRoot } = require("./lib");
 
 const backupDirectory = path.join(repoRoot, "db", "backups");
 const manifestVersion = 1;
+const loopbackHosts = new Set(["localhost", "127.0.0.1", "::1"]);
 
 function targetConnection() {
   const target = assertDevelopmentDatabase();
@@ -21,6 +22,7 @@ function targetConnection() {
 
 function postgresEnvironment(target, password) {
   const certificateAuthority = process.env.DATABASE_SSL_CA_CERT;
+  const sslEnabled = databaseSslEnabled(target);
   return {
     ...process.env,
     PGHOST: target.host,
@@ -28,10 +30,22 @@ function postgresEnvironment(target, password) {
     PGUSER: target.username,
     PGPASSWORD: password,
     PGDATABASE: target.database,
-    PGSSLMODE: certificateAuthority ? "verify-full" : "require",
+    PGSSLMODE: !sslEnabled ? "disable" : certificateAuthority ? "verify-full" : "require",
     PG_COLOR: "never",
-    ...(certificateAuthority ? { PGSSLROOTCERT: path.resolve(certificateAuthority) } : {}),
+    ...(sslEnabled && certificateAuthority
+      ? { PGSSLROOTCERT: path.resolve(certificateAuthority) }
+      : {}),
   };
+}
+
+function databaseSslEnabled(target) {
+  if (process.env.DATABASE_SSL !== "false") {
+    return true;
+  }
+  if (!loopbackHosts.has(target.host) || !/scratch/i.test(target.database)) {
+    throw new Error("DATABASE_SSL=false is permitted only for loopback scratch databases.");
+  }
+  return false;
 }
 
 function sslOptions() {
@@ -46,14 +60,14 @@ function sslOptions() {
   };
 }
 
-function createSslClient(target, password) {
+function createTargetClient(target, password) {
   return new Client({
     host: target.host,
     port: Number(target.port),
     user: target.username,
     password,
     database: target.database,
-    ssl: sslOptions(),
+    ssl: databaseSslEnabled(target) ? sslOptions() : false,
     connectionTimeoutMillis: 10000,
     application_name: "hope-erp-backup-tools",
   });
@@ -163,7 +177,7 @@ async function assertAuthSupport(client) {
 }
 
 async function withTargetClient(target, password, action) {
-  const client = createSslClient(target, password);
+  const client = createTargetClient(target, password);
   await client.connect();
   try {
     return await action(client);

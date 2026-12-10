@@ -4,7 +4,9 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const {
+  baselineMigrationState,
   classifyMigrationHistory,
+  cleanBaselineBootstrapAllowed,
   freshBootstrapAllowed,
   sameChecksum,
 } = require("./migration-reconciliation");
@@ -33,6 +35,8 @@ const displayCodesReplacement = {
 const sourceUnavailableFilename = "20261129250000_customer_manual_number.sql";
 const dashboardSourceUnavailableFilename = "20261202150000_dashboard_product_creation_count.sql";
 const displayCodesSourceUnavailableFilename = "20261208002000_hr_display_codes.sql";
+const baselineMarkerFilename = "__baseline__:hope_erp_development_schema_snapshot.sql";
+const baselineCutoff = displayCodesReplacement.filename;
 const bootstrapSourceFilename = "20261129250000_customer_manual_number.sql";
 const bootstrapEntry = {
   filename: bootstrapSourceFilename,
@@ -210,6 +214,97 @@ test("fresh bootstrap opt-in requires the exact allowlisted Development scratch 
   assert.throws(
     () => freshBootstrapAllowed(new Map(), target, env, false),
     /allowlisted Development scratch database/,
+  );
+});
+
+test("baseline marker covers only migrations through its pinned cutoff", () => {
+  const files = [
+    { filename: "001_create_base.sql", checksum: "base" },
+    { filename: baselineCutoff, checksum: "cutoff" },
+    { filename: "20261210130000_s4_dba_03_report_views.sql", checksum: "s4" },
+  ];
+  const applied = new Map([
+    [baselineMarkerFilename, { checksum: "baseline-checksum" }],
+    ["20261210130000_s4_dba_03_report_views.sql", { checksum: "s4" }],
+  ]);
+  const state = baselineMigrationState(
+    files,
+    applied,
+    baselineMarkerFilename,
+    "baseline-checksum",
+    baselineCutoff,
+  );
+
+  assert.deepEqual(state.coveredFiles, files.slice(0, 2));
+  assert.deepEqual(state.files, files.slice(2));
+  assert.equal(state.applied.has(baselineMarkerFilename), false);
+  assert.equal(state.baseline.coversThrough, baselineCutoff);
+});
+
+test("baseline marker rejects checksum drift and mixed historical ledger records", () => {
+  const files = [
+    { filename: "001_create_base.sql", checksum: "base" },
+    { filename: baselineCutoff, checksum: "cutoff" },
+    { filename: "20261210130000_s4_dba_03_report_views.sql", checksum: "s4" },
+  ];
+  const markerOnly = new Map([
+    [baselineMarkerFilename, { checksum: "baseline-checksum" }],
+  ]);
+
+  assert.throws(
+    () => baselineMigrationState(
+      files,
+      markerOnly,
+      baselineMarkerFilename,
+      "changed-baseline",
+      baselineCutoff,
+    ),
+    /does not match the repository snapshot/,
+  );
+  assert.throws(
+    () => baselineMigrationState(
+      files,
+      new Map([
+        ...markerOnly,
+        ["001_create_base.sql", { checksum: "base" }],
+      ]),
+      baselineMarkerFilename,
+      "baseline-checksum",
+      baselineCutoff,
+    ),
+    /conflicts with historical migration record/,
+  );
+});
+
+test("clean baseline bootstrap requires explicit opt-in and an exact Development scratch target", () => {
+  const target = { database: "hope_erp_scratch", host: "scratch-db.example.invalid" };
+  const env = {
+    ALLOW_CLEAN_BASELINE_BOOTSTRAP: "true",
+    NODE_ENV: "development",
+    SCRATCH_DATABASE_NAME: target.database,
+    DEV_DATABASE_NAME: target.database,
+  };
+
+  assert.equal(cleanBaselineBootstrapAllowed(target, env, true), undefined);
+  assert.throws(
+    () => cleanBaselineBootstrapAllowed(
+      target,
+      { ...env, ALLOW_CLEAN_BASELINE_BOOTSTRAP: "false" },
+      true,
+    ),
+    /ALLOW_CLEAN_BASELINE_BOOTSTRAP=true/,
+  );
+  assert.throws(
+    () => cleanBaselineBootstrapAllowed(
+      target,
+      { ...env, DEV_DATABASE_NAME: "hope_erp_dev" },
+      true,
+    ),
+    /exact allowlisted Development scratch database/,
+  );
+  assert.throws(
+    () => cleanBaselineBootstrapAllowed(target, env, false),
+    /exact allowlisted Development scratch database/,
   );
 });
 

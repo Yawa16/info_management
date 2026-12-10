@@ -86,5 +86,10 @@
       "replacementChecksum": "0851747a88de723ede9ff7a74863e6d3c33b33e2e335dc7d6599b7214d3fafb3",
       "reason": "The original source is unavailable. An approved fresh-bootstrap policy permits this entry only on an empty, explicitly allowlisted Development scratch ledger; the pinned forward replacement creates the display-code table, allocator, and insert triggers."
     }
-  ]
+  ],
+  "cleanBootstrap": {
+    "markerFilename": "__baseline__:hope_erp_development_schema_snapshot.sql",
+    "baselinePath": "db/baselines/hope_erp_development_schema_snapshot.sql",
+    "coversThrough": "20261210100100_hr_display_codes_replacement.sql"
+  }
 }

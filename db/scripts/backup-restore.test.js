@@ -104,6 +104,31 @@ test("PostgreSQL client tools receive SSL settings and credentials only through 
   assert.equal(environment.PGHOST, "localhost");
 });
 
+test("plaintext database tools are restricted to loopback scratch databases", (t) => {
+  const previousSsl = process.env.DATABASE_SSL;
+  t.after(() => {
+    if (previousSsl === undefined) delete process.env.DATABASE_SSL;
+    else process.env.DATABASE_SSL = previousSsl;
+  });
+  process.env.DATABASE_SSL = "false";
+
+  const localScratch = {
+    host: "127.0.0.1",
+    port: "55491",
+    username: "scratch",
+    database: "hope_erp_scratch",
+  };
+  assert.equal(postgresEnvironment(localScratch, secret).PGSSLMODE, "disable");
+  assert.throws(
+    () => postgresEnvironment({ ...localScratch, host: "db.example.test" }, secret),
+    /loopback scratch databases/,
+  );
+  assert.throws(
+    () => postgresEnvironment({ ...localScratch, database: "hope_erp_dev" }, secret),
+    /loopback scratch databases/,
+  );
+});
+
 test("database connections encrypt traffic and support optional CA verification", (t) => {
   const savedCertificate = process.env.DATABASE_SSL_CA_CERT;
   delete process.env.DATABASE_SSL_CA_CERT;

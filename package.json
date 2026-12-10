@@ -19,6 +19,7 @@
     "test:products": "node --test tests/product-list.test.mjs tests/customer-list.test.mjs",
     "test:employees": "node --test tests/employee-list.test.mjs tests/employee-form.test.mjs tests/employee-actions.test.mjs tests/employee-status.test.mjs",
     "db:migrate": "node db/scripts/migrate.js migrate",
+    "db:bootstrap-scratch": "node db/scripts/migrate.js bootstrap-scratch",
     "db:status": "node db/scripts/migrate.js status",
     "db:reset": "node db/scripts/migrate.js reset",
     "db:seed": "node db/scripts/seed.js",
@@ -35,7 +36,8 @@
     "db:test-s3-dba-06-migration": "node db/scripts/test-s3-dba-06-migration.js",
     "db:test-audit-query-guard": "node --test db/scripts/verify-s4-dba-04.test.js",
     "db:test-s4-dba-05-guard": "node --test db/scripts/verify-s4-dba-05.test.js",
-    "db:test-s4-dba-06-guard": "node --test db/scripts/verify-s4-dba-06.test.js"
+    "db:test-s4-dba-06-guard": "node --test db/scripts/verify-s4-dba-06.test.js",
+    "db:test-migrations": "node --test db/scripts/migration-reconciliation.test.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

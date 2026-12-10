@@ -33,6 +33,67 @@ function freshBootstrapAllowed(applied, target, env, hostAllowed) {
   return true;
 }
 
+function baselineMigrationState(files, applied, markerFilename, checksum, coversThrough) {
+  const marker = applied.get(markerFilename);
+  if (!marker) {
+    return {
+      applied: new Map(applied),
+      baseline: null,
+      coveredFiles: [],
+      files,
+    };
+  }
+  if (!sameChecksum(marker.checksum, checksum)) {
+    throw new Error(
+      `Schema baseline ${markerFilename} has a checksum that does not match the repository snapshot.`,
+    );
+  }
+
+  const cutoffIndex = files.findIndex((file) => file.filename === coversThrough);
+  if (cutoffIndex < 0) {
+    throw new Error(`Schema baseline cutoff migration ${coversThrough} is missing.`);
+  }
+
+  const coveredFiles = files.slice(0, cutoffIndex + 1);
+  const coveredNames = new Set(coveredFiles.map((file) => file.filename));
+  for (const filename of applied.keys()) {
+    if (filename !== markerFilename && coveredNames.has(filename)) {
+      throw new Error(
+        `Schema baseline marker conflicts with historical migration record ${filename}.`,
+      );
+    }
+  }
+
+  const baselineApplied = new Map(applied);
+  baselineApplied.delete(markerFilename);
+  return {
+    applied: baselineApplied,
+    baseline: { checksum, coversThrough, markerFilename },
+    coveredFiles,
+    files: files.slice(cutoffIndex + 1),
+  };
+}
+
+function cleanBaselineBootstrapAllowed(target, env, hostAllowed) {
+  if (env.ALLOW_CLEAN_BASELINE_BOOTSTRAP !== "true") {
+    throw new Error(
+      "Clean baseline bootstrap requires ALLOW_CLEAN_BASELINE_BOOTSTRAP=true.",
+    );
+  }
+  if (
+    env.NODE_ENV !== "development"
+    || !target.database
+    || !/scratch/i.test(target.database)
+    || env.SCRATCH_DATABASE_NAME !== target.database
+    || env.DEV_DATABASE_NAME !== target.database
+    || !hostAllowed
+  ) {
+    throw new Error(
+      "Clean baseline bootstrap requires the exact allowlisted Development scratch database.",
+    );
+  }
+}
+
 function classifyMigrationHistory(
   files,
   applied,
@@ -154,7 +215,9 @@ function classifyMigrationHistory(
 }
 
 module.exports = {
+  baselineMigrationState,
   classifyMigrationHistory,
+  cleanBaselineBootstrapAllowed,
   freshBootstrapAllowed,
   sameChecksum,
 };

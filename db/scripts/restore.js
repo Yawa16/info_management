@@ -106,7 +106,6 @@ async function main() {
     [
       ...cleanOptionsForTarget(targetHasObjects),
       "--no-owner",
-      "--no-acl",
       "--exit-on-error",
       "--single-transaction",
       "--dbname",
