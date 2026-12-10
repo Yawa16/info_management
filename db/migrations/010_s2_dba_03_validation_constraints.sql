@@ -239,4 +239,4 @@ COMMENT ON CONSTRAINT chk_customer_custname_trimmed ON public.customer IS
 COMMENT ON CONSTRAINT chk_product_description_trimmed ON public.product IS
     'Product descriptions are required and cannot have leading or trailing whitespace.';
 COMMENT ON CONSTRAINT chk_pricehist_unitprice_nonneg ON public.pricehist IS
-    'Unit prices are required and cannot be negative; zero remains valid.';
+    'Unit prices are required and cannot be negative; replaced by the positive-price follow-up migration.';
