@@ -133,7 +133,7 @@ export async function loadEmployeeReport(
         .eq("status", "Active")
         .order("emp_no")
         .range(from, to);
-      if (!includeSeparated) query = query.is("sep_date", null);
+      if (!includeSeparated) query = query.or(`sep_date.is.null,sep_date.gte.${asOfDate}`);
       typedResult = await query.overrideTypes<EmployeeReportRow[], { merge: false }>();
     }
     if (typedResult.error) {
