@@ -62,7 +62,7 @@ export default async function UsersPage() {
 
   const [{ data: users, error: usersError }, pendingResult] = await Promise.all([
     usersQuery,
-    access.role === "superadmin"
+    ["admin", "superadmin"].includes(access.role)
       ? adminClient
           .from("profiles")
           .select("id, first_name, last_name, email")
@@ -200,7 +200,7 @@ export default async function UsersPage() {
         )}
       </section>
 
-      {access.role === "superadmin" && (
+      {["admin", "superadmin"].includes(access.role) && (
         <section
           className="user-management-section"
           aria-labelledby="pending-title"
