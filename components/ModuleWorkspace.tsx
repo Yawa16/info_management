@@ -3,9 +3,8 @@ import type { CSSProperties } from "react";
 import { saveErpRecord, setErpRecordStatus } from "@/lib/actions/erp";
 
 export type Field = { name: string; label: string; type?: string; required?: boolean; options?: string[] };
-export type ModuleConfig = { title: string; description: string; table: string; key: string[]; fields: Field[]; rows: Record<string, any>[]; error?: string | null };
+export type ModuleConfig = { title: string; description: string; table: string; key: string[]; fields: Field[]; rows: Record<string, unknown>[]; error?: string | null };
 
-function pretty(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase()); }
 
 export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
   const { title, description, table, key, fields, rows, error } = config;
@@ -34,20 +33,20 @@ export default function ModuleWorkspace({ config }: { config: ModuleConfig }) {
         <thead><tr>{[...fields.map(f=>f.label),"Status","Last activity","Actions"].map(h=><th key={h} style={thStyle}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((row,index)=><tr key={key.map(k=>row[k]).join("-") || index}>
           {fields.map(field=><td key={field.name} style={tdStyle}>{String(row[field.name] ?? "—")}</td>)}
-          <td style={tdStyle}><span style={{color:row.status==="Inactive"?"#a63232":"#397e68",fontWeight:700}}>{row.status ?? "Active"}</span></td>
-          <td style={tdStyle}>{row.stamp ?? "—"}</td>
+          <td style={tdStyle}><span style={{color:row.status==="Inactive"?"#a63232":"#397e68",fontWeight:700}}>{String(row.status ?? "Active")}</span></td>
+          <td style={tdStyle}>{String(row.stamp ?? "—")}</td>
           <td style={tdStyle}>
             <details><summary style={{cursor:"pointer",color:"#397e68",fontWeight:700}}>Edit</summary>
               <form action={saveErpRecord} style={{display:"grid",gap:8,minWidth:220,padding:8}}>
                 <input type="hidden" name="table" value={table}/><input type="hidden" name="mode" value="edit"/>
-                {key.map(k=><input key={k} type="hidden" name={`original_${k}`} value={row[k]}/>)}
-                {fields.map(f=><label key={f.name} style={{display:"grid",gap:3,fontSize:11}}>{f.label}<input name={f.name} type={f.type??"text"} defaultValue={row[f.name] ?? ""} required={f.required} style={inputStyle}/></label>)}
+                {key.map(k=><input key={k} type="hidden" name={`original_${k}`} value={String(row[k] ?? "")}/>)}
+                {fields.map(f=><label key={f.name} style={{display:"grid",gap:3,fontSize:11}}>{f.label}<input name={f.name} type={f.type??"text"} defaultValue={String(row[f.name] ?? "")} required={f.required} style={inputStyle}/></label>)}
                 <button className="button button-dark button-small" type="submit">Update</button>
               </form>
             </details>
             <form action={setErpRecordStatus} style={{marginTop:6}}>
               <input type="hidden" name="table" value={table}/><input type="hidden" name="status" value={row.status==="Inactive"?"Active":"Inactive"}/>
-              {key.map(k=><input key={k} type="hidden" name={`key_${k}`} value={row[k]}/>)}
+              {key.map(k=><input key={k} type="hidden" name={`key_${k}`} value={String(row[k] ?? "")}/>)}
               <button className="button button-secondary button-small" type="submit">{row.status==="Inactive"?"Restore":"Move to inactive"}</button>
             </form>
           </td>
