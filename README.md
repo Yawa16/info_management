@@ -627,3 +627,12 @@ Admin has already applied this exact version. The migration extends
 the status constraint for `active` and `rejected`, refreshes the Task 5 RLS
 authorization functions to accept active Superadmins/Admins, and installs the
 last-Superadmin trigger.
+
+
+
+**Credits**
+> Errin Gabriel A. Bote - Developer
+> Lance C. Abad - Tester
+> Aaron T. Rabina - UI/UX
+> Khenneth P. Salud - DBADMIN
+> Paula Senrijas - Scrum Master
