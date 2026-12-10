@@ -1,81 +1,21 @@
 import Link from "next/link";
-import SignOutActions from "@/components/SignOutActions";
 import { requireApprovedUser } from "@/lib/auth/access";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-export const dynamic = "force-dynamic";
-
-type Metric = { value: string; error: boolean };
-
-function metric(value: number | null, error: boolean): Metric {
-  return { value: error || value === null ? "Unavailable" : value.toLocaleString("en-PH"), error };
-}
-
-export default async function DashboardPage() {
-  const { user, role } = await requireApprovedUser();
-  const supabase = await createSupabaseServerClient();
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const monthDate = monthStart.toISOString().slice(0, 10);
-
-  const [customers, products, employees, sales, payments] = await Promise.all([
-    supabase.from("customer").select("*", { count: "exact", head: true }).eq("is_deleted", false),
-    supabase.from("product").select("*", { count: "exact", head: true }).eq("is_deleted", false),
-    supabase.from("employee").select("*", { count: "exact", head: true }).eq("is_deleted", false),
-    supabase.from("sales").select("*", { count: "exact", head: true }).eq("is_deleted", false),
-    supabase.from("payment").select("amount").eq("is_deleted", false).gte("paydate", monthDate),
-  ]);
-
-  const paymentTotal = payments.error
-    ? null
-    : (payments.data ?? []).reduce((total, row) => total + Number(row.amount ?? 0), 0);
-
-  const cards = [
-    { label: "Active customers", data: metric(customers.count, Boolean(customers.error)) },
-    { label: "Active products", data: metric(products.count, Boolean(products.error)) },
-    { label: "Employees", data: metric(employees.count, Boolean(employees.error)) },
-    { label: "Sales transactions", data: metric(sales.count, Boolean(sales.error)) },
-    {
-      label: "Payments this month",
-      data: { value: paymentTotal === null ? "Unavailable" : new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(paymentTotal), error: paymentTotal === null },
-    },
-  ];
-
-  const isManager = role === "admin" || role === "superadmin";
-
-  return (
-    <main style={{ minHeight: "100vh", background: "#faf9f5", color: "#202c29" }}>
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px clamp(20px, 4vw, 56px)", background: "#fff", borderBottom: "1px solid #e9e9e2" }}>
-        <Link href="/dashboard" style={{ fontWeight: 750, fontSize: 20 }}>HOPE ERP</Link>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          <span style={{ color: "#58635d", fontSize: 13 }}>{user.email}</span>
-          <span style={{ padding: "7px 12px", borderRadius: 20, background: "#f0ebfa", color: "#60458b", fontSize: 12, fontWeight: 700 }}>{role}</span>
-          <SignOutActions />
-        </div>
-      </header>
-      <section style={{ width: "min(1200px, calc(100% - 40px))", margin: "32px auto" }}>
-        <p style={{ color: "#397e68", fontSize: 12, fontWeight: 700, letterSpacing: 1 }}>OVERVIEW</p>
-        <h1 style={{ margin: "8px 0", fontSize: "clamp(28px, 4vw, 38px)" }}>Dashboard</h1>
-        <p style={{ color: "#697571", marginTop: 0 }}>Welcome back{user.email ? `, ${user.email}` : ""}. Here is the latest information available from your ERP database.</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14, marginTop: 28 }}>
-          {cards.map((card) => (
-            <article key={card.label} style={{ padding: 20, border: "1px solid #e5e2d3", borderRadius: 9, background: "#fffef5" }}>
-              <p style={{ margin: 0, color: "#697571", fontSize: 13 }}>{card.label}</p>
-              <p style={{ margin: "12px 0 0", fontSize: 27, fontWeight: 750, color: card.data.error ? "#a33b35" : "#202c29" }}>{card.data.value}</p>
-              {card.data.error ? <small style={{ color: "#a33b35" }}>Could not load this metric. Check database permissions.</small> : null}
-            </article>
-          ))}
-        </div>
-        <section style={{ marginTop: 28, padding: 22, border: "1px solid #e5e2d3", borderRadius: 9, background: "#fff" }}>
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>Quick actions</h2>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {isManager ? <Link href="/users" style={{ padding: "11px 16px", borderRadius: 6, background: "#397e68", color: "#fff", fontWeight: 650 }}>Manage users</Link> : null}
-            <Link href="/" style={{ padding: "11px 16px", borderRadius: 6, border: "1px solid #d9ddd7" }}>Back to home</Link>
-          </div>
-          <p style={{ color: "#697571", fontSize: 13, marginBottom: 0 }}>Other ERP modules are not yet implemented in this repository build. They will be added against the existing database schema and access rules.</p>
-        </section>
-      </section>
-    </main>
-  );
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import WorkspaceNav from "@/components/WorkspaceNav";
+export const dynamic="force-dynamic";
+export default async function DashboardPage(){
+ const {user,role}=await requireApprovedUser(); const db=createSupabaseAdminClient();
+ const tables=["customer","product","employee","sales","payment"] as const;
+ const results=await Promise.all(tables.map(t=>db.from(t).select("*",{count:"exact",head:true}).eq("status","Active")));
+ const labels=["Active customers","Active products","Employees","Sales transactions","Active payments"];
+ const month=new Date(); month.setDate(1);
+ const payments=await db.from("payment").select("amount").eq("status","Active").gte("pay_date",month.toISOString().slice(0,10));
+ const paymentTotal=(payments.data??[]).reduce((n,r)=>n+Number(r.amount??0),0);
+ const cards=labels.map((label,i)=>({label,value:i===4?paymentTotal.toLocaleString("en-PH",{style:"currency",currency:"PHP"}):(results[i].count??0).toLocaleString("en-PH"),error:i===4?payments.error?.message:results[i].error?.message}));
+ const modules=[["Customers","/customer","Customer records, payment terms and active or inactive status."],["Products","/products","Product catalogue and effective-dated price history."],["Human Resources","/human-resources","Employees, jobs, departments and job history."],["Sales","/sales","Transactions, sale details and payments."],["Reports","/reports","Operational summaries and printable reports."],["User Management","/users","Approvals, account status and role administration."]];
+ return <><WorkspaceNav email={user.email??""} role={role}/><main className="container" style={{paddingBlock:"40px 70px"}}>
+ <p className="eyebrow">YOUR WORKSPACE</p><h1 style={{fontSize:38,margin:"8px 0"}}>Good work, in sync.</h1><p style={{color:"var(--muted)"}}>Welcome back{user.email?", "+user.email:""}. Here is your business overview.</p>
+ <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:14,marginTop:26}}>{cards.map(c=><article key={c.label} style={{background:"#fff",border:"1px solid var(--line)",borderRadius:9,padding:20}}><p style={{color:"var(--muted)",fontSize:13,margin:0}}>{c.label}</p><strong style={{display:"block",fontSize:28,marginTop:12}}>{c.error?"Unavailable":c.value}</strong>{c.error?<small style={{color:"#a63232"}}>Could not load metric.</small>:null}</article>)}</div>
+ <h2 style={{fontSize:22,marginTop:38}}>Workspace modules</h2><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:14}}>{modules.filter(([title])=>title!=="User Management"||["admin","superadmin"].includes(role)).map(([title,href,desc])=><Link href={href} key={href} style={{background:"#fff",border:"1px solid var(--line)",borderRadius:9,padding:21}}><h3 style={{margin:"0 0 8px",fontSize:17}}>{title} <span style={{color:"#397e68"}}>↗</span></h3><p style={{color:"var(--muted)",fontSize:13,lineHeight:1.6,margin:0}}>{desc}</p></Link>)}</div>
+ </main></>;
 }
