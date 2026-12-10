@@ -23,10 +23,12 @@ export default async function EmployeeJobHistoryReport() {
 
   try {
     const client = createSupabaseAdminClient();
+    const today = new Date().toISOString().slice(0, 10);
     const employeeResult = await client
       .from("employee_management")
       .select("emp_no")
       .eq("status", "Active")
+      .or(`sep_date.is.null,sep_date.gte.${today}`)
       .order("emp_no")
       .overrideTypes<Array<{ emp_no: string }>, { merge: false }>();
     if (employeeResult.error) {
