@@ -330,12 +330,11 @@ export async function approvePendingUser(
     .from("profiles")
     .update({
       approval_status: "active",
-      must_change_password: true,
     })
     .eq("id", targetUserId)
     .eq("role", "user")
     .eq("approval_status", "pending")
-    .select("id, email");
+    .select("id, email, must_change_password");
 
   if (updateError) {
     console.error("Unable to approve pending user.", {
@@ -359,32 +358,30 @@ export async function approvePendingUser(
   }
 
   let setupEmailSent = false;
-  const approvedEmail = updatedUsers[0].email;
-  if (typeof approvedEmail === "string" && approvedEmail.length > 0) {
-    try {
-      const { error: emailError } = await supabase.auth.resetPasswordForEmail(
-        approvedEmail,
-        { redirectTo: getPasswordRecoveryRedirectUrl() },
-      );
-      if (emailError) {
-        console.error("Approved user password setup email failed.", {
-          code: emailError.code,
-          message: emailError.message,
+  if (updatedUsers[0].must_change_password) {
+    const approvedEmail = updatedUsers[0].email;
+    if (typeof approvedEmail === "string" && approvedEmail.length > 0) {
+      try {
+        const { error: emailError } = await supabase.auth.resetPasswordForEmail(
+          approvedEmail,
+          { redirectTo: getPasswordRecoveryRedirectUrl() },
+        );
+        if (emailError) {
+          console.error("Legacy approved-user password setup email failed.", {
+            code: emailError.code,
+            message: emailError.message,
+            userId: targetUserId,
+          });
+        } else {
+          setupEmailSent = true;
+        }
+      } catch (error) {
+        console.error("Legacy approved-user password setup email request failed.", {
+          error,
           userId: targetUserId,
         });
-      } else {
-        setupEmailSent = true;
       }
-    } catch (error) {
-      console.error("Approved user password setup email request failed.", {
-        error,
-        userId: targetUserId,
-      });
     }
-  } else {
-    console.error("Approved user has no email for password setup.", {
-      userId: targetUserId,
-    });
   }
 
   revalidatePath("/users");
@@ -392,8 +389,8 @@ export async function approvePendingUser(
   return {
     status: "success",
     message: setupEmailSent
-      ? "User approved. A secure password setup link was sent to their email."
-      : "User approved, but the password setup email could not be sent. Ask them to use Forgot password on the login page.",
+      ? "User approved. A password setup link was sent because this account was registered under the previous flow."
+      : "User approved. They can now sign in with the password they chose during registration.",
   };
 }
 
