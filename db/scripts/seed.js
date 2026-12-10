@@ -1,9 +1,16 @@
 const path = require("node:path");
-const { createClient, migrationFiles, repoRoot } = require("./lib");
+const {
+  assertDevelopmentDatabase,
+  createClient,
+  migrationFiles,
+  repoRoot,
+} = require("./lib");
 
 const seedsDirectory = path.join(repoRoot, "db", "seeds");
 
 async function main() {
+  assertDevelopmentDatabase();
+
   const files = migrationFiles(seedsDirectory);
   if (files.length === 0) {
     console.log("No seed files found. Add idempotent SQL seeds when the schema is ready.");
