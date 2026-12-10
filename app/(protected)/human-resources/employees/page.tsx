@@ -1,10 +1,15 @@
 import Link from "next/link";
+import EmployeeForm from "@/components/EmployeeForm";
 import ListSearch from "@/components/ListSearch";
 import { requireRight } from "@/lib/auth/permissions";
-import { isManagerRole } from "@/lib/auth/rights-check";
+import { canAccessModule, isManagerRole } from "@/lib/auth/rights-check";
 import {
+  loadEmployeeAssignments,
+  loadEmployeeFormOptions,
   employeeListOptions,
   loadEmployees,
+  type EmployeeAssignment,
+  type EmployeeFormOptions,
   type EmployeeStatusFilter,
 } from "@/lib/human-resources/employees";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -36,10 +41,24 @@ export default async function EmployeesPage({
 }) {
   const { snapshot } = await requireRight("human-resources", "employee_read");
   const isManager = isManagerRole(snapshot.role);
+  const canAdd = canAccessModule(snapshot, "human-resources", "employee_add");
+  const canEdit = canAccessModule(snapshot, "human-resources", "employee_edit");
   const options = employeeListOptions(isManager, await searchParams);
-  let result;
+  let result: Awaited<ReturnType<typeof loadEmployees>> | null = null;
+  let formOptions: EmployeeFormOptions | null = null;
+  let assignments = new Map<string, EmployeeAssignment>();
   try {
     result = await loadEmployees(createSupabaseAdminClient(), isManager, options);
+    if (canAdd || canEdit) {
+      const client = createSupabaseAdminClient();
+      formOptions = await loadEmployeeFormOptions(client);
+      if (canEdit) {
+        assignments = await loadEmployeeAssignments(
+          client,
+          result.employees.map((employee) => employee.emp_no),
+        );
+      }
+    }
   } catch (error) {
     console.error("Employee page failed to load.", error);
     return (
@@ -51,6 +70,7 @@ export default async function EmployeesPage({
       </main>
     );
   }
+  if (!result) throw new Error("Employee list did not return results.");
 
   return (
     <main className="container customer-page">
@@ -60,8 +80,17 @@ export default async function EmployeesPage({
           <h1>Employee Management</h1>
           <p>Find employees and review their employment dates.</p>
         </div>
+        {canAdd && formOptions && formOptions.jobs.length > 0 && formOptions.departments.length > 0 && (
+          <EmployeeForm options={formOptions} />
+        )}
       </header>
       <section className="customer-panel" aria-label="Employee list">
+        {(canAdd || canEdit) && formOptions
+          && (formOptions.jobs.length === 0 || formOptions.departments.length === 0) && (
+          <p className="customer-error" role="alert">
+            Employee forms require at least one active Job and Department.
+          </p>
+        )}
         <ListSearch
           search={options.search}
           label="Search employees"
@@ -98,6 +127,7 @@ export default async function EmployeesPage({
                     <th scope="col">Stamp</th>
                   </>
                 )}
+                {canEdit && <th scope="col">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -126,6 +156,20 @@ export default async function EmployeesPage({
                       </td>
                       <td>{employee.stamp}</td>
                     </>
+                  )}
+                  {canEdit && (
+                    <td className="customer-actions">
+                      {employee.status !== "Inactive" && formOptions
+                        && formOptions.jobs.length > 0 && formOptions.departments.length > 0 && (
+                        <EmployeeForm
+                          employee={{
+                            ...employee,
+                            assignment: assignments.get(employee.emp_no) ?? null,
+                          }}
+                          options={formOptions}
+                        />
+                      )}
+                    </td>
                   )}
                 </tr>
               ))}

@@ -14,6 +14,37 @@ export type Employee = {
   stamp?: string;
 };
 
+export type EmployeeJobOption = {
+  job_code: string;
+  job_desc: string | null;
+  status: "Active" | "Inactive";
+};
+
+export type EmployeeDepartmentOption = {
+  dept_code: string;
+  dept_name: string | null;
+  status: "Active" | "Inactive";
+};
+
+export type EmployeeAssignment = {
+  job_code: string;
+  dept_code: string;
+  eff_date: string;
+  salary: number | null;
+};
+
+export type EmployeeWithAssignment = Employee & {
+  assignment: EmployeeAssignment | null;
+};
+
+export type EmployeeFormOptions = {
+  employeeNoMaxLength: number;
+  firstNameMaxLength: number;
+  lastNameMaxLength: number;
+  jobs: EmployeeJobOption[];
+  departments: EmployeeDepartmentOption[];
+};
+
 const PAGE_SIZE = 50;
 
 export function employeeListOptions(
@@ -93,4 +124,59 @@ export async function loadEmployees(
       ? { Active: active!.count!, Inactive: inactive!.count!, All: active!.count! + inactive!.count! }
       : null,
   };
+}
+
+export async function loadEmployeeFormOptions(client: SupabaseClient) {
+  const [config, jobs, departments] = await Promise.all([
+    client.from("employee_form_config").select("*").single(),
+    client
+      .from("employee_form_jobs")
+      .select("job_code,job_desc,status")
+      .eq("status", "Active")
+      .order("job_code")
+      .overrideTypes<EmployeeJobOption[], { merge: false }>(),
+    client
+      .from("employee_form_departments")
+      .select("dept_code,dept_name,status")
+      .eq("status", "Active")
+      .order("dept_code")
+      .overrideTypes<EmployeeDepartmentOption[], { merge: false }>(),
+  ]);
+  const error = config.error ?? jobs.error ?? departments.error;
+  if (error || !config.data) {
+    console.error("Unable to load Employee form options.", {
+      code: error?.code,
+      message: error?.message ?? "Employee form configuration was not returned.",
+    });
+    throw new Error("Unable to load Employee form options.");
+  }
+
+  return {
+    employeeNoMaxLength: config.data.emp_no_max_length,
+    firstNameMaxLength: config.data.first_name_max_length,
+    lastNameMaxLength: config.data.last_name_max_length,
+    jobs: jobs.data ?? [],
+    departments: departments.data ?? [],
+  } satisfies EmployeeFormOptions;
+}
+
+export async function loadEmployeeAssignments(
+  client: SupabaseClient,
+  employeeNumbers: string[],
+) {
+  if (employeeNumbers.length === 0) return new Map<string, EmployeeAssignment>();
+
+  const { data, error } = await client
+    .from("employee_form_current_assignments")
+    .select("emp_no,job_code,dept_code,eff_date,salary")
+    .in("emp_no", employeeNumbers)
+    .overrideTypes<Array<EmployeeAssignment & { emp_no: string }>, { merge: false }>();
+  if (error) {
+    console.error("Unable to load current Employee assignments.", {
+      code: error.code,
+      message: error.message,
+    });
+    throw new Error("Unable to load current Employee assignments.");
+  }
+  return new Map(data.map(({ emp_no, ...assignment }) => [emp_no, assignment]));
 }
