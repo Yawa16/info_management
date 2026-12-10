@@ -1,0 +1,14 @@
+import { redirect } from "next/navigation";
+import { requireApprovedUser } from "@/lib/auth/access";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import WorkspaceNav from "@/components/WorkspaceNav";
+import ModuleWorkspace, { type Field } from "@/components/ModuleWorkspace";
+export const dynamic="force-dynamic";
+const fields:Field[]=[{"name":"trans_no","label":"Transaction number","required":true},{"name":"sales_date","label":"Sales date","type":"date","required":true},{"name":"cust_no","label":"Customer number"},{"name":"emp_no","label":"Employee number"}];
+export default async function Page(){
+ const {user,role}=await requireApprovedUser();
+ if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
+ const db=createSupabaseAdminClient();
+ const result=await db.from("sales").select("*").order("trans_no",{ascending:true}).limit(500);
+ return <><WorkspaceNav email={user.email??""} role={role}/><ModuleWorkspace config={{title:"Sales Management",description:"Manage sales transactions, customer and employee assignments, details and payments.",table:"sales",key:["trans_no"],fields,rows:(result.data??[]) as Record<string,any>[],error:result.error?.message??null}}/></>;
+}
