@@ -79,9 +79,9 @@ export async function loadProductMasterList(
     for (let from = 0; ; from += PAGE_SIZE) {
       const result = await client
         .from("pricehist")
-        .select("prodcode,effdate,unitprice,is_deleted,stamp")
+        .select("prodcode,effdate,unitprice,status,is_deleted,stamp")
         .in("prodcode", batch)
-        .eq("is_deleted", false)
+        .eq("status", "Active")
         .lte("effdate", asOfDate)
         .order("effdate", { ascending: false })
         .range(from, from + PAGE_SIZE - 1)
