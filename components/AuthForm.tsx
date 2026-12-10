@@ -100,9 +100,8 @@ export default function AuthForm({
         <div className="register-success" role="status" aria-live="polite">
           <p>{registerState.message}</p>
           <span>
-            Confirm your email if you received a verification link. After a
-            Superadmin approves your account, we’ll email you a secure link to
-            set your password.
+            Confirm your email if prompted. A Superadmin must approve your
+            account before you can sign in with the password you created.
           </span>
         </div>
       ) : (
@@ -229,10 +228,50 @@ export default function AuthForm({
           )}
 
           {isRegister && (
-            <p className="form-note">
-              New accounts start as a User. A Superadmin must approve your
-              account; after approval, we’ll email a secure password setup link.
-            </p>
+            <>
+              <div className="auth-field">
+                <label htmlFor="register-password">Password</label>
+                <input
+                  autoComplete="new-password"
+                  aria-invalid={Boolean(registerState.fieldErrors?.password)}
+                  aria-describedby={registerState.fieldErrors?.password ? "register-password-error" : undefined}
+                  id="register-password"
+                  maxLength={128}
+                  minLength={8}
+                  name="password"
+                  required
+                  type="password"
+                />
+                {registerState.fieldErrors?.password && (
+                  <span className="register-field-error" id="register-password-error">
+                    {registerState.fieldErrors.password}
+                  </span>
+                )}
+              </div>
+              <div className="auth-field">
+                <label htmlFor="register-confirm-password">Confirm password</label>
+                <input
+                  autoComplete="new-password"
+                  aria-invalid={Boolean(registerState.fieldErrors?.confirmPassword)}
+                  aria-describedby={registerState.fieldErrors?.confirmPassword ? "register-confirm-password-error" : undefined}
+                  id="register-confirm-password"
+                  maxLength={128}
+                  minLength={8}
+                  name="confirmPassword"
+                  required
+                  type="password"
+                />
+                {registerState.fieldErrors?.confirmPassword && (
+                  <span className="register-field-error" id="register-confirm-password-error">
+                    {registerState.fieldErrors.confirmPassword}
+                  </span>
+                )}
+              </div>
+              <p className="form-note">
+                New accounts start as Pending Approval. You cannot sign in until
+                an Admin or Superadmin approves your account.
+              </p>
+            </>
           )}
 
           <button
