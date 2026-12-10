@@ -64,12 +64,7 @@ The register below reconciles the Sprint 2 issues currently found in the reposit
 | S2-SM-03 | [#100](https://github.com/Yawa16/info_management/issues/100) | Mid-sprint progress check and impediment log | @Yawa16 | Open | Not set | None | Not set |
 | S2-SM-04 | [#101](https://github.com/Yawa16/info_management/issues/101) | Sprint velocity and burndown tracking | @Yawa16 | Open | Not set | None | Not set |
 | S2-SM-05 | [#102](https://github.com/Yawa16/info_management/issues/102) | Sprint 2 review and retrospective report | @Yawa16 | Open | Not set | None | Not set |
-
-### Additional S2-tagged repository setup issue
-
-| GitHub issue | Task | Assignee | Issue state | Planning note |
-|---|---|---|---|---|
-| [#110](https://github.com/Yawa16/info_management/issues/110) | Repository setup: branch protection, PR and issue templates | @Yawa16 | Open | Added after the original S2-SM issue sequence; confirm whether the team includes it in the Sprint 2 commitment and assign a formal task ID if applicable. |
+| S2-SM-06 | [#110](https://github.com/Yawa16/info_management/issues/110) | Repository setup: branch protection, PR and issue templates | @Yawa16 | Open | Not set | None | Not set |
 
 ## 3. Team responsibilities
 
@@ -88,9 +83,9 @@ Use the team's actual Project board columns and keep every Sprint 2 issue repres
 - **In Review:** Work awaiting peer review, QA, or approval.
 - **Done:** Work that satisfies its acceptance criteria and Definition of Done.
 
-**Project board URL:** Not confirmed from the repository issue data available during this update. Add the direct URL to the team's Sprint 2 GitHub Project here after verifying the correct board.
+**Project board URL:** Not available in the repository issue metadata or existing comments. The Scrum Master must provide the verified direct URL and cannot leave it unresolved.
 
-**Status verification:** The task register records each issue's current GitHub open/closed state. Confirm the actual Kanban column for each issue directly in the Project board; do not automatically treat every open issue as Todo or every closed issue as Done without checking the board and acceptance criteria.
+**Status verification:** The task register records each issue's current GitHub open/closed state. It is not a substitute for the Kanban column. The Scrum Master must verify every issue's actual Todo, In Progress, In Review, or Done column in the live GitHub Project board.
 
 ## 5. Sprint planning decisions and tracking
 
@@ -98,7 +93,7 @@ Use the team's actual Project board columns and keep every Sprint 2 issue repres
 - The assignees shown are the current GitHub issue assignees retrieved during this update.
 - Repository issue metadata currently shows no labels and no milestones for the listed Sprint 2 issues.
 - Priorities and sprint due dates were not present in the retrieved issue metadata. The team must agree on these values before they can be recorded accurately; no dates or priority levels have been invented here.
-- Confirm whether issue #110 is part of the Sprint 2 commitment or a separate repository-maintenance task.
+- Issue #110 is included in the Sprint 2 register as S2-SM-06.
 - Record blockers and dependencies in the relevant GitHub issues and update the Project board as work progresses.
 
 ## 6. Definition of Done
@@ -119,5 +114,5 @@ Use the team's actual Project board columns and keep every Sprint 2 issue repres
 - [ ] Confirm the sprint start/end dates and record the agreed deadlines.
 - [ ] Verify every issue's actual Kanban column on the GitHub Project board.
 - [ ] Add the verified Project board URL above.
-- [ ] Confirm whether issue #110 belongs to the Sprint 2 commitment.
+- [x] Include issue #110 in the Sprint 2 register as S2-SM-06.
 
