@@ -27,7 +27,10 @@ export default async function ProtectedLayout({
       ? [{ href: "/users", label: "User Management", icon: "U" }]
       : []),
     ...(role === "superadmin"
-      ? [{ href: "/system-settings", label: "System Settings", icon: "S" }]
+      ? [
+          { href: "/audit-log", label: "Audit Log", icon: "A" },
+          { href: "/system-settings", label: "System Settings", icon: "S" },
+        ]
       : []),
   ];
   const firstName =

@@ -276,6 +276,15 @@ compatibility column and the audit stamp. The read-only
 independent header/detail state changes, retained relationships, and
 manager-only restoration.
 
+### S4-DEV-08 Audit Log Viewer
+
+The `20261210100700_audit_log_viewer.sql` migration keeps the audit table
+append-only and enables RLS, adds the `SYSTEM_AUDIT_LOG_VIEW` right, and
+exposes audit history only through a Superadmin-checked service-role RPC.
+The viewer supports search, table, actor, action, date-range, and pagination
+filters. It does not update or delete audit records. Apply the migration and
+run `supabase/tests/audit_log_viewer.sql` only on an approved test database.
+
 ### Reset a local development database
 
 Reset permanently deletes all data. It requires `ALLOW_DATABASE_RESET=true`, an exact `DEV_DATABASE_NAME` match, a target host of localhost or an exact hostname in `DEV_ALLOWED_HOSTS`, a separate maintenance `DATABASE_ADMIN_URL` on the same host and port, and an interactive terminal. The runner refuses production mode and non-interactive use.
