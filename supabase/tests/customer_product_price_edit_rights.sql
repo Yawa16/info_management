@@ -101,6 +101,26 @@ BEGIN
 
   INSERT INTO public.user_rights (user_id, right_id)
   VALUES (regular_user, price_right);
+
+  BEGIN
+    PERFORM public.edit_customer_product_price(
+      regular_user, customer_number, product_code, original_date, edited_date, 0
+    );
+    RAISE EXCEPTION 'Customer price edit unexpectedly accepted a zero price.';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid unit price.' THEN RAISE; END IF;
+  END;
+
+  BEGIN
+    INSERT INTO public.customer_product_pricehist (
+      cust_no, prod_code, eff_date, unit_price, status
+    )
+    VALUES (customer_number, product_code, edited_date, 0, 'Active');
+    RAISE EXCEPTION 'Customer price table unexpectedly accepted a zero price.';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
   PERFORM public.edit_customer_product_price(
     regular_user, customer_number, product_code, original_date, edited_date, 12.50
   );

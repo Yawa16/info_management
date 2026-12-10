@@ -59,7 +59,7 @@ BEGIN
     OR p_original_eff_date > CURRENT_DATE OR p_eff_date > CURRENT_DATE THEN
     RAISE EXCEPTION 'Price effective date cannot be in the future.';
   END IF;
-  IF p_unit_price IS NULL OR p_unit_price < 0 OR p_unit_price > 99999999.99 THEN
+  IF p_unit_price IS NULL OR p_unit_price <= 0 OR p_unit_price > 99999999.99 THEN
     RAISE EXCEPTION 'Invalid unit price.';
   END IF;
   IF actor_role = 'user' AND NOT EXISTS (

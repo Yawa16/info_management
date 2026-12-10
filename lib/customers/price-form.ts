@@ -24,8 +24,8 @@ export function validateCustomerProductPriceForm(formData: FormData) {
     return { error: "Enter a valid unit price with up to two decimal places." } as const;
   }
   const unitPrice = Number(unitPriceText);
-  if (!Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 99999999.99) {
-    return { error: "Unit price must be between 0 and 99,999,999.99." } as const;
+  if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 99999999.99) {
+    return { error: "Unit price must be greater than 0 and no more than 99,999,999.99." } as const;
   }
   return { values: { productCode, effectiveDate, unitPrice } } as const;
 }
