@@ -1,6 +1,5 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import {
@@ -30,6 +29,11 @@ function validateRegistration(formData: FormData) {
   const firstName = getFormValue(formData, "firstName");
   const lastName = getFormValue(formData, "lastName");
   const email = getFormValue(formData, "email").toLowerCase();
+  const passwordValue = formData.get("password");
+  const confirmPasswordValue = formData.get("confirmPassword");
+  const password = typeof passwordValue === "string" ? passwordValue : "";
+  const confirmPassword =
+    typeof confirmPasswordValue === "string" ? confirmPasswordValue : "";
   const fieldErrors: NonNullable<RegisterState["fieldErrors"]> = {};
 
   if (!firstName || firstName.length > 80) {
@@ -47,10 +51,17 @@ function validateRegistration(formData: FormData) {
     fieldErrors.email = "Enter a valid email address.";
   }
 
+  if (password.length < 8 || password.length > 128) {
+    fieldErrors.password = "Password must be between 8 and 128 characters.";
+  } else if (password !== confirmPassword) {
+    fieldErrors.confirmPassword = "The passwords do not match.";
+  }
+
   return {
     firstName,
     lastName,
     email,
+    password,
     fieldErrors,
   };
 }
@@ -371,7 +382,7 @@ export async function registerUser(
   _previousState: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
-  const { firstName, lastName, email, fieldErrors } =
+  const { firstName, lastName, email, password, fieldErrors } =
     validateRegistration(formData);
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -405,7 +416,7 @@ export async function registerUser(
   try {
     signUpResponse = await supabase.auth.signUp({
       email,
-      password: `${randomBytes(32).toString("base64url")}!aA1`,
+      password,
       options: {
         emailRedirectTo,
         data: {
@@ -459,7 +470,7 @@ export async function registerUser(
       email,
       role: "user",
       approval_status: "pending",
-      must_change_password: true,
+      must_change_password: false,
     });
     profileError = result.error;
   } catch (error) {

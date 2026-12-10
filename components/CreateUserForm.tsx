@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import {
-  createUserWithTemporaryPassword,
-  initialCreateUserState,
-} from "@/lib/actions/users";
+import { createUserWithTemporaryPassword } from "@/lib/actions/users";
+
+const initialCreateUserState = {
+  status: "idle" as const,
+  message: "",
+};
 
 export default function CreateUserForm() {
   const [state, formAction, isPending] = useActionState(

@@ -23,29 +23,8 @@ The source `HopeDB_audit.sql` uses PostgreSQL-specific syntax, so the project da
 
 The runner records migrations in `public.schema_migrations`. The DB Admin's
 previously applied migrations and the Customer migrations are included in
-`db/migrations`. `001_create_hope_base_tables.sql` creates the ten guide
-tables, and `002_seed_hope_sample_data.sql` inserts the guide-based sample
-records. `003_create_user_management_schema.sql` adds roles, users, modules,
-rights, and permissions; `004_create_password_reset_token.sql` adds
-single-use, expiring password setup/reset tokens.
-
-`007_customer_product_access.sql` adds server-enforced Customer, Product, and
-PRICEHIST access rules, safe read views, derived current prices, and
-physical-delete guards. It supports canonical and legacy Product/PRICEHIST
-column names without renaming columns used by foreign keys or audit triggers.
-`008_customer_product_active_views.sql` adds the S2-DBA-01 compatibility views
-`v_customer_active`, `v_customer_admin`, `v_product_active`, and
-`v_product_admin`, plus Customer and Product status-count views. The views use
-`security_invoker` so table RLS remains authoritative. Current Product prices
-are still derived from the latest active `PRICEHIST` effective date at query
-time; no price column is stored. The migration also adds partial active-status
-indexes and the active Price History lookup index.
-The dated Customer/Product compatibility migrations require the previously
-approved audit helper migration that defines `public.audit_record_change`;
-that prerequisite is not included in this Task 1-only change set.
-
-Four historical files use CRLF line endings to match their recorded
-checksums; `.gitattributes` preserves those endings across checkouts.
+`db/migrations`. Four historical files use CRLF line endings to match their
+recorded checksums; `.gitattributes` preserves those endings across checkouts.
 
 ## Team database approach
 
@@ -71,14 +50,12 @@ In the project dashboard:
 2. In **Connect**, copy the PostgreSQL connection URI and note its host, port, and database name.
 3. Keep the existing project database owner password private. The DB admin should distribute a dedicated migration connection privately to approved maintainers rather than sharing the project owner's credentials.
 
-The HOPE tables have row-level security enabled. Migration 007 adds reviewed
-policies for Customer, Product, and PRICEHIST; other modules still need their
-own least-privilege policies before exposing them through an application.
-Never use the migration credential from application code. For a local-only
-alternative, an administrator creates a `hope_erp_dev` database owned by a
-dedicated migration role and creates a separate `hope_app` login with only
-`CONNECT` and schema `USAGE`; reviewed migrations grant required access only.
-Never use a PostgreSQL superuser as the application login.
+Application access must use the reviewed grants and policies for the target
+database; do not use the migration credential from application code. For a
+local-only alternative, an administrator creates a `hope_erp_dev` database
+owned by a dedicated migration role and creates a separate `hope_app` login
+with only `CONNECT` and schema `USAGE`; grant table/sequence access only as
+needed. Never use a PostgreSQL superuser as the application login.
 
 Expected result: the team admin can connect to the non-production PostgreSQL database using the private migration URL. No local PostgreSQL server installation is needed for the recommended hosted workflow. Optional local PostgreSQL server packages are available from the official [PostgreSQL downloads](https://www.postgresql.org/download/); use PostgreSQL 15 or newer if choosing the local alternative.
 
@@ -187,8 +164,10 @@ The first status lists applied and pending files. After migration, status
 should show the reviewed files as applied. The runner creates
 `public.schema_migrations` if missing. It applies numbered SQL files in
 filename order, each in a transaction, and records the filename and SHA-256
-checksum in the same transaction. It fails if an applied migration's file is
-changed or missing.
+checksum in the same transaction. It fails closed for unknown missing sources
+or checksum mismatches. Development-only exceptions must be pinned in
+`migration-history-reconciliation.json` and include a verified forward
+replacement when the original applied source is unavailable.
 
 ### 7. Run seeds
 
@@ -196,13 +175,12 @@ changed or missing.
 npm run db:seed
 ```
 
-Expected output:
-
-```text
-No seed files found. Add idempotent SQL seeds when the schema is ready.
-```
-
-There are no seed files yet. When added, seed files must be idempotent (for example, use `INSERT ... ON CONFLICT DO NOTHING`) and the seed runner executes each in its own transaction.
+Seed files must be idempotent (for example, use `INSERT ... ON CONFLICT DO
+NOTHING`) and the seed runner executes each in its own transaction. The
+runner refuses `NODE_ENV=production`, requires `DEV_DATABASE_NAME` to match
+the target database, and requires a localhost or exact `DEV_ALLOWED_HOSTS`
+match. The HR demo data and its validation command are documented in
+[`s3-dba-05-hr-demo-data.md`](./s3-dba-05-hr-demo-data.md).
 
 ### 8. Verify the database
 
@@ -224,8 +202,79 @@ database name). The second query lists the recorded migration history.
 | --- | --- |
 | `npm run db:status` | Shows applied and pending migration files; fails if applied checksums differ or files are missing |
 | `npm run db:migrate` | Creates the tracking table and applies pending migrations in filename order |
-| `npm run db:seed` | Runs each idempotent seed SQL file in its own transaction |
+| `npm run db:seed` | Runs idempotent seed SQL in separate transactions, only on the configured Development database |
+| `npm run db:verify-s3-dba-05` | Runs rollback-only HR demo seed and integrity verification on Development |
+| `npm run db:test-seed-guard` | Tests that the seed runner rejects Production and a mismatched database name |
 | `npm run db:reset` | Drops and recreates a development database only after safety checks and interactive confirmation |
+
+### S4-DEV-01 Sales headers
+
+The `20261210100200_sales_header_create.sql` migration keeps RLS enabled on
+Sales, adds a server-only RPC that validates the Add Sale right and active
+customer/employee references, and assigns unique transaction numbers. The
+`supabase/tests/sales_header_create.sql` script checks the RLS, view, sequence,
+and RPC permissions without changing business data. Apply and verify these
+files only on an approved test database after the prerequisite sales migrations.
+
+### S4-DEV-03 Payments
+
+The `20261210100400_payment_recording.sql` migration keeps RLS enabled on
+Payment, exposes payment history and Active-payment totals to the trusted
+server, and adds a server-only RPC that validates the actor's Add Sale right,
+an Active transaction, a unique official receipt number, a valid payment date,
+and a positive amount. The database audit-stamp trigger generates the latest
+action stamp. Payment history is retained; recording a payment does not modify
+Sales or SalesDetail rows. The `supabase/tests/payment_recording.sql` script
+checks RLS, server-only view/RPC access, rights enforcement, and that totals
+are derived from Active payment rows without changing business data.
+
+### S4-DEV-04 Product and employee reports
+
+These read-only reports use the existing `REPORT_PRODUCT_MASTER_LIST`,
+`REPORT_ACTIVE_EMPLOYEES`, and `REPORT_ALL_EMPLOYEES` rights and existing
+RLS-protected tables/views; no schema migration is required. The verification
+script `supabase/tests/product_employee_reports.sql` checks that RLS stays
+enabled, the employee projection remains server-only, and all three report
+rights exist. The script is read-only and has not been run as part of this change.
+
+### S4-DEV-05 Top sales reports
+
+Top Customers, Top Products, and Top Sales use the existing server-only
+`sales_management` and `sales_detail_management` projections and the
+effective-dated `get_price_as_of` function. No schema migration is required.
+The read-only `supabase/tests/top_sales_reports.sql` verification checks RLS,
+view grants, effective-price support, and the three report rights.
+
+### S4-DEV-06 Transaction and customer balances
+
+The `20261210100500_balance_views.sql` migration creates server-only transaction
+and customer balance projections. It joins pre-aggregated sale totals to
+pre-aggregated active payment totals, then aggregates one transaction row per
+customer to avoid multiplying detail and payment records. It preserves base
+table RLS and grants view access only to `service_role`. Apply the migration
+after the S4-DEV-02 and S4-DEV-03 sources. The read-only
+`supabase/tests/balance_views.sql` script verifies RLS, view grants, and the
+existing Sales module authorization prerequisite.
+
+### S4-DEV-02 Sale detail lines
+
+The `20261210100300_sale_detail_lines.sql` migration keeps RLS enabled on
+Sales and SalesDetail, adds the role-visible sale-detail projection, and adds
+server-only Add, Edit, and Delete RPCs that check the independent Sale Detail
+rights. The RPCs validate active sales, products, quantities, and effective
+PRICEHIST prices. The `supabase/tests/sale_detail_lines.sql` script verifies
+view exposure, RPC privileges, and right checks without changing business data.
+
+### S4-DEV-07 Sales and sale-detail soft delete and restore
+
+The `20261210100600_sales_delete_restore.sql` migration keeps RLS enabled and
+adds server-only sale-header status and sale-detail restore RPCs. Deleting or
+restoring a sale header does not change child detail lines or payments.
+Delete and restore operations update the applicable status/is_deleted
+compatibility column and the audit stamp. The read-only
+`supabase/tests/sales_delete_restore.sql` verification checks RLS, RPC grants,
+independent header/detail state changes, retained relationships, and
+manager-only restoration.
 
 ### Reset a local development database
 
@@ -241,7 +290,7 @@ Rollback for this setup is by recreating a disposable development database/proje
 - Keep one migration per pull request.
 - Pull the latest branch before choosing a migration number.
 - Use zero-padded increasing numbers and snake_case, such as `001_create_customer.sql`.
-- If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration.
+- If two people choose the same number, the author whose migration is still unapplied pulls the latest branch, renames their file to the next unused number, and updates their pull request. Never rename an applied migration. Existing duplicate numbers are accepted only when the exact filenames are listed in the reconciliation manifest.
 - Do not add `BEGIN` or `COMMIT`; the runner wraps each migration and its tracking insert in one transaction.
 - Keep seeds idempotent. Seeds are not recorded in `schema_migrations`, so the runner may execute them again.
 - Never commit `.env`, `.env.local`, passwords, connection strings, or service-role keys.
