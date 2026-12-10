@@ -24,10 +24,13 @@ a positive unit price; zero is rejected. Existing check constraints that
 conflict with the lookup foreign keys or positive-price rule are replaced.
 Other status/deletion checks are preserved.
 
-Forward-only migration
-`20261210093500_s2_dba_03_positive_unit_price.sql` replaces the temporary
-nonnegative check after migration 010 has already been applied and sends
-`NOTIFY pgrst, 'reload schema';` for PostgREST lookup and view discovery.
+Migration 010 initially allowed zero unit prices. Because it has already been
+applied, keep its deployed SQL and recorded checksum unchanged. The
+forward-only migration
+`migrations/20261210093500_s2_dba_03_positive_unit_price.sql` replaces the
+nonnegative check with a positive-price check and sends
+`NOTIFY pgrst, 'reload schema';`. It fails if existing price rows violate the
+new constraint; use the preflight below before applying it.
 
 Customer IDs such as `C0001` and Product codes such as `AD0001` are retained.
 The requested `C-###` and `P-###` format checks are intentionally omitted:
@@ -37,7 +40,8 @@ rewritten by this migration.
 
 ## Preflight and verification
 
-Run the read-only preflight before applying migration 010:
+Run the read-only preflight before applying migration 010 and again before
+applying the positive-price follow-up:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f db/verification/verify_s2_dba_03_preflight.sql
@@ -60,3 +64,19 @@ acceptance/rejection, name and description validation, NULL, negative, and zero
 price rejection, positive-price acceptance, lookup table RLS, and the expected
 active lookup values. Run this rollback-only test on the development database,
 not production. Neither the test nor migration rewrites identifiers.
+
+The follow-up migration
+`migrations/20261206234000_s2_dba_03_lookup_schema_reload.sql` refreshes
+PostgREST's schema cache after migration 010. The positive-price follow-up
+also refreshes the cache after tightening the constraint. To verify that an
+authenticated Supabase user can read exactly the active lookup values, place
+a short-lived user access token in the ignored `.env.local` as
+`SUPABASE_TEST_ACCESS_TOKEN` and run:
+
+```powershell
+npm.cmd run db:verify-s2-dba-03-api
+```
+
+The check uses the anon API key with that user's bearer token, performs
+read-only requests to `pay_terms` and `unit_of_measure`, and never prints or
+persists the token. Remove the token from `.env.local` after verification.

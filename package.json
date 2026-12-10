@@ -15,7 +15,8 @@
     "db:migrate": "node db/scripts/migrate.js migrate",
     "db:status": "node db/scripts/migrate.js status",
     "db:reset": "node db/scripts/migrate.js reset",
-    "db:seed": "node db/scripts/seed.js"
+    "db:seed": "node db/scripts/seed.js",
+    "db:verify-s2-dba-03-api": "node db/scripts/verify-s2-dba-03-api.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
