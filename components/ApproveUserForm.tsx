@@ -1,13 +1,10 @@
 "use client";
 
 import { useActionState, type FormEvent } from "react";
-import {
-  approvePendingUser,
-  initialApprovalState,
-} from "@/lib/actions/users";
-import {
-  rejectPendingUser,
-} from "@/lib/actions/users";
+import { approvePendingUser } from "@/lib/actions/users";
+import { rejectPendingUser } from "@/lib/actions/users";
+
+const initialApprovalState = { status: "idle" as const, message: "" };
 
 export default function ApproveUserForm({ userId }: { userId: string }) {
   const [state, action, isPending] = useActionState(
