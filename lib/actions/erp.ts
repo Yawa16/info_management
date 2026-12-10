@@ -66,7 +66,7 @@ export async function saveErpRecord(formData: FormData) {
   for (const key of config.key) {
     if (!payload[key] && mode === "create") throw new Error(`Missing required field: ${key}`);
   }
-  payload.status = "Active";
+  if (mode === "create") payload.status = "Active";
   payload.stamp = actorStamp(mode === "edit" ? "UPDATED" : "CREATED", actor.user.email ?? "admin");
   const db = actor.admin as any;
   if (mode === "edit") {
