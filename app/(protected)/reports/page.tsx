@@ -1,22 +1,71 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { requireApprovedUser } from "@/lib/auth/access";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import WorkspaceNav from "@/components/WorkspaceNav";
-import PrintButton from "@/components/PrintButton";
-export const dynamic="force-dynamic";
-export default async function ReportsPage(){
- const {user,role}=await requireApprovedUser(); if(!["admin","superadmin"].includes(role)) redirect("/dashboard");
- const db=createSupabaseAdminClient();
- const [customers,products,employees,sales,details]=await Promise.all([
-  db.from("customer").select("cust_no,cust_name,status").eq("status","Active"),
-  db.from("product").select("prod_code,description,unit,status").eq("status","Active"),
-  db.from("employee").select("emp_no,first_name,last_name,hire_date,sep_date,status"),
-  db.from("sales").select("trans_no,sales_date,cust_no,emp_no,status").eq("status","Active"),
-  db.from("salesdetail").select("trans_no,prod_code,quantity,status").eq("status","Active")
- ]);
- const errs=[customers,products,employees,sales,details].filter(r=>r.error).map(r=>r.error!.message);
- const custMap=new Map((customers.data??[]).map(r=>[r.cust_no,r.cust_name]));
- const prodMap=new Map((products.data??[]).map(r=>[r.prod_code,r.description]));
- const saleMap=new Map((sales.data??[]).map(r=>[r.trans_no,r]));
- const custTotals=new Map<string,number>(); const prodTotals=new Map<string,number>(); const saleTotals=new Map<stri¶»§q«^
+import { requireRight } from "@/lib/auth/permissions";
+import { canAccessModule } from "@/lib/auth/rights-check";
+
+const reports = [
+  {
+    action: "product_master_list",
+    href: "/reports/product-master-list",
+    title: "Product Master List",
+    description: "Active products and their latest applicable active prices.",
+  },
+  {
+    action: "active_employees",
+    href: "/reports/active-employees",
+    title: "Active Employees",
+    description: "Employees who have not separated from the company.",
+  },
+  {
+    action: "all_employees",
+    href: "/reports/all-employees",
+    title: "All Employees",
+    description: "All employees, including separated employees.",
+  },
+  {
+    action: "top_customers",
+    href: "/reports/top-customers",
+    title: "Top Customers",
+    description: "Customers ranked by sales amount in a date range.",
+  },
+  {
+    action: "top_products",
+    href: "/reports/top-products",
+    title: "Top Products",
+    description: "Products ranked by quantity and sales amount.",
+  },
+  {
+    action: "top_sales",
+    href: "/reports/top-sales",
+    title: "Top Sales",
+    description: "Individual sales ranked by calculated active detail totals.",
+  },
+] as const;
+
+export default async function ReportsPage() {
+  const { snapshot } = await requireRight("reports");
+  const availableReports = reports.filter((report) =>
+    canAccessModule(snapshot, "reports", report.action),
+  );
+
+  return (
+    <main className="reports-page">
+      <header className="reports-heading">
+        <div>
+          <h1>Reports</h1>
+          <p>Read-only reports available to your account.</p>
+        </div>
+        <Link className="reports-back" href="/dashboard">Back to Dashboard</Link>
+      </header>
+      <section className="reports-panel" aria-label="Available reports">
+        <div className="reports-list">
+          {availableReports.map((report) => (
+            <Link className="reports-card" href={report.href} key={report.action}>
+              <strong>{report.title}</strong>
+              <span className="reports-description">{report.description}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
