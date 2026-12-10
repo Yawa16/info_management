@@ -1,0 +1,227 @@
+
+# Sprint 4 Planning Notes and Board
+
+## 1. Sprint Overview
+
+**Project:** Hope Inc. ERP System  
+**Sprint:** Sprint 4  
+**Prepared By:** Scrum Master  
+**Planning Date:** [Insert Date]  
+**Sprint Start Date:** [Insert Date]  
+**Sprint End Date:** [Insert Date]  
+**Repository:** Yawa16/info_management
+
+## 2. Sprint Goal and Objectives
+
+### 2.1 Sprint Goal
+
+Complete the remaining development and improvement tasks of the Hope Inc. ERP System, verify the functionality of implemented modules, resolve identified issues, and prepare the system and documentation for final review and presentation.
+
+### 2.2 Sprint Objectives
+
+- Complete the remaining assigned development tasks.
+- Verify the functionality of all major ERP modules.
+- Address identified bugs and system issues.
+- Ensure database operations and integrations work as expected.
+- Conduct testing and document the results.
+- Finalize the system's user interface and usability improvements.
+- Prepare release documentation and demonstration materials.
+- Complete final project review and retrospective documentation.
+
+## 3. Sprint 4 Team Task Review
+
+Review all Sprint 4 tasks assigned to the different project roles.
+
+### 3.1 Developer Tasks
+
+| Issue / Task | Description | Assigned Developer | Priority | Estimate | Deadline | Status |
+|---|---|---|---|---|---|---|
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+
+### 3.2 Database Administrator Tasks
+
+| Issue / Task | Description | Assigned DB Admin | Priority | Estimate | Deadline | Status |
+|---|---|---|---|---|---|---|
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+
+### 3.3 Tester Tasks
+
+| Issue / Task | Description | Assigned Tester | Priority | Estimate | Deadline | Status |
+|---|---|---|---|---|---|---|
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+
+### 3.4 UI/UX Designer Tasks
+
+| Issue / Task | Description | Assigned UI/UX Designer | Priority | Estimate | Deadline | Status |
+|---|---|---|---|---|---|---|
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+| [Issue #] | [Task description] | [Name] | [High/Medium/Low] | [Points] | [Date] | [Status] |
+
+*Replace the placeholders with the actual Sprint 4 issues, assigned members, estimates, and deadlines.*
+
+## 4. Task Assignments and Responsibilities
+
+Confirm that each team member understands their responsibilities and expected deliverables.
+
+| Team Member | Assigned Role | Main Responsibilities | Expected Deliverables |
+|---|---|---|---|
+| [Member 1] | Scrum Master | Coordinate sprint activities, monitor progress, manage blockers, and maintain documentation. | Sprint planning notes, progress updates, and final reports. |
+| [Member 2] | Developer | Implement and improve assigned ERP system features. | Completed development tasks and functional modules. |
+| [Member 3] | Database Administrator | Manage database structure, queries, relationships, and data integrity. | Verified database operations and database-related deliverables. |
+| [Member 4] | Tester | Test system functionality, document defects, and verify corrections. | Test results, defect reports, and verification records. |
+| [Member 5] | UI/UX Designer | Review and improve the interface, layout, and user experience. | Updated interface designs and UI/UX improvements. |
+| [Member 6] | [Role] | [Assigned responsibilities] | [Expected deliverables] |
+
+## 5. Task Priorities, Estimates, and Deadlines
+
+Use the following priority levels when organizing Sprint 4 tasks.
+
+| Priority | Description |
+|---|---|
+| High | Essential tasks that directly affect system completion or critical functionality. |
+| Medium | Important tasks that improve system quality, usability, or supporting functionality. |
+| Low | Minor improvements that can be completed after higher-priority tasks. |
+
+### 5.1 Sprint Task Schedule
+
+| Task / Issue | Priority | Estimate | Planned Start | Deadline | Assigned Member |
+|---|---|---|---|---|---|
+| [Task 1] | [High/Medium/Low] | [Points] | [Date] | [Date] | [Name] |
+| [Task 2] | [High/Medium/Low] | [Points] | [Date] | [Date] | [Name] |
+| [Task 3] | [High/Medium/Low] | [Points] | [Date] | [Date] | [Name] |
+
+## 6. Task Dependencies
+
+Identify tasks that require another task or team member's output before they can proceed.
+
+| Dependent Task | Depends On | Responsible Members | Required Coordination |
+|---|---|---|---|
+| System integration | Completion of related development and database tasks. | Developer / DB Admin | Confirm database and application compatibility. |
+| Module testing | Completion of the module being tested. | Developer / Tester | Coordinate test availability and build readiness. |
+| Bug verification | Completion of bug fixes. | Developer / Tester | Retest reported defects. |
+| UI verification | Updated interface implementation. | UI/UX Designer / Developer | Confirm design changes are reflected in the system. |
+| Final release preparation | Completion of required development and testing. | All roles | Confirm release readiness and outstanding issues. |
+
+*Update dependencies according to the actual Sprint 4 task relationships.*
+
+## 7. GitHub Project Board Organization
+
+The GitHub Project board will be used to monitor task progress throughout Sprint 4.
+
+### 7.1 Board Status Columns
+
+| Status | Description |
+|---|---|
+| To Do | Tasks that have been assigned or planned but have not started. |
+| In Progress | Tasks currently being worked on by assigned members. |
+| Review | Tasks awaiting code review, testing, or approval. |
+| Done | Tasks that have met their acceptance criteria and have been verified. |
+
+### 7.2 Board Management Guidelines
+
+- Add all Sprint 4 tasks to the GitHub Project board.
+- Confirm the assigned member for every task.
+- Set appropriate priorities and deadlines.
+- Move tasks to In Progress when work begins.
+- Move completed tasks to Review when they need verification.
+- Move tasks to Done only after their acceptance criteria are satisfied.
+- Update the board regularly during the sprint.
+- Identify blocked or delayed tasks and coordinate necessary follow-ups.
+
+**GitHub Project Board Link:** [Insert Project Board URL]
+
+## 8. Sprint 4 Planning Meeting Notes
+
+### 8.1 Meeting Information
+
+**Meeting Date:** [Insert Date]  
+**Meeting Time:** [Insert Time]  
+**Meeting Platform / Location:** [Insert Details]  
+**Facilitator:** Scrum Master  
+**Attendees:** [List Team Members]
+
+### 8.2 Discussion Points
+
+1. Reviewed the overall project status and remaining work.
+2. Discussed the Sprint 4 goal and expected outcomes.
+3. Reviewed tasks assigned to Developers, DB Admin, Testers, and UI/UX Designers.
+4. Confirmed task ownership and responsibilities.
+5. Discussed task priorities, estimates, and deadlines.
+6. Identified dependencies and coordination requirements.
+7. Reviewed the GitHub Project board and task status workflow.
+8. Discussed potential blockers and risks.
+
+### 8.3 Important Decisions
+
+| Decision | Reason | Responsible Person |
+|---|---|---|
+| [Decision 1] | [Reason] | [Name] |
+| [Decision 2] | [Reason] | [Name] |
+| [Decision 3] | [Reason] | [Name] |
+
+### 8.4 Identified Risks and Concerns
+
+| Risk / Concern | Possible Impact | Planned Action | Responsible Person |
+|---|---|---|---|
+| Delayed task completion | May affect dependent tasks and deadlines. | Monitor progress and coordinate assistance. | Scrum Master |
+| Integration issues | May affect module functionality. | Coordinate early testing between Developer and DB Admin. | Developer / DB Admin |
+| Unresolved defects | May affect final system readiness. | Prioritize critical defects and verify fixes. | Developer / Tester |
+
+## 9. Sprint 4 Communication and Monitoring
+
+The Scrum Master will monitor the team's progress and coordinate communication throughout the sprint.
+
+### Monitoring Activities
+
+- Check task progress and update the GitHub Project board.
+- Follow up on delayed or blocked tasks.
+- Coordinate members working on dependent tasks.
+- Monitor whether assigned work is meeting its deadlines.
+- Encourage members to communicate concerns early.
+- Review completed tasks before they are marked as Done.
+
+### Progress Update Record
+
+| Date | Team Member | Task / Issue | Progress Update | Blocker / Concern | Action Taken |
+|---|---|---|---|---|---|
+| [Date] | [Name] | [Issue #] | [Update] | [Concern] | [Action] |
+
+## 10. Sprint 4 Planning Checklist
+
+- [ ] Sprint 4 goal and objectives documented.
+- [ ] Developer tasks reviewed.
+- [ ] Database Administrator tasks reviewed.
+- [ ] Tester tasks reviewed.
+- [ ] UI/UX Designer tasks reviewed.
+- [ ] Task assignments and responsibilities confirmed.
+- [ ] Priorities, estimates, and deadlines reviewed.
+- [ ] Task dependencies identified.
+- [ ] GitHub Project board organized.
+- [ ] Planning meeting notes documented.
+- [ ] Important decisions recorded.
+- [ ] Finalized Sprint 4 plan shared with the team.
+
+## 11. Finalized Sprint Plan
+
+**Sprint Goal:** [Insert confirmed sprint goal]
+
+**Sprint Start:** [Insert Date]  
+**Sprint End:** [Insert Date]
+
+**GitHub Project Board:** [Insert Link]
+
+**Planning Document Status:** [Draft / Finalized / Shared]
+
+**Prepared By:** [Scrum Master Name]  
+**Date Finalized:** [Insert Date]
+
+## 12. Conclusion
+
+Sprint 4 planning establishes the team's priorities, responsibilities, expected deliverables, and coordination process for the final development sprint of the Hope Inc. ERP System.
+
+Through clear task assignments, realistic deadlines, identified dependencies, and regular GitHub Project board updates, the team can monitor progress and work toward completing the remaining project requirements.
+
+The finalized plan will serve as the team's reference throughout Sprint 4.
