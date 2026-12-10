@@ -10,22 +10,12 @@ export type ApprovalState = {
   message: string;
 };
 
-export const initialApprovalState: ApprovalState = {
-  status: "idle",
-  message: "",
-};
-
 export type CreateUserState = {
   status: "idle" | "error" | "success";
   message: string;
   fieldErrors?: Partial<
     Record<"firstName" | "lastName" | "email" | "temporaryPassword", string>
   >;
-};
-
-export const initialCreateUserState: CreateUserState = {
-  status: "idle",
-  message: "",
 };
 
 function getFormValue(formData: FormData, name: string) {
@@ -301,7 +291,7 @@ export async function approvePendingUser(
   if (!actor) {
     return {
       status: "error",
-      message: "Sign in with an active Superadmin account to approve users.",
+      message: "Sign in with an active Admin or Superadmin account to approve users.",
     };
   }
 
@@ -328,11 +318,11 @@ export async function approvePendingUser(
     !actorResult.data ||
     !["active", "approved"].includes(actorResult.data.approval_status) ||
     actorResult.data.is_blocked ||
-    actorResult.data.role !== "superadmin"
+    !["admin", "superadmin"].includes(actorResult.data.role)
   ) {
     return {
       status: "error",
-      message: "Only an active, unblocked Superadmin can approve users.",
+      message: "Only an active, unblocked Admin or Superadmin can approve users.",
     };
   }
 
