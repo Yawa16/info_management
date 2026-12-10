@@ -184,9 +184,12 @@ function toScaledNumber(value: number, scale: number) {
 
 export function rankTopCustomers(data: SalesReportData, topN: number): TopCustomer[] {
   const salesByTransaction = new Map(data.sales.map((sale) => [sale.trans_no, sale]));
+  const incompleteTransactions = new Set(
+    data.lines.filter((line) => line.line_total === null).map((line) => line.trans_no),
+  );
   const totals = new Map<string, TopCustomer & { scaledAmount: number }>();
   for (const line of data.lines) {
-    if (line.line_total === null) continue;
+    if (line.line_total === null || incompleteTransactions.has(line.trans_no)) continue;
     const sale = salesByTransaction.get(line.trans_no);
     if (!sale?.cust_no) continue;
     const row = totals.get(sale.cust_no) ?? {
@@ -227,7 +230,7 @@ export function rankTopProducts(data: SalesReportData, topN: number): TopProduct
     totals.set(line.prod_code, row);
   }
   return [...totals.values()]
-    .sort((a, b) => b.scaledAmount - a.scaledAmount || b.scaledQuantity - a.scaledQuantity || a.prod_code.localeCompare(b.prod_code))
+    .sort((a, b) => b.scaledQuantity - a.scaledQuantity || a.prod_code.localeCompare(b.prod_code))
     .slice(0, topN)
     .map((row) => ({
       prod_code: row.prod_code,
@@ -238,15 +241,19 @@ export function rankTopProducts(data: SalesReportData, topN: number): TopProduct
 }
 
 export function rankTopSales(data: SalesReportData, topN: number): TopSale[] {
+  const incompleteTransactions = new Set(
+    data.lines.filter((line) => line.line_total === null).map((line) => line.trans_no),
+  );
   const totals = new Map<string, number>();
   for (const line of data.lines) {
-    if (line.line_total === null) continue;
+    if (line.line_total === null || incompleteTransactions.has(line.trans_no)) continue;
     totals.set(
       line.trans_no,
       (totals.get(line.trans_no) ?? 0) + toScaledNumber(Number(line.line_total), 10000),
     );
   }
   return data.sales
+    .filter((sale) => !incompleteTransactions.has(sale.trans_no))
     .map((sale) => ({ ...sale, sales_amount: (totals.get(sale.trans_no) ?? 0) / 10000 }))
     .sort((a, b) => b.sales_amount - a.sales_amount || a.trans_no.localeCompare(b.trans_no))
     .slice(0, topN);
