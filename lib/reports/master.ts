@@ -111,6 +111,7 @@ export async function loadEmployeeReport(
   isManager: boolean,
   status: ReportStatusFilter,
   includeSeparated: boolean,
+  asOfDate = new Date().toISOString().slice(0, 10),
 ) {
   const employees: EmployeeReportRow[] = [];
   for (let from = 0; ; from += PAGE_SIZE) {
@@ -123,7 +124,7 @@ export async function loadEmployeeReport(
         .order("emp_no")
         .range(from, to);
       if (status !== "All") query = query.eq("status", status);
-      if (!includeSeparated) query = query.is("sep_date", null);
+      if (!includeSeparated) query = query.or(`sep_date.is.null,sep_date.gte.${asOfDate}`);
       typedResult = await query.overrideTypes<EmployeeReportRow[], { merge: false }>();
     } else {
       let query = client
