@@ -18,6 +18,15 @@ const TABLES = {
 } as const;
 
 type TableName = keyof typeof TABLES;
+type MutationResult = { error: { message: string } | null };
+type QueryBuilder = PromiseLike<MutationResult> & {
+  eq(column: string, value: string): QueryBuilder;
+};
+type DynamicTable = {
+  update(values: Record<string, unknown>): QueryBuilder;
+  insert(values: Record<string, unknown>): Promise<MutationResult>;
+};
+type DynamicDb = { from(table: string): DynamicTable };
 
 async function getAuthorizedActor() {
   const supabase = await createSupabaseServerClient();
@@ -68,7 +77,7 @@ export async function saveErpRecord(formData: FormData) {
   }
   if (mode === "create") payload.status = "Active";
   payload.stamp = actorStamp(mode === "edit" ? "UPDATED" : "CREATED", actor.user.email ?? "admin");
-  const db = actor.admin as any;
+  const db = actor.admin as unknown as DynamicDb;
   if (mode === "edit") {
     let query = db.from(table).update(payload);
     for (const key of config.key) {
@@ -98,7 +107,7 @@ export async function setErpRecordStatus(formData: FormData) {
   if (!config) throw new Error("Unsupported ERP table.");
   const status = String(formData.get("status") ?? "");
   if (status !== "Active" && status !== "Inactive") throw new Error("Invalid status.");
-  const db = actor.admin as any;
+  const db = actor.admin as unknown as DynamicDb;
   let query = db.from(table).update({ status, stamp: actorStamp(status === "Inactive" ? "DELETED" : "RESTORED", actor.user.email ?? "admin") });
   for (const key of config.key) {
     const value = String(formData.get(`key_${key}`) ?? "");
